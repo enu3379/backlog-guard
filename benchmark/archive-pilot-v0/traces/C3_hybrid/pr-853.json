@@ -1,0 +1,93 @@
+{
+  "prNumber": 853,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T03:14:02.889Z",
+  "promptChars": 30302,
+  "proposal": {
+    "prIntentSummary": "PR #853은 마이크로 프로브 가격 평가 테스트의 측정값을 경과 시간에서 호출 구간의 프로세스 CPU 시간으로 바꿉니다. 고정 시드 500개, 기능 단언, p95 < 25ms 기준을 유지합니다. 판정은 제공된 diff, PR의 로컬 실측 기록, Dev CI Gate 성공 상태에 근거합니다. Stage 2에서는 테스트를 재실행하지 않았으며 CI 러너의 CPU p95 실측값은 제공되지 않았습니다.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.97,
+        "summary": "가격 평가 구간의 CPU 시간으로 p95를 판정합니다. PR의 같은 리비전 실측에서 러너 경합을 모사한 실행은 통과했고, 의도적으로 작업량을 늘린 실행은 25ms 기준에서 실패했습니다.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "고정 난수 시드 3801, 500회 반복, 기존 기능 단언을 유지합니다. 변경은 시간 측정과 집계에 한정됩니다.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   const rng = new Rng(3801);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "     expect(Number.isFinite(price.pricedValueH)).toBe(true);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "met",
+            "rationale": "PR 본문은 Vitest 기본 forks 풀, 단독 및 CPU 경합 조건, 별도 예열 없이 콜드 호출을 포함하는 표본, 호출 구간 CPU 시간 p95 < 25ms를 명시합니다. 같은 리비전에서 단독 3회와 바쁜 프로세스 24개를 둔 경합 2회의 측정 범위 및 테스트 실행 명령을 기록했습니다. diff는 사용자 CPU 시간과 시스템 CPU 시간의 합을 밀리초로 환산해 해당 기준을 적용합니다.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const before = process.cpuUsage();",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "met",
+            "rationale": "PR 실측에서 경합 중 경과 시간 p95는 28.73–33.55ms였고 CPU p95는 7.60–7.83ms로 통과했습니다. 호출당 30ms 작업을 주입한 실험은 CPU p95가 38.2ms로 실패했습니다. diff는 500개 표본과 기존 p95 산식 및 25ms 상한을 유지합니다.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-  expect(latencies[Math.ceil(latencies.length * 0.95) - 1]).toBeLessThan(25);\n+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 67122,
+    "cachedInputTokens": 30592,
+    "outputTokens": 1319,
+    "totalTokens": 68441,
+    "estimatedCostUsd": 0.098908,
+    "latencyMs": 34579,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

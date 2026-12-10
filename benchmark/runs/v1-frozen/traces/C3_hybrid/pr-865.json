@@ -1,0 +1,314 @@
+{
+  "prNumber": 865,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T04:58:02.691Z",
+  "promptChars": 70905,
+  "proposal": {
+    "prIntentSummary": "PR #865 centralizes projectile contact and lifetime rules across runtime, scheduling, budgets, Catalyst splash, and the workshop preview. It gives each contact resolution its own host event allowance and corrects composite release peaks by aggregating fixed stages on the same tick and reporting a separate conservative bound. Dev CI Gate passed.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "The host is now the sole event-budget authority. The new regressions cover the default-limit failure for crafted zones and orbs. Explicit host overrides and compatibility for existing profiles containing the removed field remain concrete acceptance gaps.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다.",
+            "status": "met",
+            "rationale": "The profile field is removed from the structural limits type and validator. The defaults test ties the event allowance to the host constant.",
+            "citations": [
+              {
+                "filePath": "src/balance-profile/profile.ts",
+                "diffSnippet": "-  maxExecutionEvents: number;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/execution-limits-profile.test.ts",
+                "diffSnippet": "+      maxEvents: DEFAULT_CAST_EVENT_LIMIT,",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 이벤트 수에 영향을 주는 발동 조건과 패시브를 포함해, 정적 검사와 호스트 집행의 책임을 구분합니다.",
+            "status": "met",
+            "rationale": "Static profile validation drops the event-limit field. Runtime release routes effect application, including cast passives, through the contact-resolution entry point. The PR reports that recursive and chained effects share the allowance within a resolution.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/structural-solve-context-validate.ts",
+                "diffSnippet": "+  maxProcGeneration: NON_NEGATIVE, minTickS: POSITIVE, maxDotDurationS: POSITIVE, maxTickS: POSITIVE,",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/runtime-release.ts",
+                "diffSnippet": "+    applyContactResolution({\n       state, nodes: passive.reactive.effects, targets: [], origin: state.player.pos, ctx, selfCast: true, attack,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다. 사용되지 않는 공개 설정은 기존 데이터 호환 방법과 함께 정리합니다.",
+            "status": "partially_met",
+            "rationale": "The world-level tests exercise persistent attacks under the default limit and confirm zero drops. The profile test checks field removal and default values. The supplied changes show neither an enforcement case with a custom host limit nor a compatibility rule for older profile data.",
+            "citations": [
+              {
+                "filePath": "test/contact-resolution-event-budget.test.ts",
+                "diffSnippet": "+    expect([...run.damageByTarget.values()]).toEqual([pulses, pulses, pulses]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/execution-limits-profile.test.ts",
+                "diffSnippet": "+    expect('maxExecutionEvents' in SVP_0_1.limits).toBe(false);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Exercise actual runtime enforcement with an explicit non-default host maxEvents, including suppression when one resolution exceeds the limit.",
+          "Define and verify how existing custom profile data containing maxExecutionEvents is loaded, migrated, or rejected."
+        ]
+      },
+      {
+        "backlogId": "issue:808",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "Blast Catalyst and projectile runtime share the same contact cap. The regression covers implicit and explicit single contact, ordinary pierce, pierce falloff, returning projectiles, and the direct-damage guard. The workshop preview uses the same predicate.",
+        "requirements": [
+          {
+            "requirementQuote": "효과 분할 여부가 투사체 런타임과 같은 접촉 상한을 사용합니다. 기본 단일 접촉과 명시적 1은 같은 판정을 받고 관통·회귀 탄에는 분할이 붙지 않습니다.",
+            "status": "met",
+            "rationale": "Runtime and Catalyst call the same distinct-target helper. The table-driven test checks both decisions for all five projectile shapes.",
+            "citations": [
+              {
+                "filePath": "src/sim/attack-instance.ts",
+                "diffSnippet": "+    maxPierce: carrierProjectileDistinctTargets(delivery),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/magic-source.ts",
+                "diffSnippet": "+  return skill.delivery !== undefined && carrierKind(skill.delivery) === 'projectile' && carrierProjectileDistinctTargets(skill.delivery) === 1 && skill.effects?.some((node) => node.kind === 'damage') === true;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(catalystSplashApplies({ delivery, effects: [{ kind: 'damage' }] })).toBe(splash);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "직접 피해 leaf 조건과 복합 시전의 단계별 판정은 유지합니다. 위 네 가지 형태를 회귀 테스트합니다.",
+            "status": "met",
+            "rationale": "The existing predicate still evaluates the supplied delivery and direct effects, preserving the per-stage decision. Each projectile case also checks that a slow-only effect does not qualify.",
+            "citations": [
+              {
+                "filePath": "src/sim/magic-source.ts",
+                "diffSnippet": "+  return skill.delivery !== undefined && carrierKind(skill.delivery) === 'projectile' && carrierProjectileDistinctTargets(skill.delivery) === 1 && skill.effects?.some((node) => node.kind === 'damage') === true;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(catalystSplashApplies({ delivery, effects: [{ kind: 'slow' }] })).toBe(false);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:821",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "The PR reports fixed releases by absolute cast tick for attacks and areas. The new regression distinguishes a same-tick peak of 40 from a staggered peak of 20 and verifies that an event-triggered release contributes to the bound.",
+        "requirements": [
+          {
+            "requirementQuote": "정적으로 시점이 정해지는 단계는 절대 틱별로 합산합니다. 같은 틱에 두 개, 서로 다른 틱에 한 개씩 방출하는 사례를 각각 테스트합니다.",
+            "status": "met",
+            "rationale": "The technical analysis retains per-offset release counts and fixed stage start ticks. The regression exercises two stages both at release and with the second delayed by five ticks. The PR reports the same aggregation for area releases.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const fixedReleases: { readonly startTick: number; readonly tally: StageTally }[] = [];",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/composite-technical.test.ts",
+                "diffSnippet": "+    expect(together.peakConcurrentAttackUnits).toBe(40);\n+    expect(together.peakConcurrentAttackUnitsBound).toBe(40);\n+    expect(apart.peakConcurrentAttackUnits).toBe(20);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "이벤트나 상태 훅 때문에 시점이 정해지지 않는 단계는 계산 가능한 피크와 보수적인 한도 추정을 구분해 내보냅니다.",
+            "status": "met",
+            "rationale": "The diagnostics expose separate bound fields for attacks and areas. The event-stage regression leaves the fixed attack peak at one and raises the conservative bound to two.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  readonly peakConcurrentAreaInstancesBound: number;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/composite-technical.test.ts",
+                "diffSnippet": "+    expect(composite.peakConcurrentAttackUnits).toBe(1);\n+    expect(composite.peakConcurrentAttackUnitsBound).toBe(2);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "피크는 동시 방출 수를 가리킵니다. 지속 중인 개체 수를 추적한다면 별도의 값을 사용합니다.",
+            "status": "met",
+            "rationale": "The diagnostic is defined by release tick. Its tally counts units at their release offsets.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  /** Attack units released on one tick by the stages whose release tick is fixed by the cast. */",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+      releasesByOffset: perOffset,",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:795",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "Returning projectiles now use the shared runtime lifetime and count both legs in cast-budget demand. The supplied regression proves the demand increase at a cap of 32 and leaves the requested over-limit case untested.",
+        "requirements": [
+          {
+            "requirementQuote": "왕복 투사체가 사용할 수 있는 접촉 수와 수명의 보수적인 상한을 실행·이벤트 스케줄에 근거해 계산하고",
+            "status": "met",
+            "rationale": "The cast budget uses the shared lifetime and leg count. Event contact bounds use the same distinct-target cap as runtime. The regression checks lifetime agreement across runtime, scheduler, and budget.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+      applications = carrierProjectileLegs(delivery);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-event-bound.ts",
+                "diffSnippet": "+  return application.motion.kind === 'PROJECTILE' ? carrierProjectileDistinctTargets(application) : Number.POSITIVE_INFINITY;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(facts.runS).toBe(projectileAttackSpec(returning).lifetimeS);\n+    expect(facts.runS * TPS).toBe(attackDurationTicks(returning, TPS));\n+    expect(facts.applications).toBe(2);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "왕복 경로와 적중 후속 단계가 시전 한도를 초과할 수 있는 사례를 회귀로 확인하는 것입니다.",
+            "status": "partially_met",
+            "rationale": "The regression checks that per-hit follow-up demand includes both legs. Its assertions compare demand values and never verify that returning-projectile demand exceeds the limit or triggers the corresponding validation outcome.",
+            "citations": [
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    ], [], 32).demand;\n+    expect(followUp(bolt())).toBe(1);\n+    expect(followUp(bolt({ returning: defaultReturningProjectile() }))).toBe(2 * followUp(bolt({}, { maxPierce: 8 })));",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "단방향·추적 투사체의 기존 상한은 그대로 검증합니다.",
+            "status": "partially_met",
+            "rationale": "The new regression verifies ordinary one-way timing and contact count. The shared implementation retains the homing lifetime ceiling, but the supplied test changes do not show a homing-specific budget assertion.",
+            "citations": [
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(oneWay.runS).toBeCloseTo(6 / 12, 12);\n+    expect(oneWay.runS * TPS).toBeCloseTo(attackDurationTicks(bolt(), TPS), 12);\n+    expect(oneWay.applications).toBe(1);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "+  carrierReturning(carrier)?.maxLifetimeS ?? Math.min(carrierHoming(carrier)?.maxLifetimeS ?? Number.POSITIVE_INFINITY, carrierReachM(carrier) / Math.max(1e-6, carrierSpeedMps(carrier)));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Add a returning-projectile hit follow-up regression that crosses the shared cast limit and asserts the over-limit outcome.",
+          "Identify or add regression coverage for the existing homing projectile lifetime and contact bounds."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "NO_ACTION",
+        "confidence": 1,
+        "summary": "The PR explicitly defers resource-loop validation to a separate PR.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 승인·지불 경로와 같은 단위로 자원별 비용을 합산한다.",
+            "status": "out_of_scope",
+            "rationale": "The PR leaves resource-cost accounting to the separate change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원천 상대 재사용을 0초로 대체하는 경로를 제거한다.",
+            "status": "out_of_scope",
+            "rationale": "The PR leaves source-relative cooldown validation to the separate change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "항상 들어오는 수입과 조건부 수입을 구분한다.",
+            "status": "out_of_scope",
+            "rationale": "The PR leaves conditional resource-income validation to the separate change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 세 변형 및 재사용 제한 없이 마나를 순증시키는 기준 fixture를 회귀 테스트에 포함한다.",
+            "status": "out_of_scope",
+            "rationale": "The new tests cover contact budgets, Catalyst eligibility, and release peaks.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:796",
+        "proposedAction": "NO_ACTION",
+        "confidence": 1,
+        "summary": "The PR explicitly leaves the static eight-target assumption and its pricing policy open. The per-contact event allowance addresses a separate source of drops.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 대상 수를 검증 상한과 일치시키거나, 공유 예산에 따른 누락을 가격이 모델링하고 계약에 명시하는 것입니다.",
+            "status": "out_of_scope",
+            "rationale": "The PR retains the eight-target assumption pending a policy decision.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원형 안 8명·12명 회귀에서 승인된 동작, 후속 단계 수, 가격의 가정을 서로 맞춥니다.",
+            "status": "out_of_scope",
+            "rationale": "The persistent-contact regressions exercise host event enforcement. The requested area state-hook and pricing comparison belongs to the deferred target-cap work.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 42003,
+    "uncachedInputTokens": 24211,
+    "cachedInputTokens": 17792,
+    "outputTokens": 4034,
+    "totalTokens": 46037,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.08959,
+    "latencyMs": 48947,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "prNumber": 853,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T03:41:24.325Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #853 changes the micro-probe pricing regression test to measure per-call process CPU time while preserving the 500 fixed-seed cases, functional assertions, and strict p95 < 25 ms threshold. The assessment uses the supplied PR snapshot. Dev CI Gate is recorded as successful, and numeric CPU p95 values are available only for the local experiments.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "The test preserves its functional coverage and enforces the same numerical threshold using a measurement that distinguished runner contention from an injected pricing slowdown in the reported experiments.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "The fixed RNG seed and 500-iteration loop remain in place. The diff preserves the functional assertions.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   const rng = new Rng(3801);\n   const { contexts, peakRisk } = BalanceTableV2;\n-  const latencies: number[] = [];\n+  const cpuMs: number[] = [];\n   let observedOcclusion = false;\n \n   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "met",
+            "rationale": "The PR specifies Vitest's forks pool, includes cold calls in the sample without a separate warmup, and reports repeated same-revision runs in isolation and under contention. The test sums user and system CPU time per call and enforces p95 below 25 ms.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "met",
+            "rationale": "Under contention, the reported wall-clock p95 reached 28.73–33.55 ms while CPU p95 stayed at 7.60–7.83 ms. Injected CPU work raised CPU p95 to 38.2 ms and failed the same 25 ms assertion. The test still uses 500 samples.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    const start = performance.now();\n+    const before = process.cpuUsage();",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-  latencies.sort((a, b) => a - b);\n-  expect(latencies[Math.ceil(latencies.length * 0.95) - 1]).toBeLessThan(25);\n+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "doc:docs/testing-policy.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.86,
+        "summary": "The timing policy leaves the scope of its report-only rule ambiguous now that the pricing regression test enforces an absolute process CPU threshold in CI.",
+        "requirements": [
+          {
+            "requirementQuote": "Budgets are relative and report-only; they never fail a job.",
+            "status": "partially_met",
+            "rationale": "The rule still describes the relative job timing reports. The micro-probe test separately fails when process CPU p95 reaches 25 ms, and the policy does not explain that distinction.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Scope the report-only rule to CI job timing reports and document the micro-probe test's p95 CPU-time assertion."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 253552,
+    "cachedInputTokens": 202624,
+    "outputTokens": 2042,
+    "totalTokens": 255594,
+    "toolCalls": 8,
+    "turns": 1,
+    "estimatedCostUsd": 0.219504,
+    "latencyMs": 55179,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

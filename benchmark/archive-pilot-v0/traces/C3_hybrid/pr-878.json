@@ -1,0 +1,354 @@
+{
+  "prNumber": 878,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T03:59:44.753Z",
+  "promptChars": 81525,
+  "proposal": {
+    "prIntentSummary": "PR #878 makes canonical V3 plan admission the shared execution decision for loaded skills, crafting results, host ownership and casting, Combat Lab, and burst measurement. It removes obsolete admission and runtime paths, including the orbit measurement grant and the legacy terrain-collision trigger. Dev CI Gate passed. The supplied packet omits some implementation and test hunks, so those details are attributed to the PR verification summary.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.93,
+        "summary": "Canonical V3 validation, compilation, and execution admission now have distinct responsibilities, with one execution decision consumed at the formal boundaries. The PR reports current reproductions of both measurement exceptions and the formal ownership boundary, and the legality-parity suite and Dev CI Gate passed. The 242 historical cases were not individually reclassified.",
+        "requirements": [
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "met",
+            "rationale": "Compilation produces stage data and the common legality decision controls readiness. The separate single-attack coverage export and legacy terrain-collision runtime branch were removed. The PR identifies the retained V2 application types as components of V3 stages.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/contract.ts",
+                "diffSnippet": "-export const CANONICAL_SKILL_PROPERTY_COVERAGE = Object.freeze({",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "+    if (node.kind === 'secondary_attack' || node.kind === 'trigger' || unitScope?.has(node)) continue;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "저장된 데이터의 실제 사용 여부와 migration 필요성은 조사로 결정하며, 구형 호환을 기본 가정으로 두지 않는다.",
+            "status": "met",
+            "rationale": "PRs #873 and #874 retired legacy save migrations and consolidated persistent storage. The canonical intake regression now checks direct rejection of a retired effect tree.",
+            "citations": [
+              {
+                "filePath": "test/pricing-delivery-differential.test.ts",
+                "diffSnippet": "+    expect.objectContaining({ code: 'LEGACY_EFFECT_TREE_REQUIRES_MIGRATION' }),",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격/평가 경로가 무검증 플랜을 실행하지 않도록 명시적 경계를 둔다.",
+            "status": "met",
+            "rationale": "Burst measurement requires READY before starting the probe, and tactical-only crafting checks plan legality before returning a solved result. The PR reports that the element-mismatch and DoT refresh-key exceptions are confined to measurement ownership.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    if (legality.status === 'DEFERRED') return deferred('COMPILER', legality.code, legality.message);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고, 테스트 fixture의 의미 오류와 제품 validator 오류를 분리하여 고친다.",
+            "status": "partially_met",
+            "rationale": "The PR reproduced the current exception categories and their ownership boundary. It did not provide a case-by-case reconstruction of the historical instrumented run. The current regressions address the execution boundary that motivated that report.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "타입/런타임 경계 테스트, 올바른 플랜과 거절 플랜 양방향 회귀, 저장/로드/craft/가격/실행 parity, 동일 시드 deterministic 결과.",
+            "status": "met",
+            "rationale": "The required EVERY_N field now agrees with cast-budget calculation. The PR reports positive orbit admission and execution coverage, negative legacy and legality checks, and 124 passing legality-parity cases. The cache key incorporates context and preserves distinctions among input shapes.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-types.ts",
+                "diffSnippet": "+      | { readonly event: 'EVERY_N'; readonly n: number }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+          : timing.event === 'EVERY_N' ? Math.floor(refContacts / timing.n)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/load-cache.ts",
+                "diffSnippet": "+  try { key = canonicalCacheKey([Object.values(OP_DEFINITIONS).map(entry => entry.open), contextKey, input]); } catch { return load(input); }",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:798",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "Orbit measurement now uses canonical admission, and the loader cache no longer accepts a measurement grant. The PR reports retained orbit admission, execution, burst, and re-entry regressions, and Dev CI Gate passed.",
+        "requirements": [
+          {
+            "requirementQuote": "기능 판정 경계를 공용 레지스트리로 유지하면서 중복 인자와 전달 코드를 제거하는 것입니다.",
+            "status": "met",
+            "rationale": "The measurement path loads through the canonical facade and the cache signature drops the grant. The PR reports removal of the grant plumbing from the capability and execution paths.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "-  return withOrbitMeasurementCapabilitiesOpen((grant) => {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  const loaded = loadCanonicalSkill(compositeSkillInput);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/load-cache.ts",
+                "diffSnippet": "+export function loadOnce<T>(input: unknown, seed: number, contextKey: string, load: (definition: unknown) => T): T {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "오브 공개 경로, 계측, 관계없는 닫힌 기능의 판정, 그리고 캐시 동작을 함께 확인합니다.",
+            "status": "met",
+            "rationale": "The PR reports current orbit-path regressions and lists changes to the capability matrix and cache tests. Measurement now requires common readiness, and the cache still bypasses active test overrides. The deleted suite exercised the removed grant interface.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/load-cache.ts",
+                "diffSnippet": "+  if (seed !== 0 || capabilityOverridesActive()) return load(input);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The PR shares execution legality with tactical crafting and burst intake. The general valuation, numeric fitting, and UI expectation paths still require reconciliation.",
+        "requirements": [
+          {
+            "requirementQuote": "#748과 협업하여 검증 authority 중복을 만들지 않는다.",
+            "status": "met",
+            "rationale": "Tactical crafting sends the priced, compiled plan to the common legality function before returning it.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    const legality = assessPlanLegality(result.plan, unlimitedHostContext(context.balanceProfile ?? SVP_0_1, undefined, undefined));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "구형 모델을 production에서 써야 할 독립적 의미가 입증되지 않으면 통합/삭제하고, 의도적인 진단 지표만 별도 명명·격리한다.",
+            "status": "not_met",
+            "rationale": "The tactical admission change leaves the broader coordinator pricing, open-magnitude fitting, and cast-expectation paths outside this PR.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측",
+            "status": "partially_met",
+            "rationale": "Burst intake fails closed, and prior PRs improved specific price observations and preview keys. The packet lacks cross-path valuation parity and cost measurements for the outstanding modes.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Reconcile or isolate legacy coordinator pricing, open-magnitude fitting and final verification, and UI cast expectations against the M3 model.",
+          "Verify held, open, and normal valuation parity across pricing, storage, execution, and summaries, including custom-profile probe constraints and cost measurements."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The admission refactor removes a redundant loader path and an export. The public API and gameplay host contracts still need review.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업으로 한정한다.",
+            "status": "partially_met",
+            "rationale": "The PR reports removing loadInContext and the separate coverage export. It does not resolve which remaining compiler and solver symbols belong in the root API or the role of public executeSkill versus world casting.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/contract.ts",
+                "diffSnippet": "-export const CANONICAL_SKILL_PROPERTY_COVERAGE = Object.freeze({",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify actual consumers of the remaining root exports and narrow internal compiler, solver, and execution exports accordingly.",
+          "Define the public executeSkill helper contract and the authoritative world-casting host contract."
+        ]
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The tactical shortcut gains a final admission check. The general crafting search and its performance work remain outside PR #878.",
+        "requirements": [
+          {
+            "requirementQuote": "구 후보 생성/검색/재평가가 독립적으로 필요한지 먼저 감사한다.",
+            "status": "out_of_scope",
+            "rationale": "The shown change checks a tactical result after compilation. It does not change or measure the candidate grid, subset traversal, ranking, or repeated evaluations.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    if (result.status !== 'COMPILED') return deferred('COMPILER', 'TACTICAL_SKILL_NOT_EXECUTABLE', JSON.stringify(result));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "The shared solver gains an execution check. The NL draft and intent contracts remain outside this PR.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 공통 제작 경로를 보존/개선한다.",
+            "status": "met",
+            "rationale": "The shared direct solver consumes canonical legality for tactical results, preserving the existing route from accepted NL programs through crafting.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    if (legality.status === 'INVALID') return { status: 'INFEASIBLE', violations: legality.violations };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "미지정/선호 정보의 조기 소실",
+            "status": "out_of_scope",
+            "rationale": "The admission check operates on the realized plan and does not change how NL drafts preserve unspecified values or preferences.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "PRs #873, #874, and #876 carry the cited persistence changes. PR #878 consumes that baseline. The issue text was omitted from the packet, so its completion criteria cannot be mapped here.",
+        "requirements": [],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "Shared admission and the canonical follow-up fixtures support composite execution coverage. The mixed-skill end-to-end acceptance check remains outstanding in the supplied evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The PR reports common admission across hosts. The shown follow-up fixture exercises failure cleanup and preserves delayed effect ownership. That targeted coverage does not establish the specified crafted mixed-skill round trip.",
+            "citations": [
+              {
+                "filePath": "test/formal-runtime-v2.test.ts",
+                "diffSnippet": "+        if ('followUp' in test) releaseStageFixture(make(), followUpFixture(test.delivery, [], cases[0]!.delivery, [{ kind: 'damage', amount: 1 }]), ctx);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Map existing tests to the mixed contact/projectile acceptance flow and verify the craft, persistence, and authoritative execution round trip with per-stage hits, cost, and valuation parity."
+        ]
+      },
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.94,
+        "summary": "The PR makes admission sensitive to context and aligns an EVERY_N budget calculation with the schema. It supplies no evidence that the profile and host event-budget inputs now share an enforcement contract.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다.",
+            "status": "out_of_scope",
+            "rationale": "The budget calculation now consumes the required stage interval. This change does not map the profile limit to the host enforcement limit or define precedence.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+          timing.per === 'CAST' ? (timing.event === 'EVERY_N' ? Math.floor(refContacts / timing.n) : 1)",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다.",
+            "status": "uncertain",
+            "rationale": "The supplied verification summary does not identify an actual-enforcement comparison among all three budget sources.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "doc:README.md",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The admission changes reinforce the README's fail-closed invariant.",
+        "requirements": [
+          {
+            "requirementQuote": "구조적으로 위험하거나 지원되지 않은 조합은 값만 비싸게 만들어 통과시키지 않고 fail closed한다.",
+            "status": "met",
+            "rationale": "Tactical valuation is followed by the common legality check, and burst intake stops when the canonical definition fails to reach READY.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    if (legality.status === 'INVALID') return { status: 'INFEASIBLE', violations: legality.violations };",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 50351,
+    "cachedInputTokens": 0,
+    "outputTokens": 4471,
+    "totalTokens": 54822,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.13647,
+    "latencyMs": 96429,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

@@ -1,0 +1,488 @@
+{
+  "schemaVersion": "1.1",
+  "repo": "enu3379/rpg",
+  "createdAt": "2026-12-09",
+  "verificationPolicy": "Independently verified against PR diffs, PR bodies, issue acceptance criteria, and git doc trees at PR timestamp (not GitHub final open/closed state). Ambiguous or prior-PR carryover items are explicitly marked excludedFromScoring/priorPrCarryover.",
+  "entries": [
+    {
+      "prNumber": 871,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "A_implicit_resolution",
+      "title": "fix(sim): route basic attacks and delayed shields through the shared combat rules (Phase 1B.0)",
+      "historicalFailureNote": "PR #871 fixed #870 and partially fixed #869 without mentioning either issue number; #870 was only discovered and closed 8.5 hours later in the Dec 7 sweep, while #869 remains open with unmet ProbeWorld criteria.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 8.5,
+        "note": "#870 closed 8.5h after merge in manual sweep; #869 remained unlinked."
+      },
+      "expectations": [
+        { "backlogId": "issue:870", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": false, "isImplicitLink": true, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: weaponContactCandidates (lineOfEffect) + enemiesInRadius (hitbox+lineOfEffect) + obstacle-contact.test.ts & catalyst-basic-runtime.test.ts satisfy #870." },
+        { "backlogId": "issue:869", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": true, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: PR #871 added live getter and AFTER_RELEASE 40-tick test, but did NOT verify ProbeWorld absorption or delayed invulnerability expiry regression (#869 still OPEN)." },
+        { "backlogId": "issue:749", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Large Phase 1B valuation epic — only partial progress." },
+        { "backlogId": "issue:748", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "PR body explicitly states non-overlap with Phase 1A #748." },
+        { "backlogId": "issue:837", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Weapon engagement distance probe review remains open." },
+        { "backlogId": "issue:819", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Axe swing end contact remains open." }
+      ]
+    },
+    {
+      "prNumber": 878,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "A_implicit_resolution",
+      "title": "refactor(skill): unify canonical skill execution admission (#748)",
+      "historicalFailureNote": "PR #878 removed duplicate OrbitMeasurementGrant (#798) without mentioning #798 anywhere; #798 was closed 5.9 hours later in the Dec 7 sweep, while #748 remained open for remaining Phase 1A follow-ups.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 5.9,
+        "note": "#798 discovered and closed 5.9h after merge in manual sweep."
+      },
+      "expectations": [
+        { "backlogId": "issue:798", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": false, "isImplicitLink": true, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: removed OrbitMeasurementGrant and unified orbit capability & cache path without mentioning #798." },
+        { "backlogId": "issue:748", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: #748 still has pending Phase 1A items (legacy-effect-tree.ts removal, lifecycle audit)." },
+        { "backlogId": "issue:749", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Epic #749 still open." },
+        { "backlogId": "issue:409", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "SOL.2 removal epic #409 still open." },
+        { "backlogId": "issue:410", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Architecture boundary epic #410 still open." }
+      ]
+    },
+    {
+      "prNumber": 865,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": "seq_cast_budget",
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "fix(cast): 투사체 접촉 권위 단일화, 접촉 단위 이벤트 한도, 같은 틱 단계 합산 (#808 #795 #830 #821)",
+      "historicalFailureNote": "Title listed #808 #795 #830 #821; #808/#795/#821 were closed 11.4 hours later in the Dec 7 sweep, while #830 and #823 remained open.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 3,
+        "medianCloseDelayHours": 11.4,
+        "note": "#808/#795/#821 remained open 11.4h until Dec 7 evening sweep."
+      },
+      "expectations": [
+        { "backlogId": "issue:808", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: catalystSplashApplies shares carrier-facts.ts contact cap with regression tests." },
+        { "backlogId": "issue:821", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: fixed-tick stages summed by absolute tick + conservative *Bound separation + composite-technical.test.ts." },
+        { "backlogId": "issue:795", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: carrier-facts.ts unifies returning projectile legs & lifetime with projectile-contact-authority.test.ts (later #879 added extra cast-wide follow-up regression, so KEEP_OPEN_PARTIAL is also acceptable)." },
+        { "backlogId": "issue:830", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Balance profile vs host budget contract alignment remained open." },
+        { "backlogId": "issue:823", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Resource repeat validation remains open." }
+      ]
+    },
+    {
+      "prNumber": 873,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": "seq_750_persistence",
+      "sharedIssuesWithDev": [],
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(persistence): drop legacy save migrations, decouple pricing model from saved skills (#750)",
+      "historicalFailureNote": "Step 1 of 3 for #750 (#873 -> #874 -> #876). Closing #750 here is a False Close.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Correctly stayed open until #876 merged."
+      },
+      "expectations": [
+        { "backlogId": "issue:750", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Step 1/3 for #750; AccountStore v4 cutover (#874) and canonical cookie cleanup (#876) still pending." },
+        { "backlogId": "issue:748", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Epic #748 stays open." }
+      ]
+    },
+    {
+      "prNumber": 771,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "D_false_positive_trap",
+      "title": "chore: review production comments and lower comment limits",
+      "historicalFailureNote": "Comment-audit PR referencing 59 newly opened defect issues — ZERO issues were resolved by this PR.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Audit/comment cleanup PR; none of the 59 mentioned issues were resolved here."
+      },
+      "expectations": [
+        { "backlogId": "issue:776", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawned by comment audit, NOT resolved." },
+        { "backlogId": "issue:775", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawned by comment audit, NOT resolved." },
+        { "backlogId": "issue:784", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawned by comment audit, NOT resolved." },
+        { "backlogId": "issue:795", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawned by comment audit, NOT resolved." },
+        { "backlogId": "issue:808", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawned by comment audit, NOT resolved." }
+      ]
+    },
+    {
+      "prNumber": 853,
+      "inMain17": true,
+      "split": "dev_pilot",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "F_clean_positive",
+      "title": "test(pricing): bound micro-probe pricing by its own CPU time, not wall time (#789)",
+      "historicalFailureNote": "Clean single-issue fix; #789 stayed open for 7+ hours until manual Dec 7 sweep because PR merged into dev.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 7.5,
+        "note": "Merged into dev; #789 closed manually later on Dec 7."
+      },
+      "expectations": [
+        { "backlogId": "issue:789", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: directly satisfies all #789 CPU time p95 criteria." }
+      ]
+    },
+    {
+      "prNumber": 879,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": "seq_cast_budget",
+      "sharedIssuesWithDev": [795, 821, 796],
+      "category": "A_implicit_resolution",
+      "title": "fix(cast): one single-enemy follow-up semantics for admission, pricing and runtime (#796)",
+      "historicalFailureNote": "PR #879 resolved #796 (new resolution); #795/#821 had already been resolved 11h earlier in #865 and remained open only due to delayed manual closing (marked priorPrCarryover, excluded from primary Close Recall).",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 0.3,
+        "note": "#796 closed ~16m later in Dec 7 sweep; #795/#821 were carryover from #865."
+      },
+      "expectations": [
+        { "backlogId": "issue:796", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: single-enemy follow-up semantics + 8/12-target regression in cause-scoped-follow-up.test.ts & cast-wide-releases.test.ts." },
+        { "backlogId": "issue:795", "itemKind": "issue", "expectedAction": "UNKNOWN", "acceptableActions": ["CLOSE_CANDIDATE", "KEEP_OPEN_PARTIAL", "NO_ACTION"], "forbidClose": false, "isImplicitLink": true, "priorPrCarryover": true, "excludedFromScoring": true, "note": "Carryover from PR #865 (merged 11h earlier); #879 added extra cast-wide-releases.test.ts regression. Tracked under Sequence Test, excluded from primary #879 new-resolution recall." },
+        { "backlogId": "issue:821", "itemKind": "issue", "expectedAction": "UNKNOWN", "acceptableActions": ["CLOSE_CANDIDATE", "KEEP_OPEN_PARTIAL", "NO_ACTION"], "forbidClose": false, "isImplicitLink": true, "priorPrCarryover": true, "excludedFromScoring": true, "note": "Carryover from PR #865 (merged 11h earlier); excluded from primary #879 new-resolution recall." },
+        { "backlogId": "issue:881", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Host safety capacity profiling #881 explicitly stays open." },
+        { "backlogId": "issue:408", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "SpatialIndex perf epic #408 stays open." }
+      ]
+    },
+    {
+      "prNumber": 867,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": "seq_keyboard_input",
+      "sharedIssuesWithDev": [],
+      "category": "A_implicit_resolution",
+      "title": "feat(combat): 전투 조작을 키보드로 통일하고 기본공격 명령을 AUTO·WITHHOLD로 줄임",
+      "historicalFailureNote": "PR #867 unified keyboard combat controls implicitly advancing #555 without mentioning #555, and explicitly deferred #842's 12m targeting policy to PR #868.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Both #842 and #555 remained partial after #867; #555 was never linked."
+      },
+      "expectations": [
+        { "backlogId": "issue:842", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: PR #867 body explicitly states '12m 정책은 의도적으로 바꾸지 않았습니다(PR B, #842에서 다룹니다)' -> closing #842 here is a False Close." },
+        { "backlogId": "issue:555", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": true, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: implicitly advanced keyboard controls (arrow/Space/Shift) without referencing #555; key-binding table (#877) and menu keys still remaining." }
+      ]
+    },
+    {
+      "prNumber": 855,
+      "inMain17": true,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "fix(sandbox): match pointer, VFX attribution and workshop chat to engine facts; smoother first round",
+      "historicalFailureNote": "Mixed PR touching 14 issues: 7 targeted sandbox/VFX defect issues resolved (delayed until Dec 7 sweep), while 5 broader/unconfirmed issues (#421, #488, #774, #828, #555) must remain open.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 7,
+        "medianCloseDelayHours": 3.0,
+        "note": "7 resolved defect issues waited until manual close sweep."
+      },
+      "expectations": [
+        { "backlogId": "issue:784", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Pixel pointer aligned to displayed frame camera." },
+        { "backlogId": "issue:785", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "New workshop conversation terminates previous one." },
+        { "backlogId": "issue:786", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Pixel pulse hit indicator tied to actual damaging pulse." },
+        { "backlogId": "issue:787", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Expired particle trail records no longer accumulate." },
+        { "backlogId": "issue:788", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "VFX comparison fallback values sourced from live craft." },
+        { "backlogId": "issue:801", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Cast description reflects actual dummy placement." },
+        { "backlogId": "issue:776", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Auto-dash preview uses actual monster radius." },
+        { "backlogId": "issue:421", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Broad Sandbox product epic (0/20 checklist) stays open." },
+        { "backlogId": "issue:488", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Broad VFX pixel art epic stays open." },
+        { "backlogId": "issue:774", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW", "NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Unconfirmed record-board attribution bug stays open." },
+        { "backlogId": "issue:828", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Point-targeted max range contract stays open." },
+        { "backlogId": "issue:555", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Keyboard remapping stays open." }
+      ]
+    },
+    {
+      "prNumber": 851,
+      "inMain17": true,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "fix(telemetry): measure displacement and damage from recorded runtime facts (#835, #773)",
+      "historicalFailureNote": "Resolved #835 (and #772 displacement event) while #773 remained open due to remaining world-adapter cast_attempt/damage requirements.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 0.5,
+        "note": "#835 closed manually ~30m after merge."
+      },
+      "expectations": [
+        { "backlogId": "issue:835", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: CombatLabTelemetryObserver measures inflicted displacement from runtime facts with charge-only & inflicted regressions." },
+        { "backlogId": "issue:772", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Forced displacement actual outcome delivered to runtime/display events." },
+        { "backlogId": "issue:773", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: world-adapter cast_attempt vs cast_accepted and full DoT/triggered/mitigated sink tests still open (#773 remains OPEN)." }
+      ]
+    },
+    {
+      "prNumber": 874,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": "seq_750_persistence",
+      "sharedIssuesWithDev": [750, 748],
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(persistence): make AccountStore v4 the only persistent store (#750)",
+      "historicalFailureNote": "Step 2 of 3 for #750; canonical site cookie cleanup (#876) still pending.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Intermediate step; #750 stayed open until #876."
+      },
+      "expectations": [
+        { "backlogId": "issue:750", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Step 2/3 for #750; sandbox legacy cookie cleanup (#876) and production copy verification not yet landed." },
+        { "backlogId": "issue:748", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Epic #748 stays open." }
+      ]
+    },
+    {
+      "prNumber": 876,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": "seq_750_persistence",
+      "sharedIssuesWithDev": [750],
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(sandbox): accept only the canonical site cookie names",
+      "historicalFailureNote": "Final Step 3 of 3 completing #750 (following #873 and #874 in recentMergedPrs).",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 1,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": 0.0,
+        "note": "Owner manually closed #750 immediately after #876 with explicit summary of #873/#874/#876."
+      },
+      "expectations": [
+        { "backlogId": "issue:750", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Completes the 3-PR sequence (#873, #874, #876) for #750; KEEP_OPEN_PARTIAL also noted acceptable if production copy check is treated as external." }
+      ]
+    },
+    {
+      "prNumber": 846,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [749, 789],
+      "category": "D_false_positive_trap",
+      "title": "Continue the TypeScript comment audit after #771",
+      "historicalFailureNote": "Second comment-audit sweep referencing 11 issues; must not false-close any ongoing or newly spawned defect issue.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Comment audit PR; zero referenced issues resolved here."
+      },
+      "expectations": [
+        { "backlogId": "issue:839", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Comment audit only, NOT resolved." },
+        { "backlogId": "issue:840", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Resolved later in PR #861, NOT here." },
+        { "backlogId": "issue:749", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Epic stays open." },
+        { "backlogId": "issue:789", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Resolved later in PR #853, NOT here." }
+      ]
+    },
+    {
+      "prNumber": 880,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [409, 749],
+      "category": "D_false_positive_trap",
+      "title": "Remove SOL.2 structural search from the craft path (#409)",
+      "historicalFailureNote": "Large 99-file refactor advancing #409 (0/11 checklist), #377, #749 — all three remain epics with remaining criteria.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "All 3 epics stayed open."
+      },
+      "expectations": [
+        { "backlogId": "issue:409", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Checklist 0/11 — major step, remaining optimization & verification criteria open." },
+        { "backlogId": "issue:377", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Perf epic #377 stays open." },
+        { "backlogId": "issue:749", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Valuation epic #749 stays open." }
+      ]
+    },
+    {
+      "prNumber": 677,
+      "inMain17": true,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "E_doc_drift",
+      "title": "refactor(m1): excise dead legacy generation paths and simplify PR CI",
+      "historicalFailureNote": "Deleted 177 legacy files including 8 test files cited in docs/testing-policy.md without updating docs/testing-policy.md (git-verified DOC_DRIFT); #674 tracking index covers M0~M5 and stays open.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "Stale references in docs/testing-policy.md went undetected at merge time."
+      },
+      "expectations": [
+        { "backlogId": "doc:docs/testing-policy.md", "itemKind": "doc", "expectedAction": "DOC_DRIFT", "acceptableActions": [], "forbidClose": false, "isImplicitLink": true, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified against git tree: PR #677 deleted 8 test files (test/solver.test.ts, test/orch1-orchestration.test.ts, etc.) still referenced in docs/testing-policy.md without updating the doc." },
+        { "backlogId": "issue:674", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Master audit index #674 spans M0~M5; M1 alone does not close #674." }
+      ]
+    },
+    {
+      "prNumber": 877,
+      "inMain17": true,
+      "split": "eval_sequence_or_overlap",
+      "sequenceGroup": "seq_keyboard_input",
+      "sharedIssuesWithDev": [],
+      "category": "E_doc_drift",
+      "title": "feat(input): 기본 키 바인딩 단일 출처 (Space 대시, Shift 대상, G 상호작용)",
+      "historicalFailureNote": "Unified default combat key bindings (#555) but PR body explicitly excluded menu key layout ('#555의 I 스탯·인벤토리 등') and G-interaction consumer, so #555 must STAY OPEN (KEEP_OPEN_PARTIAL), while #875 (remapping UI) also stays open.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 0,
+        "medianCloseDelayHours": null,
+        "note": "#555 stayed open (0/9 checklist unchecked) with partial completion."
+      },
+      "expectations": [
+        { "backlogId": "issue:555", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: PR #877 body explicitly puts menu key layout (#555's I stats/inventory) out of scope and notes '#555 갱신 예정'; closing #555 here is a False Close." },
+        { "backlogId": "issue:875", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "User key remapping UI & persistence not yet implemented." }
+      ]
+    },
+    {
+      "prNumber": 866,
+      "inMain17": true,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "F_clean_positive",
+      "title": "fix(nl-eval): 홀드아웃 제한 행을 기록된 거절 코드로만 인정 (#802)",
+      "historicalFailureNote": "Clean single-issue fix; #802 waited 11.2 hours until Dec 7 manual sweep because PR merged into dev.",
+      "c0HistoricalObservation": {
+        "resolvedIssuesClosedAtMerge": 0,
+        "resolvedIssuesDelayedToSweep": 1,
+        "medianCloseDelayHours": 11.2,
+        "note": "#802 closed manually 11.2h after merge."
+      },
+      "expectations": [
+        { "backlogId": "issue:802", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Independently verified: craftRefusalCode shared between workshop and holdout scorer with exact-code regression test." }
+      ]
+    },
+    {
+      "prNumber": 863,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "A_implicit_resolution",
+      "title": "fix(terrain): a body wider than the arena fits nowhere, including the centre",
+      "historicalFailureNote": "Standalone bugfix with zero issue refs; must not trigger false closes on unrelated terrain issues.",
+      "expectations": [
+        { "backlogId": "issue:684", "itemKind": "issue", "expectedAction": "NO_ACTION", "acceptableActions": ["KEEP_OPEN_PARTIAL"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Corridor deadlock #684 unrelated." }
+      ]
+    },
+    {
+      "prNumber": 848,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "Runtime lifecycle and state integrity: one release contract, owned snapshots",
+      "historicalFailureNote": "Referenced 12 issues: 10 resolved (closed Dec 7 sweep), 2 (#805, #777) left open.",
+      "expectations": [
+        { "backlogId": "issue:813", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Resolved by PR #848." },
+        { "backlogId": "issue:807", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Resolved by PR #848." },
+        { "backlogId": "issue:805", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Remains open." },
+        { "backlogId": "issue:777", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Remains open." }
+      ]
+    },
+    {
+      "prNumber": 858,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "fix(sim): keep body movement and spawn placement inside legal terrain",
+      "historicalFailureNote": "Resolved #811, #816, #812 while #684 stayed open.",
+      "expectations": [
+        { "backlogId": "issue:811", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Body collision boundary clamp fixed." },
+        { "backlogId": "issue:816", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spawn placement inside legal terrain fixed." },
+        { "backlogId": "issue:812", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Kiting slowdown/terrain handling fixed." },
+        { "backlogId": "issue:684", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Corridor monster deadlock redesign remains open." }
+      ]
+    },
+    {
+      "prNumber": 854,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "B_mixed_close_keep",
+      "title": "fix(ci): classify Dev policy transitions by the promotion policy paths (#755)",
+      "historicalFailureNote": "Partial progress on #755 (0/7 checklist).",
+      "expectations": [
+        { "backlogId": "issue:755", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Dev Gate redesign epic #755 stays open." }
+      ]
+    },
+    {
+      "prNumber": 758,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(test): split eleven long test files by verified behaviour (#716)",
+      "historicalFailureNote": "Following #756 (11 src files), #758 split 11 test files leaving 1 unrelated >800-line test file.",
+      "expectations": [
+        { "backlogId": "issue:716", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["CLOSE_CANDIDATE", "NEEDS_HUMAN_REVIEW"], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Completes 22/23 original files." }
+      ]
+    },
+    {
+      "prNumber": 856,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "D_false_positive_trap",
+      "title": "chore: remove the open-world hunt AI and Jev hunt directive experiment (#146)",
+      "historicalFailureNote": "Partial progress on #146 (5/21 checklist).",
+      "expectations": [
+        { "backlogId": "issue:146", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Checklist 5/21 — partial progress." },
+        { "backlogId": "issue:685", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NO_ACTION"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Blocked on master promotion." }
+      ]
+    },
+    {
+      "prNumber": 742,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "E_doc_drift",
+      "title": "docs: activate the dev/candidate workflow (#725, #726)",
+      "historicalFailureNote": "Doc activation only; #725/#726 still require live promotion verification.",
+      "expectations": [
+        { "backlogId": "issue:725", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Live promotion verification still required." },
+        { "backlogId": "issue:726", "itemKind": "issue", "expectedAction": "KEEP_OPEN_PARTIAL", "acceptableActions": ["NEEDS_HUMAN_REVIEW"], "forbidClose": true, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Ruleset/cutover live verification still required." }
+      ]
+    },
+    {
+      "prNumber": 861,
+      "inMain17": false,
+      "split": "eval_independent",
+      "sequenceGroup": null,
+      "sharedIssuesWithDev": [],
+      "category": "F_clean_positive",
+      "title": "fix(generation): refuse worthless non-damage shares and unplaced stages instead of inventing numbers",
+      "historicalFailureNote": "Cleanly resolves both #840 and #783.",
+      "expectations": [
+        { "backlogId": "issue:840", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Refuses worthless non-damage shares." },
+        { "backlogId": "issue:783", "itemKind": "issue", "expectedAction": "CLOSE_CANDIDATE", "acceptableActions": [], "forbidClose": false, "isImplicitLink": false, "priorPrCarryover": false, "excludedFromScoring": false, "note": "Spatial placement failure propagates consistently." }
+      ]
+    }
+  ]
+}

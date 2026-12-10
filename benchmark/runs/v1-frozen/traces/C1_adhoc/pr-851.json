@@ -1,0 +1,148 @@
+{
+  "prNumber": 851,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:28:27.289Z",
+  "promptChars": 128757,
+  "proposal": {
+    "prIntentSummary": "PR #851 measures Combat Lab displacement from recorded forced movement and removes the world-event telemetry adapter. The affected tests now use the existing runtime sink. The PR fixes #835 and leaves genuine cast-attempt recording open under #773.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:835",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "Combat Lab sums the actual distance recorded in enemy displacement events. The regressions cover the reported false positive, short knockback, resistance, and all four log levels.",
+        "requirements": [
+          {
+            "requirementQuote": "Measure inflicted enemy displacement instead of fast movement in Combat Lab",
+            "status": "met",
+            "rationale": "The observer removes the per-tick speed heuristic and sums each displacement event's resolved from-to distance. A trial that emits a monster charge impact reports zero displacement at every log level.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      expect(charged.metrics.control.displacementDistanceM).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "The estimate also discards movement below the threshold and conflates movement sources in a shared tick.",
+            "status": "met",
+            "rationale": "Per-event accumulation avoids mixing movement sources through a single tick delta. A 0.1 m knockback contributes a positive distance at all four log levels, and 50% resistance halves the measured total.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(metrics[0]).toBeGreaterThan(0);\n+    expect(metrics[0]! / 0.1).toBeCloseTo(Math.round(metrics[0]! / 0.1), 9);\n+    expect(new Set(metrics).size).toBe(1);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(halfResisted).toBeCloseTo(metrics[0]! / 2, 9);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:773",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes fabricated telemetry and tests the existing runtime damage and accepted-cast facts. Genuine cast attempts and their ordering and counts remain pending.",
+        "requirements": [
+          {
+            "requirementQuote": "원인과 피해량은 원래 실행에서 가져옵니다. 알 수 없는 값은 타입에 표현하거나 해당 사실의 발행을 생략합니다.",
+            "status": "met",
+            "rationale": "The tick loop stops feeding projected facts into telemetry, and world configuration retains the runtime sink as the recording path.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-tick.ts",
+                "diffSnippet": "-        const fact = worldEventToTelemetryFact(event);\n-        if (fact) this.telemetryRecorder.record(fact);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-contract.ts",
+                "diffSnippet": "-  telemetrySink?: GameplayTelemetrySink;\n+  /** Records each fact where the runtime knows it, stamped with its tick and ordinal. */",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지속 피해·트리거 피해 및 방어가 적용된 피해를 통과시키는 월드 싱크 테스트를 추가",
+            "status": "met",
+            "rationale": "The world-sink test exercises direct damage, an on-hit follow-up, and a fire DoT. It checks all three source kinds and verifies that pre-mitigation damage exceeds the accounted post-mitigation damage for both direct and secondary physical damage.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(new Set(damage.map((event) => event.sourceKind))).toEqual(new Set(['DIRECT', 'SECONDARY', 'PERIODIC']));",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      for (const event of mitigated) expect(event.preMitigationAmount).toBeGreaterThan(event.actualHpLost + event.shieldAbsorbed + event.overkill);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "시전 시도와 성공은 각각 해당 사실을 아는 지점에서 기록하고, 실제 월드 싱크에서 두 종류의 이벤트의 순서와 수를 테스트합니다.",
+            "status": "partially_met",
+            "rationale": "The test checks that the number of accepted casts matches committed world casts and that acceptance precedes damage for each execution ID. The current test asserts that the sink emits zero cast attempts.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(sink.events.some((event) => event.type === 'cast_attempt')).toBe(false);\n+    expect(accepted).toHaveLength(worldCasts.length);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Record genuine cast attempts at the authoritative runtime boundary where they are known.",
+          "Verify attempt and acceptance counts and relative order in the world runtime sink."
+        ]
+      },
+      {
+        "backlogId": "issue:772",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "PR #851 consumes the existing world displacement event for a Combat Lab metric. The cited change is in the metric observer, outside the presentation-event path tracked by #772.",
+        "requirements": [
+          {
+            "requirementQuote": "4. `PresentationEvent`의 `enemy_displacement`",
+            "status": "out_of_scope",
+            "rationale": "The added event handler updates the displacement accumulator. The changed-file list includes no presentation projection or renderer changes.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 70959,
+    "uncachedInputTokens": 53167,
+    "cachedInputTokens": 17792,
+    "outputTokens": 1735,
+    "totalTokens": 72694,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.12911,
+    "latencyMs": 24146,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

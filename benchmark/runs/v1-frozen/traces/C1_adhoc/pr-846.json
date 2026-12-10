@@ -1,0 +1,257 @@
+{
+  "prNumber": 846,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:29:49.881Z",
+  "promptChars": 133364,
+  "proposal": {
+    "prIntentSummary": "PR #846 continues the TypeScript comment audit after #771 and lowers the comment ceiling from 7,739 to 6,377. It also changes combat pricing, Combat Lab validation and replay, Slow calibration, crafting, chat, and experiment tooling. The reported Dev CI Gate passed. The supplied diff ends before several cited fixes, so those dispositions rely on the PR description and are marked uncertain where acceptance cannot be verified.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:845",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.93,
+        "summary": "The PR hardens Slow calibration inputs and reporting. The visible diff leaves the conflicting-metric verdict unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "승패와 처치 시간의 우세가 갈릴 때 진영 순서에 따른 판정 제거",
+            "status": "uncertain",
+            "rationale": "Pair validation and aggregation guards address input integrity. The excerpt ends before the relevant classifyTrade implementation, and the PR's listed statistical checks concern binomial endpoints and Slow application.",
+            "citations": [
+              {
+                "filePath": "scripts/calibration/off-cal1-slow-analysis.ts",
+                "diffSnippet": "throw new Error('aggregateContext: expected one context and Slow arm');",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify the trade classification and its report and shortlist consumers with the issue's arm-swapped win-rate and shared-win TTK fixture."
+        ]
+      },
+      {
+        "backlogId": "issue:844",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.89,
+        "summary": "The PR reports preserving scheduled spawns on placement failure. The narrow-arena coordinate search remains unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "위 입력에서 적이 합법 좌표에 배치되고 기존에 합법인 좌표는 그대로 유지됩니다.",
+            "status": "uncertain",
+            "rationale": "The tracking reference names the search defect, but the supplied excerpt contains no placement search hunk.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "합법 좌표가 없는 사례는 기존 오류를 유지하며 예약 큐나 월드 상태를 변경하지 않습니다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports reservation preservation. It does not establish the full error and world-state contract.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the 3.35–3.40 m placement interval, unchanged legal positions, shared cohort translation, per-enemy clearance, and failure atomicity."
+        ]
+      },
+      {
+        "backlogId": "issue:840",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.89,
+        "summary": "The PR reports excluding unappliable statuses from valuation and links the zero-hit and zero-susceptibility allocation issue.",
+        "requirements": [
+          {
+            "requirementQuote": "맞지 않거나 면역인 대상의 CC 공유 위력이 비유한 값을 반환한다",
+            "status": "partially_met",
+            "rationale": "The valuation change covers immune targets. The supplied evidence leaves the separate crafting allocator and zero-hit cases unverified.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the allocator result for root, stun, and slow at zero expected hits and zero susceptibility, including duration, fraction, and all budget totals."
+        ]
+      },
+      {
+        "backlogId": "issue:839",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.93,
+        "summary": "The PR links the target-specific action-lock issue. The supplied excerpt does not establish a change to shock pricing.",
+        "requirements": [
+          {
+            "requirementQuote": "Keep shock delay pricing scoped to the target receiving the action lock",
+            "status": "uncertain",
+            "rationale": "The PR describes using target positions for delayed projectile termination effects. Target identity on exported action-lock windows is a separate contract.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify that a different target's lock leaves the shock value equal to the unlocked case and that a lock on the shocked target still applies."
+        ]
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.91,
+        "summary": "The tracked orbit timing note leaves the repeated continuous-effect burst defect open.",
+        "requirements": [
+          {
+            "requirementQuote": "버스트 시간 프로필이 반복 적용의 중첩과 공백을 잃는다",
+            "status": "uncertain",
+            "rationale": "The PR tracks orbit effect timing. The supplied changes do not show whether repeated damage amplification contributes each continuous interval to the burst profile.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the registered PER_ENTRY package with single, overlapping, and separated applications, including the expected overlapping burst of 15."
+        ]
+      },
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.94,
+        "summary": "A passing Dev CI Gate and the reported direct reruns leave the micro-probe latency reproduction requirement open.",
+        "requirements": [
+          {
+            "requirementQuote": "마이크로 프로브 시간 기준을 검증하는 재현 가능한 실행 경로를 마련한다",
+            "status": "uncertain",
+            "rationale": "The PR links a core-shard reproduction comment. The supplied validation summary gives no dedicated run evidence for the 500-seed p95 gate under shard load.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Confirm a reproducible execution path for the fixed 500-seed workload and capture p95 evidence under the relevant CI conditions."
+        ]
+      },
+      {
+        "backlogId": "issue:785",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "The PR reports discarding late replies and cleaning up the previous session when chat restarts.",
+        "requirements": [
+          {
+            "requirementQuote": "샌드박스 UI에서 새 대화를 열면 확인 전 대화를 닫고, 같은 계정의 이전 세션은 이후 요청에서 `CHAT_SESSION_GONE`이 됩니다.",
+            "status": "partially_met",
+            "rationale": "The body describes restart cleanup and lists the shared UI as changed. The sandbox cancel route and handler regression are outside the supplied diff excerpt.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the actual sandbox handler returns CHAT_SESSION_GONE for the old session and that repeated or racing cancellation preserves the new session and confirmed skills."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "The PR reports pricing delayed projectile termination effects at each trigger's target position. It tracks a separate orbit contact disparity.",
+        "requirements": [
+          {
+            "requirementQuote": "M3 이후 가격·합법성·UI 기대값의 이중 권위 제거",
+            "status": "partially_met",
+            "rationale": "The reported pricing change addresses a specific timing assumption. The supplied evidence leaves orbit parity and the remaining pricing, legality, and UI authority boundaries open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Reconcile analytical and runtime orbit contact and verify the remaining pricing, legality, and UI expectation entry points."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The PR reports regression coverage for blink presentation and for keeping contact-region elements from tinting the whole attack. It tracks the poison-only visual profile separately.",
+        "requirements": [
+          {
+            "requirementQuote": "정식 제작 가능한 스킬의 구조·원소·효과가 실제 게임 및 공개 Sandbox(#421)에서도 구별되고",
+            "status": "partially_met",
+            "rationale": "The reported tests protect specific display behavior. The visible renderer changes rename existing helpers and leave broad skill coverage and the poison-only visual profile unverified.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-fact-cues.ts",
+                "diffSnippet": "const colour = bright(styleForSkillStage(event.skillId, event.stageId));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify the poison-only profile and remaining visual coverage for supported skill structures, elements, and composite effects in the game and Sandbox."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The reported Combat Lab command, diagnostic, and replay changes strengthen the local experiment path.",
+        "requirements": [
+          {
+            "requirementQuote": "브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+            "status": "partially_met",
+            "rationale": "The body reports validation before command application, isolated replay input, and saved-input replay against the real engine. The linked state-expiry boundary and the full demo and experiment path remain unverified in the excerpt.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify scenario status-expiry bounds and the remaining public-demo and headless workflow acceptance cases."
+        ]
+      },
+      {
+        "backlogId": "issue:146",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "The PR reports stronger experiment evidence and deterministic comparisons, including request-hash validation, provenance, maximum HP, and same-cell stat comparisons.",
+        "requirements": [
+          {
+            "requirementQuote": "공정한 동일 조건 비교, 재현 가능성, 실패/사망 포함, 근거 보존",
+            "status": "partially_met",
+            "rationale": "The PR reports paired evidence validation and saved-input replay in the real engine. The supplied material does not establish representative dungeon coverage or retirement of legacy hunting CI.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify representative dungeon comparisons with failure and death retained, resolve the linked experiment assumptions, and determine which legacy hunting CI paths can be retired."
+        ]
+      },
+      {
+        "backlogId": "doc:scripts/calibration/README.md",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "The PR corrects the calibration README to describe the three terminals as the v1 artifact vocabulary.",
+        "requirements": [
+          {
+            "requirementQuote": "The v1 artifact accepts `PLAYER_DOWN`, `ALL_ENEMIES_DEAD`, or `MAX_DURATION` for `terminal`.",
+            "status": "met",
+            "rationale": "The new wording scopes the list to the artifact and matches the visible fixed enum.",
+            "citations": [
+              {
+                "filePath": "scripts/calibration/README.md",
+                "diffSnippet": "+- The v1 artifact accepts `PLAYER_DOWN`, `ALL_ENEMIES_DEAD`, or `MAX_DURATION` for `terminal`.",
+                "kind": "doc_change"
+              },
+              {
+                "filePath": "scripts/calibration/common-utility-types.ts",
+                "diffSnippet": "export const COMMON_UTILITY_TERMINALS = ['PLAYER_DOWN', 'ALL_ENEMIES_DEAD', 'MAX_DURATION'] as const;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 72422,
+    "uncachedInputTokens": 54630,
+    "cachedInputTokens": 17792,
+    "outputTokens": 3043,
+    "totalTokens": 75465,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.1425,
+    "latencyMs": 38051,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

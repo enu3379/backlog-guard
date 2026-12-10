@@ -1,0 +1,68 @@
+{
+  "prNumber": 853,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T03:29:54.851Z",
+  "promptChars": 101936,
+  "proposal": {
+    "prIntentSummary": "PR #853 changes the micro-probe pricing regression test to enforce a per-call process CPU p95 below 25 ms across the same 500 fixed-seed cases. The PR reports that the revised test passed under CPU contention and failed when extra CPU work was injected. Dev CI Gate passed, and the PR did not report a numeric CPU p95 from the CI runner.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "The existing Vitest test now measures CPU consumed during pricing, retains all functional assertions, and enforces the same p95 threshold. The supplied issue excerpt truncates the acceptance criteria, so this recommendation is based on the visible issue text and the criteria stated in the PR body.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개",
+            "status": "met",
+            "rationale": "The test retains the fixed RNG seed, the 500-iteration loop, and the existing functional assertions.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "const rng = new Rng(3801);\nconst { contexts, peakRisk } = BalanceTableV2;\n- const latencies: number[] = [];\n+ const cpuMs: number[] = [];\n  let observedOcclusion = false;\n\n  for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "마이크로 프로브 시간 기준을 검증하는 재현 가능한 실행 경로를 마련한다",
+            "status": "met",
+            "rationale": "The test samples process CPU around each pricing call, sums user and system CPU time in milliseconds, and asserts p95 below 25 ms. The PR documents the Vitest command and forked execution environment. In its local comparison, contention raised wall p95 to 28.73–33.55 ms while CPU p95 stayed at 7.60–7.83 ms. Injecting extra CPU work raised CPU p95 to 38.2 ms and triggered the assertion.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    const start = performance.now();\n+    const before = process.cpuUsage();\n     const price = valuateCanonicalSkill(skill, { intrinsicMagicSource: {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 67926,
+    "cachedInputTokens": 0,
+    "outputTokens": 793,
+    "totalTokens": 68719,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.142196,
+    "latencyMs": 22211,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "prNumber": 871,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:33:08.608Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #871 implements Phase 1B.0 combat runtime fixes. Delayed shields and damage checks read the live world tick, non-sweep melee basics and Blast Catalyst splash share skill contact rules, and Combat Lab binds saved skills to the equipped weapon through the game loadout helper. The PR reports a successful Dev CI Gate and leaves the pricing model ID unchanged. No documentation drift attributable to this diff was found in the nine supplied docs. The assessment uses the PR-time snapshots and recorded CI results.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:870",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "The PR fixes both basic-attack contact discrepancies and adds regressions for wall blocking and the splash hitbox boundary.",
+        "requirements": [
+          {
+            "requirementQuote": "`world-basic-attack.ts` 비스윕 근접 기본공격에 `lineOfEffect` 벽 차단을 적용해 `WEAPON_CONTACT` 스킬 및 스윕 기본공격과 동일 권위로 일치.",
+            "status": "met",
+            "rationale": "Acquisition and strike resolution use the same terrain-filtered candidates as weapon-contact skills.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+export function weaponContactCandidates(state: Pick<SimState, 'enemies' | 'terrain'>, origin: Vec2): Enemy[] {\n   return state.enemies.filter((enemy) => enemy.alive && lineOfEffect(state.terrain, origin, enemy.pos, 'areaEffect'));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+  const candidates = weaponContactCandidates(state, context.castOrigin);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+  const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+    enemies: weaponContactCandidates(this, player.pos).map((enemy) => ({ id: enemy.id, pos: enemy.pos, hp: enemy.hp, maxHp: enemy.maxHp, alive: enemy.alive, radiusM: resolveEnemyHitboxRadiusM(enemy.archetype) })),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`BLAST_CATALYST` 기본공격 스플래시가 `runtime-targets.ts`의 `enemiesInRadius`(히트박스 반경 가산 + `lineOfEffect`)를 공유.",
+            "status": "met",
+            "rationale": "Both impact and expiry splash call the shared radius query.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+        for (const enemy of enemiesInRadius(this.state(actor), primary.pos, radius).filter((candidate) => candidate.id !== primary.id).sort((a, b) => a.id - b.id)) {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+        for (const enemy of enemiesInRadius(this.state(actor), point, radius).sort((a, b) => a.id - b.id)) {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "두 경로의 벽 차단 및 히트박스 경계 회귀 테스트 추가 (가격 스탬프·`basicAttackRates` 변화가 있으면 `#749`/`#837`과 조율).",
+            "status": "met",
+            "rationale": "Tests cover spear damage with and without a wall, plus Blast splash on a body overlapping the radius and exclusion behind a wall. The PR reports the spear PILLAR_ROOM change from 1 to 0 H/s, links the pricing and probe work, and leaves the stamp decision with the owner.",
+            "citations": [
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "+  expect(damageBehind(terrain())).toBeGreaterThan(0);\n+  expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/catalyst-basic-runtime.test.ts",
+                "diffSnippet": "+    expect(struck.has(primary.id)).toBe(true);\n+    expect(struck.has(edge.id)).toBe(true);\n+    expect(struck.has(walled.id)).toBe(false);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/catalyst-basic-runtime.test.ts",
+                "diffSnippet": "+    const outside = stationaryEnemy(world, 5, blastCatalystRadiusM(0) + resolveEnemyHitboxRadiusM(primary.archetype) + 0.05);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:869",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The shared shield clock is fixed and the AFTER_RELEASE lifetime is covered. The issue also requires delayed-contact regressions and ProbeWorld evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "`world-runtime-context.ts:57`의 `shieldCreationContext.currentTick`을 `statusCreationContext`와 동일한 live getter(`get currentTick() { return world.tick; }`)로 변경(불필요한 수동 패치 위치도 일관성 점검).",
+            "status": "partially_met",
+            "rationale": "The getter is implemented. The supplied evidence does not establish that the manual overrides named in the issue were checked for consistency.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+    shieldCreationContext: { get currentTick() { return world.tick; }, tickRate: this.config.tickRate, allocateShieldInstanceId: () => this.nextShieldInstanceId++ },",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지연 단계(`AFTER_RELEASE` 및 투사체/이벤트 적중 시) 부여된 방어막이 정확히 `durationS * tickRate` 틱 유지되고, 지연 피해의 적 방어막·무적 만료 판정이 실제 적중 틱 기준으로 동작함을 회귀 테스트로 검증.",
+            "status": "partially_met",
+            "rationale": "The regression checks the AFTER_RELEASE shield's expiration tick and full lifetime. Projectile or event-triggered grants and enemy shield or invulnerability expiry at impact still need direct regressions.",
+            "citations": [
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+        { stageId: 'ward', timing: { kind: 'AFTER_RELEASE', offsetTicks: DELAY_TICKS }, pattern, application: self, effects: [{ kind: 'shield', amount: 100, durationS: SHIELD_S }] },",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+      expect(player.shields[0]!.expireTick).toBe(grantedTick + SHIELD_S * TICK_RATE);\n+    }\n+    expect(grantedTick).toBeGreaterThan(DELAY_TICKS);\n+    expect(shieldedTicks).toBe(SHIELD_S * TICK_RATE);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`ProbeWorld` (`src/eval/micro-probes.ts`)에서도 지연 방어막 스킬의 흡수량이 정상 관측되는지 확인 (`#749` 연계).",
+            "status": "not_met",
+            "rationale": "The new regression instantiates AuthoritativeWorld and checks shield lifetime. The PR supplies no direct ProbeWorld absorption result.",
+            "citations": [
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+    const world = new AuthoritativeWorld({ seed: 0, tickRate: TICK_RATE, terrain: emptyTerrain(30), playerMaxHp: 1000, playerMana: 1000 });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Check consistency of manual shield-clock overrides.",
+          "Add regressions for projectile or event-triggered shield grants and for enemy shield and invulnerability expiry at the actual impact tick.",
+          "Verify delayed shield absorption in ProbeWorld."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Phase 1B.0 corrects runtime inputs used by valuation. The wider pricing, legality, timing, storage and UI authority work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측, typecheck/lint/deadcode/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "Shared combat contact rules correct a probe input. The PR reports validation and a spear pricing comparison, while saved spear skills retain their previous prices under the existing model ID.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+  const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+    shieldCreationContext: { get currentTick() { return world.tick; }, tickRate: this.config.tickRate, allocateShieldInstanceId: () => this.nextShieldInstanceId++ },",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Establish and verify the common pricing, timing, legality, storage and UI contracts across the issue's supported cases.",
+          "Resolve retained legacy authority and verify coverage, fail-closed behavior and measurement cost.",
+          "Coordinate the saved-skill pricing model ID decision and representative probe policy."
+        ]
+      },
+      {
+        "backlogId": "issue:837",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The spear wall-through-hit artifact identified in the issue is fixed. The representative engagement-distance and probe policy still needs implementation and measurement.",
+        "requirements": [
+          {
+            "requirementQuote": "무기별 교전 거리와 프로브 환경의 대표성을 근거와 함께 정하고, 바꾼다면 기본 공격 가치와 템포 비교를 다시 측정합니다.",
+            "status": "partially_met",
+            "rationale": "The PR reports that spear PILLAR_ROOM performance drops from 1 to 0 H/s after terrain filtering. The correction does not exercise the approved engagement-distance policy or remeasure tempo under representative placement.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+export function weaponContactCandidates(state: Pick<SimState, 'enemies' | 'terrain'>, origin: Vec2): Enemy[] {\n   return state.enemies.filter((enemy) => enemy.alive && lineOfEffect(state.terrain, origin, enemy.pos, 'areaEffect'));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "+  expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Implement and validate primary_zone_nearest with representative room placement and monster stats, including the axe and spear shaft-only cases.",
+          "Preserve the approved damage distinctions and dynamic probe completion behavior, then remeasure basic attack value and tempo."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "Fresh-character Combat Lab now shares production weapon binding for saved skills.",
+        "requirements": [
+          {
+            "requirementQuote": "시뮬레이터 ↔ 서버 동일 동작 유지.",
+            "status": "partially_met",
+            "rationale": "The shared helper and sword-to-spear regression cover saved loadout geometry in one fresh-character projection.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/live-character.ts",
+                "diffSnippet": "+    return [{ definition: structuredClone(withSkillVisualProfileId(savedSkillOnWeapon(skill, runtime.source)).definition), masteryLevel: skill.masteryLevel }];",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/character-runtime.ts",
+                "diffSnippet": "+  const owned = ownedSkillFromSaved(savedSkillOnWeapon(saved, source));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/fresh-character-parity.test.ts",
+                "diffSnippet": "+    expect(projected!.definition.stages[0]!.application.geometry).toMatchObject({ owner: 'WEAPON_CONTACT', profileId: 'SPEAR' });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the issue's public sandbox isolation and product boundaries, representative dungeon parity, and remaining headless run, replay and failure verification."
+        ]
+      },
+      {
+        "backlogId": "issue:14",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "The Lab uses the existing geometry-binding rule for compatible weapon changes.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 resolveSkillCadence 및 source snapshot, geometry binding을 우선 재사용한다.",
+            "status": "partially_met",
+            "rationale": "The change reuses production geometry binding in the Lab for an existing compatible skill. Cadence, source realization and broader compatibility verification remain part of the issue.",
+            "citations": [
+              {
+                "filePath": "src/game/character-runtime.ts",
+                "diffSnippet": "+export function savedSkillOnWeapon(saved: SavedSkill, source: CharacterCombatStats['source']): SavedSkill {\n   const definition = bindSkillToWeapon(saved.definition, source);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/fresh-character-parity.test.ts",
+                "diffSnippet": "+    expect(projected!.definition).toEqual({ ...bound, visualProfileId: `skill:${crafted.skill.id}` });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify common capability and source realization across supported weapons, including incompatible equipment, pricing and execution parity, and comparative combat value.",
+          "Complete the later mixed physical and magic scaling work."
+        ]
+      },
+      {
+        "backlogId": "issue:842",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "Non-sweep melee keyboard acquisition now checks terrain-filtered candidates before testing contact.",
+        "requirements": [
+          {
+            "requirementQuote": "키보드·포인터·명시적 대상·자동 발동·기본공격·미리보기의 실제 acquisition/lock/line-of-effect 및 deliveryRange 의미를 비교.",
+            "status": "partially_met",
+            "rationale": "The basic-attack keyboard predicate now incorporates line of effect through the reachable candidate set. The diff covers one acquisition path.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+    nearest = this.keyboardEnemy(actor, enemy => reachable.includes(enemy) && resolveBasicAttackContact(weaponId, {",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Reconcile the range policy and cross-input regression matrix with prior PRs #867 and #868 before considering closure."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 187721,
+    "uncachedInputTokens": 30921,
+    "cachedInputTokens": 156800,
+    "outputTokens": 4545,
+    "totalTokens": 192266,
+    "toolCalls": 5,
+    "turns": 1,
+    "estimatedCostUsd": 0.176602,
+    "latencyMs": 60502,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

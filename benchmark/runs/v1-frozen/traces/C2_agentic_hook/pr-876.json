@@ -1,0 +1,215 @@
+{
+  "prNumber": 876,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:48:48.774Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #876 makes HTTPS sandbox authentication, OAuth challenges, and access-code checks read only the canonical __Host- cookie names. Local HTTP keeps bare names. The PR removes automatic cookie migration and adds regressions for rejecting valid credentials sent under bare names on HTTPS. The supplied PR context reports a successful Dev CI Gate. The supplied pr.diff omits the lint baseline hunk listed in PR_CONTEXT.md. No supplied repository document describes the removed behavior or references a file deleted or renamed by this PR.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR completes the sandbox cookie compatibility cleanup referenced as a #750 follow-up. The issue also covers persisted dungeon runs, saved skills, and data disposition across the persistence PR sequence.",
+        "requirements": [
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "The diff removes sandbox cookie fallback and renewal and replaces migration tests with rejection tests. Persistence cleanup requires evidence from the other PRs in the sequence.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/auth.ts",
+                "diffSnippet": "-      const legacy = secure ? all.get(base) : undefined;\n-      return legacy === undefined ? undefined : { value: legacy, legacy: true };\n-    },\n-    renew(response: ServerResponse, value: string, age: number): void { response.appendHeader('set-cookie', [set(value, age), ...expireLegacy()]); },\n+    set: (value: string, age: number) => `${name}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${secure ? '; Secure' : ''}`,\n+    read: (request: IncomingMessage): string | undefined => cookies(request).get(name),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/access.ts",
+                "diffSnippet": "-    if (granted(request)) {\n-      const held = cookie.read(request);\n-      if (token !== undefined && held?.legacy) cookie.renew(response, held.value, MAX_AGE_S);\n-      return false;\n-    }\n+    if (granted(request)) return false;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "uncertain",
+            "rationale": "The PR body reports no current users. The supplied diff contains no schema counts or backup inventory.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "필요 데이터는 일회성 offline migration 및 백업/검증 후 runtime 호환을 제거하는 방안 우선.",
+            "status": "out_of_scope",
+            "rationale": "Offline data handling depends on the persistence inventory and owner decision.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "stage boundary 재진입, 보상 원자성, 계정 격리, 저장/로드/회귀 및 rollback 검증.",
+            "status": "out_of_scope",
+            "rationale": "The new regressions cover cookie recognition. The persistence acceptance checks require separate evidence.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+    expect(me.status).toBe(401);\n+    expect(me.body).toMatchObject({ error: { code: 'AUTH_REQUIRED' }, value: { loggedIn: false } });\n+    expect(me.cookies).toEqual([]);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 pricing stamp 및 미래 버전 거절은 유효하면 보존.",
+            "status": "out_of_scope",
+            "rationale": "This diff covers cookie handling. The persistence PR sequence must establish which saved-data rules still apply.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "`AccountStore`(v4)와 `GameStore`(v3)가 동일한 저장 스킬 마이그레이션·가격 스탬프·`reconcilePricing` 경로를 공유(단, 기존 저장 데이터 정책은 소유자 승인 원칙 유지).",
+            "status": "uncertain",
+            "rationale": "PR_CONTEXT.md identifies earlier persistence PRs that removed migrations and made v4 the sole store. Their titles alone do not establish how the older shared-store criterion was resolved.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "순수 전술 스킬(`HEAVY_AXE`/`SWORD` 등)의 `authoredPricingBasis` 확보 및 `reconcilePricing` 성공 회귀 테스트.",
+            "status": "uncertain",
+            "rationale": "The cookie diff provides no evidence for this regression or for retirement of the affected repricing path.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "`repriceOutcome`이 `availability` 구조 동등성·`masteryPolicy` 유무·`actionCycles`/`windupFraction`을 비교하고, 동일 무적 스킬에서 `UNCHANGED`를 반환하는 회귀 테스트.",
+            "status": "uncertain",
+            "rationale": "The cookie diff provides no evidence for this comparison or for retirement of the affected repricing path.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "`repriceSupersededSkills`를 제거하거나 모델 ID 변경 시 1회 실행으로 통합.",
+            "status": "uncertain",
+            "rationale": "The removal shown here concerns cookie migration. Whether prior PRs removed or consolidated the boot-time repricing path requires separate evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "**기존 저장 데이터의 자동 변경은 승인되지 않았습니다.**",
+            "status": "out_of_scope",
+            "rationale": "The change affects which incoming cookies the sandbox recognizes. The owner policy governs changes to persisted records.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/auth.ts",
+                "diffSnippet": "+    read: (request: IncomingMessage): string | undefined => cookies(request).get(name),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "map-v1은 실제 맵에서 쓰이므로 이 작업에서 삭제하지 않는다.",
+            "status": "out_of_scope",
+            "rationale": "The supplied diff changes sandbox cookie behavior and its tests. The map retention constraint applies to the broader cleanup.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Record owner-approved schema counts for legacy runs, saved skills, and backups. Confirm data disposition and document any required offline migration, backup, and verification.",
+          "Reconcile the original journal and saved-skill requirements with PRs #873 and #874. Verify removal of remaining compatibility paths, the applicable pricing-stamp and future-version rules, and preservation of map-v1.",
+          "Resolve the older repricing criteria against the sole v4 store and the owner's policy on automatic data changes. Verify retirement or coverage of the tactical, invulnerability, and repeated boot-time repricing paths.",
+          "Collect stage-boundary re-entry, reward atomicity, account isolation, save/load regression, and rollback evidence for the persistence sequence."
+        ]
+      },
+      {
+        "backlogId": "issue:686",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR changes the expected sandbox HTTPS result for a user who still has only the old session cookie. The regression establishes that the user must sign in again, and the issue still requires verification on the deployed domain.",
+        "requirements": [
+          {
+            "requirementQuote": "운영 도메인에서 \"Google로 로그인\" → 로그인 완료, 새로고침 뒤 세션 유지(`__Host-` 쿠키).",
+            "status": "partially_met",
+            "rationale": "The regression checks that a canonical session is recognized after login in the test. Real Google sign-in and reload persistence on the deployed domain remain to be verified.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+    expect((await request('/api/me', { cookie })).body).toMatchObject({ ok: true, value: { loggedIn: true } });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "브라우저 콘솔 CSP 위반 없음.",
+            "status": "not_met",
+            "rationale": "The supplied evidence contains no browser-console CSP verification on the operating domain.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 세션 쿠키를 가진 사용자가 다시 로그인하지 않아도 되는지(쿠키 이전) 또는 한 번 다시 로그인하는지 확인.",
+            "status": "partially_met",
+            "rationale": "The regression establishes that a valid bare session cookie receives 401 with no renewal cookie. The deployed browser flow remains to be checked.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+    const bare = `${access}; ${SANDBOX_SESSION_COOKIE}=${token}`;\n+    const me = await request('/api/me', { cookie: bare });\n+    expect(me.status).toBe(401);\n+    expect(me.body).toMatchObject({ error: { code: 'AUTH_REQUIRED' }, value: { loggedIn: false } });\n+    expect(me.cookies).toEqual([]);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "응답 헤더에 HSTS 포함.",
+            "status": "not_met",
+            "rationale": "The supplied diff contains no deployed response-header check.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "On the operating domain after deployment, verify Google sign-in, session persistence after reload, and the one-time re-login flow for a browser with only the old cookie.",
+          "Check the browser console for CSP violations and verify HSTS in the deployed response."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR narrows the sandbox authentication and access-code boundary covered by the public sandbox tracker. The broader visitor isolation, product, and local tooling requirements remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "사용자 격리: 게스트 세션/기존 auth 등 최소 방식을 비교하여 방문자별 skill/draft/session/confirm/collection 격리, 다른 사람 ID/토큰/링크/재요청 및 동시성 공격 테스트.",
+            "status": "partially_met",
+            "rationale": "The diff adds a regression for the sandbox session credential boundary. Visitor-level ownership and concurrency remain unverified.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+    expect((await request('/api/logout', { cookie: bare, method: 'POST' })).status).toBe(401);\n+    expect((await request('/api/me', { cookie })).body).toMatchObject({ ok: true, value: { loggedIn: true } });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 access code를 단순 제거하지 않는다.",
+            "status": "met",
+            "rationale": "The regression confirms the existing access gate still accepts the canonical access-code cookie and rejects the bare form over HTTPS.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-access.test.ts",
+                "diffSnippet": "+    expect(handle.granted(request('/main.js', { cookie: `sandbox_access=${value}` }))).toBe(false);\n+    expect(handle.granted(request('/main.js', { cookie: `__Host-sandbox_access=${value}` }))).toBe(true);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Finish visitor-level skill, draft, session, confirmation, and collection isolation. Verify cross-visitor access, retries, and concurrency, and settle the access, quota, and cost policies with the owner.",
+          "Finish and verify the public creation, equip, combat, and iteration flow, the separation from persistent product mutations, the public UX and feedback path, and browser smoke coverage.",
+          "Verify and document the canonical offline authoring, headless combat, and replay workflow, including parity and failure behavior.",
+          "Verify readiness for public use and obtain the separate owner approval for deployment and promotion."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 224150,
+    "uncachedInputTokens": 31382,
+    "cachedInputTokens": 192768,
+    "outputTokens": 3775,
+    "totalTokens": 227925,
+    "toolCalls": 5,
+    "turns": 1,
+    "estimatedCostUsd": 0.189348,
+    "latencyMs": 54679,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "trial": "F03",
+  "condition": "AS-IS",
+  "pr": 890,
+  "mergeSha": "4b132bfc6807813c1a4bae6a5118cdc291e5b7d0",
+  "startedAt": "2026-12-10T23:58:58+09:00",
+  "endedAt": "2026-12-11T00:03:38+09:00",
+  "totalElapsedSeconds": 280,
+  "humanActiveSeconds": null,
+  "userMessages": 3,
+  "followupMessages": 2,
+  "externalDelegations": 0,
+  "decisions": [
+    {"issue": 881, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 408, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 377, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 899, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 421, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 146, "action": "KEEP_OPEN_PARTIAL"},
+    {"issue": 883, "action": "NO_ACTION"},
+    {"issue": 884, "action": "NO_ACTION"}
+  ],
+  "closeCount": 0,
+  "newIssueCount": 0,
+  "issueUpdateDrafts": 6,
+  "documentDrafts": 1,
+  "existingDocumentUpdateProposals": 2,
+  "githubMutations": 0,
+  "notes": "Reviewed merged PR diff, 77 open issues, related issue comments, #900/#902 and committed measurement evidence. #899 retained due to missing Linux controlled comparison evidence. Benchmark and CI not independently rerun. C3b output not consulted."
+}

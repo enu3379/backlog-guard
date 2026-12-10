@@ -1,0 +1,404 @@
+{
+  "prNumber": 871,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T03:43:31.227Z",
+  "promptChars": 64297,
+  "proposal": {
+    "prIntentSummary": "Phase 1B.0에서 비스윕 근접 기본공격의 벽 차단과 Blast Catalyst 기본공격의 충돌·만료 스플래시를 공통 판정으로 통합하고, 지연 방어막에 현재 틱을 사용하며, Combat Lab이 게임과 동일한 저장 스킬 무기 바인딩을 사용하도록 수정했다. PR은 SPEAR의 PILLAR_ROOM 기본공격률이 1→0 H/s로 바뀌었다고 보고했다. 가격 모델 ID 결정은 오너에게 남겼다. 판단은 제공된 diff, PR 보고, 선행 PR 요약을 기준으로 했다.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "가격 프로브에도 영향을 주는 전투 런타임 결함을 수정했다. 가격·적법성·요약의 권위 통합은 계속 추적해야 한다.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 craft/held beam/open magnitude/reprice/appraisal/legality/summary의 실제 호출 그래프와 산출물 단위를 비교한다.",
+            "status": "not_met",
+            "rationale": "PR은 SPEAR 제작 가격 변화량을 보고했다. 열거된 경로 전체의 호출 그래프와 산출물 단위 비교는 제시되지 않았다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "구형 모델을 production에서 써야 할 독립적 의미가 입증되지 않으면 통합/삭제하고, 의도적인 진단 지표만 별도 명명·격리한다.",
+            "status": "out_of_scope",
+            "rationale": "변경은 전투 및 Lab 런타임에 집중되어 있으며 구형 가격 모델 소비 경로의 통합·삭제는 확인되지 않는다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측, typecheck/lint/deadcode/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "기본공격 차폐가 수정됐고 PR은 가격 영향과 typecheck, lint, Dev Gate 결과를 보고했다. 지정된 전체 parity, 회귀 범위, deadcode 검증은 확인되지 않는다. 기존 저장 가격은 유지됐다.",
+            "citations": [
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "+  expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "가격·저장·실행·요약 경로의 호출 그래프와 단위를 대조하고 구형 가격 권위를 정리한다.",
+          "held/open/normal 및 fail-closed 회귀, 비용 계측, deadcode 검증을 완료한다.",
+          "SPEAR 가격 영향에 대한 가격 모델 ID 결정을 오너와 확정한다."
+        ]
+      },
+      {
+        "backlogId": "issue:837",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "SPEAR의 기둥 관통이라는 측정 교란 요인을 제거했다. 대표 프로브 배치 구현과 교전 거리 정책 적용 후의 비교는 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "무기별 교전 거리와 프로브 환경의 대표성을 근거와 함께 정하고, 바꾼다면 기본 공격 가치와 템포 비교를 다시 측정합니다.",
+            "status": "partially_met",
+            "rationale": "이슈 댓글에 오너 정책이 명시되어 있고 PR은 SPEAR의 벽 차단 수정 후 기본공격률을 다시 보고했다. 대표 배치를 적용한 기본공격 가치와 템포 비교는 제시되지 않았다.",
+            "citations": [
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "+  expect(damageBehind(terrain())).toBeGreaterThan(0);\n+  expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "단일 기하 규칙 **`primary_zone_nearest`**를 채택하고 무기별 임의 보정 계수는 도입하지 않습니다.",
+            "status": "not_met",
+            "rationale": "변경된 기본공격 후보는 차폐를 기준으로 걸러진다. 프로브에서 주 타격 부위를 기준으로 교전 거리를 정하는 구현은 제시되지 않았다.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+  const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`PILLAR_ROOM`은 실제 지형과 이동 가능성을 반영하며, `Blast Catalyst`를 위한 인위적 표적 배치 대신 실제 던전 교전 밀집도를 대표하는 공통 배치를 사용합니다.",
+            "status": "partially_met",
+            "rationale": "공통 접촉 차폐로 기둥이 SPEAR 타격을 가린다. 기둥 우회 이동과 던전 밀집도를 대표하는 프로브 배치 변경은 제시되지 않았다.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "   return state.enemies.filter((enemy) => enemy.alive && lineOfEffect(state.terrain, origin, enemy.pos, 'areaEffect'));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 대표 몬스터의 레벨·방어력·저항을 사용하며, 별도 `trueDamage` 보정 계수와 시간 할인은 도입하지 않습니다.",
+            "status": "out_of_scope",
+            "rationale": "프로브 몬스터 스펙과 가치 산정 정책을 변경한 diff가 없다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "명목 피해·실현 HP 피해·방어막 흡수·overkill을 각각 보존하고",
+            "status": "uncertain",
+            "rationale": "#851 요약은 기록된 피해 사실을 사용하는 계측을 언급한다. 네 항목의 개별 보존과 동적 관측 완료 정책의 충족 여부는 제공된 근거로 확인할 수 없다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "대표 프로브에 교전 거리, 실제 지형과 이동 가능성, 공통 적 배치 및 대표 몬스터 스펙을 적용한다.",
+          "적용 후 기본공격 가치와 템포 비교를 다시 측정하고 피해 구분 및 동적 관측 완료 정책을 검증한다."
+        ]
+      },
+      {
+        "backlogId": "issue:819",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "PR이 범위 밖 작업으로 명시한 기존 이슈다. 공통 차폐 후보 변경은 도끼 가격 평가의 스윙 끝 접촉 기하를 변경하지 않는다.",
+        "requirements": [
+          {
+            "requirementQuote": "가격 계산의 접촉 범위에 휘두르기 끝의 몸체 겹침을 반영하고 머리와 자루의 겹치는 부분을 두 번 세지 않습니다.",
+            "status": "out_of_scope",
+            "rationale": "변경은 런타임 후보의 차폐 판정 공유에 한정되며 접촉 면적 산정은 수정 범위 밖이다.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+  const candidates = weaponContactCandidates(state, context.castOrigin);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스케일 1과 넓힌 날, 몸체 반지름 0과 0보다 큰 경우를 런타임의 접촉 판정과 비교합니다.",
+            "status": "out_of_scope",
+            "rationale": "해당 도끼 평가 비교는 제공된 변경에 포함되지 않았다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "머리·자루 제한 스킬의 면적과 전체 범위의 지역 가중 배율에 어느 정도 오차가 남는지 테스트 기준으로 명시합니다.",
+            "status": "out_of_scope",
+            "rationale": "관련 면적과 지역별 배율의 오차 기준을 추가한 테스트가 없다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "가격 평가와 런타임의 도끼 접촉 기하를 정합화하고 스케일·몸체 크기별 비교 및 오차 기준을 추가한다."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "Phase 1A에 대한 범위 구분으로 인용됐다. 지연 방어막 시계 수정과 무기 바인딩 공유는 단일 CastPlan 검증 작업의 이행 증거가 아니다.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 진입점/브랜치/소비자 기준으로 V2와 V3 표현, adapter, 검증·측정·캐스팅의 호출 그래프와 각각 필요한 의미 차이를 확인한다.",
+            "status": "out_of_scope",
+            "rationale": "표현 및 검증 호출 그래프 감사는 PR 범위에 포함되지 않았다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "out_of_scope",
+            "rationale": "CastPlan 표현이나 validator의 변경이 없다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "가격/평가 경로가 무검증 플랜을 실행하지 않도록 명시적 경계를 둔다.",
+            "status": "out_of_scope",
+            "rationale": "가격·평가 진입점의 검증 경계는 변경 범위 밖이다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고, 테스트 fixture의 의미 오류와 제품 validator 오류를 분리하여 고친다.",
+            "status": "out_of_scope",
+            "rationale": "해당 계측 사례의 재현·분류·수정이 보고되지 않았다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현행 dev에서 재현 및 분류, 타입/런타임 경계 테스트, 올바른 플랜과 거절 플랜 양방향 회귀, 저장/로드/craft/가격/실행 parity, 동일 시드 deterministic 결과.",
+            "status": "out_of_scope",
+            "rationale": "추가 테스트는 전투 동작과 Lab 장착 동작을 다룬다. 이슈가 요구하는 검증 경계와 전체 경로 parity는 다루지 않는다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "단일 표현 감사에서 실제 소비자·저장/평가 fixture를 조사하고 불필요한 구형 트리거/확률/거절 경로를 제거한다.",
+            "status": "out_of_scope",
+            "rationale": "지연 방어막의 현재 틱 참조 변경은 구형 lifecycle 트리거 감사와 별개다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "V2/V3 소비자와 구형 lifecycle 경로를 조사하고 검증 경계, 사례 분류 및 회귀를 완료한다."
+        ]
+      },
+      {
+        "backlogId": "issue:870",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "두 런타임 결함과 벽 차단·히트박스 경계 회귀를 처리했다. 가격 영향은 #749 작업으로 보고하고 #837과 연결했으며 가격 스탬프 처리 결정은 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "`world-basic-attack.ts` 비스윕 근접 기본공격에 `lineOfEffect` 벽 차단을 적용해 `WEAPON_CONTACT` 스킬 및 스윕 기본공격과 동일 권위로 일치.",
+            "status": "met",
+            "rationale": "비스윕 기본공격의 최근접 획득, 키보드 후보, 타격이 스킬 접촉과 공유하는 areaEffect 차폐 후보를 사용한다. 이슈에 명시된 기존 스윕 기본공격도 lineOfEffect를 적용한다.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+export function weaponContactCandidates(state: Pick<SimState, 'enemies' | 'terrain'>, origin: Vec2): Enemy[] {\n   return state.enemies.filter((enemy) => enemy.alive && lineOfEffect(state.terrain, origin, enemy.pos, 'areaEffect'));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "+  const candidates = weaponContactCandidates(state, context.castOrigin);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+  const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+    nearest = this.keyboardEnemy(actor, enemy => reachable.includes(enemy) && resolveBasicAttackContact(weaponId, {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+    enemies: weaponContactCandidates(this, player.pos).map((enemy) => ({ id: enemy.id, pos: enemy.pos, hp: enemy.hp, maxHp: enemy.maxHp, alive: enemy.alive, radiusM: resolveEnemyHitboxRadiusM(enemy.archetype) })),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`BLAST_CATALYST` 기본공격 스플래시가 `runtime-targets.ts`의 `enemiesInRadius`(히트박스 반경 가산 + `lineOfEffect`)를 공유.",
+            "status": "met",
+            "rationale": "충돌과 만료 양쪽이 지정된 헬퍼를 사용한다. 충돌 시 직접 적중 대상은 스플래시에서 제외한다.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+        for (const enemy of enemiesInRadius(this.state(actor), primary.pos, radius).filter((candidate) => candidate.id !== primary.id).sort((a, b) => a.id - b.id)) {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "+        for (const enemy of enemiesInRadius(this.state(actor), point, radius).sort((a, b) => a.id - b.id)) {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "두 경로의 벽 차단 및 히트박스 경계 회귀 테스트 추가",
+            "status": "met",
+            "rationale": "SPEAR 테스트는 벽 유무에 따른 피해를 대조하고 Blast Catalyst 테스트는 폭발 반경에 몸체가 닿는 적의 적중과 벽 뒤 적의 제외를 검증한다.",
+            "citations": [
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "+  expect(damageBehind(terrain())).toBeGreaterThan(0);\n+  expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/catalyst-basic-runtime.test.ts",
+                "diffSnippet": "+    expect(struck.has(edge.id)).toBe(true);\n+    expect(struck.has(walled.id)).toBe(false);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격 스탬프·`basicAttackRates` 변화가 있으면 `#749`/`#837`과 조율",
+            "status": "partially_met",
+            "rationale": "PR은 두 이슈에 연결하고 SPEAR의 기본공격률과 제작 가격 변화를 기록했다. 가격 스탬프를 유지한 상태에서 후속 처리를 오너 결정으로 남겼으므로 조율 완료 여부는 확인되지 않는다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "#749/#837에서 보고된 SPEAR 기본공격률 및 가격 영향에 대한 조율 결과와 가격 스탬프 결정을 확인한다."
+        ]
+      },
+      {
+        "backlogId": "issue:869",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "공통 방어막 시계를 현재 틱으로 바로잡고 AFTER_RELEASE 지속 시간을 검증했다. 수동 시계 패치 점검, 다른 지연 경로의 회귀 및 ProbeWorld 흡수량 확인이 남았다.",
+        "requirements": [
+          {
+            "requirementQuote": "`world-runtime-context.ts:57`의 `shieldCreationContext.currentTick`을 `statusCreationContext`와 동일한 live getter(`get currentTick() { return world.tick; }`)로 변경",
+            "status": "met",
+            "rationale": "방어막 컨텍스트가 읽힐 때 현재 월드 틱을 반환한다.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+    shieldCreationContext: { get currentTick() { return world.tick; }, tickRate: this.config.tickRate, allocateShieldInstanceId: () => this.nextShieldInstanceId++ },",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "불필요한 수동 패치 위치도 일관성 점검",
+            "status": "uncertain",
+            "rationale": "제공된 diff와 PR 보고는 기존 수동 덮어쓰기 지점의 점검 결과를 제시하지 않는다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "지연 단계(`AFTER_RELEASE` 및 투사체/이벤트 적중 시) 부여된 방어막이 정확히 `durationS * tickRate` 틱 유지되고",
+            "status": "partially_met",
+            "rationale": "AFTER_RELEASE 테스트는 부여 틱 기준 만료와 정확한 유지 틱 수를 확인한다. 투사체·이벤트 적중에서 부여한 방어막의 지속 시간은 추가 근거가 필요하다.",
+            "citations": [
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+        { stageId: 'ward', timing: { kind: 'AFTER_RELEASE', offsetTicks: DELAY_TICKS }, pattern, application: self, effects: [{ kind: 'shield', amount: 100, durationS: SHIELD_S }] },",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+      expect(player.shields[0]!.expireTick).toBe(grantedTick + SHIELD_S * TICK_RATE);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "+    expect(shieldedTicks).toBe(SHIELD_S * TICK_RATE);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지연 피해의 적 방어막·무적 만료 판정이 실제 적중 틱 기준으로 동작함을 회귀 테스트로 검증.",
+            "status": "not_met",
+            "rationale": "공통 getter가 런타임 수정 근거다. 추가 테스트는 시전자 방어막 지속 시간을 검증하며 적 방어막·무적 만료 경계를 직접 검증하지 않는다.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+    shieldCreationContext: { get currentTick() { return world.tick; }, tickRate: this.config.tickRate, allocateShieldInstanceId: () => this.nextShieldInstanceId++ },",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`ProbeWorld` (`src/eval/micro-probes.ts`)에서도 지연 방어막 스킬의 흡수량이 정상 관측되는지 확인 (`#749` 연계).",
+            "status": "uncertain",
+            "rationale": "PR은 기본공격률 프로브를 보고했으며 지연 방어막 흡수량 실측 결과는 제시하지 않았다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "기존 수동 틱 덮어쓰기를 점검한다.",
+          "투사체·이벤트로 부여된 방어막의 지속 시간과 지연 적중 시 적 방어막·무적 만료를 회귀로 검증한다.",
+          "ProbeWorld에서 지연 방어막의 흡수량을 확인한다."
+        ]
+      },
+      {
+        "backlogId": "issue:14",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "Combat Lab의 저장 스킬 무기 바인딩을 제품과 맞추고 SWORD로 제작한 스킬을 SPEAR에 투영하는 경로를 검증했다. 호환 무기 전반의 수치 실현과 종합 전투 가치 검증은 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "단일 canonical 정의 + 현재 공격 원천/능력치 snapshot + 공통 수치 실현 계약으로 피해(F/K), contact geometry(#14 기존 계약), action/recast timing, 비용/사용 가능성의 실제 값을 결정한다.",
+            "status": "partially_met",
+            "rationale": "제품과 Lab이 현재 장착 원천을 사용해 저장 스킬의 접촉 기하를 같은 함수로 바인딩한다. 피해, 타이밍, 비용, 사용 가능성 전체의 공통 실현을 검증하지는 않았다.",
+            "citations": [
+              {
+                "filePath": "src/game/character-runtime.ts",
+                "diffSnippet": "+  const owned = ownedSkillFromSaved(savedSkillOnWeapon(saved, source));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/combat-lab/live-character.ts",
+                "diffSnippet": "+    return [{ definition: structuredClone(withSkillVisualProfileId(savedSkillOnWeapon(skill, runtime.source)).definition), masteryLevel: skill.masteryLevel }];",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/fresh-character-parity.test.ts",
+                "diffSnippet": "+    expect(projected!.definition.stages[0]!.application.geometry).toMatchObject({ owner: 'WEAPON_CONTACT', profileId: 'SPEAR' });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "동일한 투자·성장·장비 품질 수준에서 호환 무기 간 종합 전투 가치가 동등한 수준이어야 한다.",
+            "status": "not_met",
+            "rationale": "SPEAR 프로브 및 제작 가격 변화와 단일 바인딩 회귀로는 동등 투자 무기 간 종합 전투 가치를 판단할 수 없다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "복합 스케일링·장비 확장은 후속 P2 범위다.",
+            "status": "out_of_scope",
+            "rationale": "공유 무기 바인딩은 복합 스케일링과 장비 확장 정책을 변경하지 않는다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "호환 무기 전반의 공통 수치 실현과 대표 전투 환경에서의 종합 가치 비교를 검증한다.",
+          "복합 스케일링과 장비 확장을 후속 P2 범위에서 다룬다."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 45943,
+    "cachedInputTokens": 0,
+    "outputTokens": 6002,
+    "totalTokens": 51945,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.139902,
+    "latencyMs": 126873,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

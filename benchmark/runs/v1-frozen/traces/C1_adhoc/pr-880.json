@@ -1,0 +1,288 @@
+{
+  "prNumber": 880,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:30:30.671Z",
+  "promptChars": 112622,
+  "proposal": {
+    "prIntentSummary": "PR #880 removes SOL.2 candidate search from skill crafting. It builds the structure from compiled stages, allocates numbers, prices through Pricing V2, and applies explicit cooldown and mana constraints and final cast safety checks to both general and tactical-only requests. The PR reports matching results for all 5,426 workshop cases apart from definition IDs, and documents rejection changes in the declared-request corpus. Dev CI Gate passed. This review uses the supplied PR body and file list where the inline diff is truncated.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The craft path no longer runs SOL.2 structural search. The performance measurements, cache work, and decision on handing off residual bottlenecks remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 제작 경로의 불필요한 구조 탐색 제거 및 비용 최적화",
+            "status": "partially_met",
+            "rationale": "The production path builds directly from compiled stages, and the solver and its search-only outcome are removed. The reported corpus comparison checks behavioral parity. The PR explicitly leaves final burst measurement, cold and warm pricing-probe measurements, cache work, and peak RSS outstanding.",
+            "citations": [
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "Deleted the legacy solver entry point.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "Builds the creation structure from compiled stages via buildCompositeCreationStructure.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "Removes SEARCH_INCOMPLETE and routes priced results through finalization.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Measure final burst-check cost, cold and warm pricing-probe cost, and peak RSS.",
+          "Complete the cache work and use the measurements to decide which residual bottlenecks belong in #377."
+        ]
+      },
+      {
+        "backlogId": "issue:781",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.97,
+        "summary": "The experiment-only equal-rank tradeoff route and its production entry point were removed.",
+        "requirements": [
+          {
+            "requirementQuote": "사용처가 없으면 실험의 순위 비교를 프로덕션 생성 진입점에서 분리하고, 더 이상 도달할 수 없는 결과를 계약 호환성에 맞춰 정리합니다.",
+            "status": "met",
+            "rationale": "The issue identifies experiments and tests as the callers that supplied a priority plan. The PR removes solveSkill, the priority plan and ranking machinery, and the experiment itself. The PR reports that CHOICE_REQUIRED remains available for other unresolved choices.",
+            "citations": [
+              {
+                "filePath": "scripts/experiments/tradeoff-existence/run.ts",
+                "diffSnippet": "-const equalRankPlan: SolverPriorityPlan = {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/experiments/tradeoff-existence/probe.ts",
+                "diffSnippet": "-  solveComponentNative({",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solver-priority-plan.ts",
+                "diffSnippet": "Deleted the solver priority-plan module.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "Deleted the solveSkill entry point.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:780",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.84,
+        "summary": "The legacy generator that injected 0.85 pierce falloff was removed. The supplied evidence does not establish the intended default for current crafted projectiles.",
+        "requirements": [
+          {
+            "requirementQuote": "생성 투사체의 기본 관통 정책과 감쇠율을 확정한다",
+            "status": "partially_met",
+            "rationale": "The issue's reproduction calls the deleted component-candidate helper directly. The replacement takes structure from compiled stages. The workshop parity result alone cannot establish what the current compiler emits for a projectile with no pierce intent.",
+            "citations": [
+              {
+                "filePath": "src/generation/component-candidate.ts",
+                "diffSnippet": "Deleted the legacy component-candidate module containing the helper cited in #780.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "Builds the creation structure from compiled stages.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Confirm the intended behavior for omitted and explicit pierce settings at the current crafting entry point and verify that behavior in the compiled output."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR removes a conditional pricing branch named in the issue and reports unchanged workshop prices, numeric values, and timing.",
+        "requirements": [
+          {
+            "requirementQuote": "신규 평가를 조건부 적용한다",
+            "status": "met",
+            "rationale": "The PR body identifies priceWithProbes as removed and describes Pricing V2 as the pricing step in the resulting craft pipeline.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "Removes the priceWithProbes branch.",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격과 기대값의 차이가 의도적 지표 차이인지 조사한다.",
+            "status": "uncertain",
+            "rationale": "The before-and-after craft comparison reports price parity across versions. It does not compare the current pricing metric with the UI cast-expectation metric.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Resolve the issue's remaining questions about pricing, analytical evaluation, and UI expectation ownership."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Tactical-only crafting now shares final cast safety checks with general crafting.",
+        "requirements": [
+          {
+            "requirementQuote": "단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "Tactical-only requests now use finalizePriced and assessCompositeCastSafety. The PR reports four tactical parity regressions covering explicit cooldown and mana and the emission limit. This establishes convergence at craft finalization.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "Routes tactical-only and general crafting through finalizePriced.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/tactical-direct-solve-parity.test.ts",
+                "diffSnippet": "PR-reported cases cover cooldown floor, literal-seconds deferral, mana ceiling, and PROJECTILE_EMISSION_RATE_EXCEEDED.",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the remaining V2/V3 admission and measurement-path audit, including the reported fixture classification."
+        ]
+      },
+      {
+        "backlogId": "issue:751",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR removes the workshop's infinite skillbook power-budget bypass and obsolete sacrifice field. A book effect-count limit still affects declared crafting.",
+        "requirements": [
+          {
+            "requirementQuote": "제작 스킬과 획득한 사전제작 스킬을 구분하고, 희귀도는 사전제작 스킬의 카탈로그·드롭·수집 관리를 위한 속성으로 한정한다.",
+            "status": "partially_met",
+            "rationale": "Removing the bypass and sacrifice field simplifies the workshop contract. The reported 17-component request still defers with EFFECT_COUNT_EXCEEDS_BOOK, so the broader separation remains open.",
+            "citations": [
+              {
+                "filePath": "src/game/skill-crafting.ts",
+                "diffSnippet": "Removes WORKSHOP_BOOK_POWER_BUDGET and the always-false sacrificed field.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/workshop-host.ts",
+                "diffSnippet": "-      return { character: view(), skillId: outcome.skill.id, sacrificed: outcome.sacrificed, summary: made, summaries: [...ownedSummaries.values()] } satisfies SkillCraftView;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "The PR reports DEFERRED STRUCTURAL / EFFECT_COUNT_EXCEEDS_BOOK for the 17-component request.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Separate collectible-book rarity from craft constraints and define the shared engine limits that apply to crafted skills."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "The PR narrows the public API by removing SOL.2 exports and drops an obsolete field from the host response contract.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업",
+            "status": "partially_met",
+            "rationale": "The public barrel drops solver, candidate, search-profile, and scaling-hook exports. The workshop response drops sacrificed across the producer and its callers. These changes cover the retired craft interfaces.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "Removes SOL.2, candidate, solver-profile, and scaling-hook exports.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/browser/skill-crafting-ui.ts",
+                "diffSnippet": "-      this.model.completeCraft({ skillId: result.skillId, name: this.model.skillName().trim(), sacrificed: result.sacrificed, summary: result.summary });",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the wider review of public and host entry points and their internal API exposure."
+        ]
+      },
+      {
+        "backlogId": "issue:377",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "Removing SOL.2 changes what should be profiled. The decision to hand off any remaining bottleneck to #377 is still pending under #409.",
+        "requirements": [
+          {
+            "requirementQuote": "프로파일에서 비용이 집중된 안정적 연산 커널만 조건부로 네이티브/WASM화",
+            "status": "out_of_scope",
+            "rationale": "The PR removes a legacy search algorithm. It supplies no residual profile or kernel comparison on which to base an acceleration decision.",
+            "citations": [
+              {
+                "filePath": "src/generation/component-structural-solver.ts",
+                "diffSnippet": "Deleted the SOL.2 structural search implementation.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Use #409's post-removal measurements to decide whether a residual kernel warrants evaluation under #377."
+        ]
+      },
+      {
+        "backlogId": "issue:828",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "Random-point requests now surface the existing canonical range rejection. Point-targeting support remains undecided.",
+        "requirements": [
+          {
+            "requirementQuote": "검증, 권위 런타임, 미리보기 및 벤치마크가 동일한 영역 판정을 사용합니다.",
+            "status": "not_met",
+            "rationale": "The PR reports that random-point requests now return POINT_TARGETING_RANGE_NOT_READY after removal of the legacy conflict classifier. No point-range or valid-area rule is shown.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/sol2-violation-classification.ts",
+                "diffSnippet": "Deleted the legacy SOL.2 violation classifier.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Decide whether to support point targeting and complete the corresponding range and execution contract or vocabulary cleanup in #828."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 62517,
+    "uncachedInputTokens": 44725,
+    "cachedInputTokens": 17792,
+    "outputTokens": 3258,
+    "totalTokens": 65775,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.12441,
+    "latencyMs": 40767,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

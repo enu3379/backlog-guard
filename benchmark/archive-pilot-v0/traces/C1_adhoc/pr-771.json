@@ -1,0 +1,251 @@
+{
+  "prNumber": 771,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T03:29:32.621Z",
+  "promptChars": 135989,
+  "proposal": {
+    "prIntentSummary": "PR #771 audits production comments, strengthens the repository's comment policy, and lowers the TypeScript comment baseline from 16,031 to 8,005. It also reports behavior fixes and stronger regressions across replay, dash preview, skill validation, workshop evaluation, and combat measurement. Dev CI Gate passed. The supplied diff is truncated, so several implementation and test claims can be assessed only from the PR description.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:776",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.79,
+        "summary": "The PR explicitly reports using the authoritative monster hitbox in both dash preview aim modes.",
+        "requirements": [
+          {
+            "requirementQuote": "자동 미리보기가 최신 스냅샷의 실제 반지름을 사용합니다. 필드가 없는 이전 스냅샷은 기본 반지름을 사용합니다.",
+            "status": "partially_met",
+            "rationale": "The PR body confirms the authoritative hitbox path. The old-snapshot fallback is outside the supplied diff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "자동 모드의 비기본 반지름과 포인터 모드의 기존 동작을 테스트합니다.",
+            "status": "uncertain",
+            "rationale": "The PR body describes both modes, but the relevant tests and obsolete comment removal are outside the supplied diff.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Before closing, confirm the missing-radius fallback, regressions for both aim modes, and removal of the obsolete replication comment."
+        ]
+      },
+      {
+        "backlogId": "issue:775",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.79,
+        "summary": "The PR explicitly reports passing detached observations to replay recording policies, directly addressing the live-world mutation path.",
+        "requirements": [
+          {
+            "requirementQuote": "정책 인자로 월드 명령 메서드와 라이브 가변 상태에 접근할 수 없는 읽기 전용 데이터를 전달합니다.",
+            "status": "partially_met",
+            "rationale": "Detached observations address access to live state. The supplied diff does not show the callback type or the full observation shape.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "정책에 전달된 값으로 월드를 변경할 수 없음을 타입 또는 격리 테스트로 검증하고, 라이브·JSON 재생 결과가 같은 회귀 테스트를 유지합니다.",
+            "status": "uncertain",
+            "rationale": "The supplied evidence contains the overall CI result but no replay-specific test changes.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Before closing, confirm policy input selection still works and verify mutation isolation and JSON replay digest parity."
+        ]
+      },
+      {
+        "backlogId": "issue:777",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.98,
+        "summary": "The direct craft route still generates a fresh skill ID for each submission. The workshop receipt reuse described in the PR does not establish retry deduplication on this route.",
+        "requirements": [
+          {
+            "requirementQuote": "서버가 owner와 요청 ID를 기준으로 기존 결과를 돌려주고, 같은 ID가 다른 내용에 재사용되면 거절합니다.",
+            "status": "not_met",
+            "rationale": "The shown handler calls the runner with a fresh UUID and records every successful outcome.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/craft-host.ts",
+                "diffSnippet": "const outcome = await runner.craft({ ...input, skillId: `sandbox-${randomUUID()}` });\nif (outcome.status === 'CRAFTED') await records?.record(outcome.skill, input.equippedWeaponId);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Carry a stable logical request ID through retries, deduplicate by owner and request ID, reject conflicting payloads, and test response loss followed by retry and intentional resubmission."
+        ]
+      },
+      {
+        "backlogId": "issue:834",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.89,
+        "summary": "The issue records a stage-event matrix reproduction on #771 code. The PR summary gives no evidence of a fix for the attribution error.",
+        "requirements": [
+          {
+            "requirementQuote": "Attribute stage KILL only to the application that killed the target",
+            "status": "not_met",
+            "rationale": "In the supplied reproduction, a synchronous lethal HIT follow-up still causes the nonlethal source stage's KILL listener to fire.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify kill attribution per application and cover both synchronous lethal follow-ups and piercing contacts on targets already killed by a follow-up."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Counting only unconditional resource gains addresses one of the three false positives in the resource-loop validator.",
+        "requirements": [
+          {
+            "requirementQuote": "마나 증가를 `on_hit` 트리거 아래로 옮겨도 `RESOURCE_LOOP` 1건이 나온다.",
+            "status": "met",
+            "rationale": "The PR body explicitly says the self-fueling cast-loop check now counts only unconditional resource gains.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "비용을 마나 10의 두 항목으로 바꾸면 총 20이 들지만 `RESOURCE_LOOP`가 두 번 나온다.",
+            "status": "uncertain",
+            "rationale": "The supplied PR material does not show whether costs are aggregated by resource.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "절대 재사용을 제거하고 `sourceRelativeTiming`에 `actionCycles: 1`, `recastCycles: 4`, `availability: SOURCE_RELATIVE_ONLY`와 유효한 HEAVY 무기 원천을 지정해도 `RESOURCE_LOOP` 1건이 나온다.",
+            "status": "uncertain",
+            "rationale": "The supplied PR material does not show how the guard resolves source-relative recast timing.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify or fix aggregate resource costs and source-relative recast handling against the two remaining reproductions."
+        ]
+      },
+      {
+        "backlogId": "issue:802",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.8,
+        "summary": "The PR reports preserving refusal reasons in the workshop evaluator. The supplied evidence leaves exact holdout scoring unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "스코어러가 실제 제작 또는 체커 거절의 구조화된 사유를 기대 코드와 비교합니다.",
+            "status": "partially_met",
+            "rationale": "Preserving refusal reasons makes the comparison possible. The PR body does not establish that `scoreHoldoutRow` compares the structured refusal code with `row.limit`.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify that `h-043` passes with its recorded code and fails when only the expected code is changed, then verify the other limited holdout rows."
+        ]
+      },
+      {
+        "backlogId": "issue:815",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.85,
+        "summary": "The PR reports asserting outgoing projectile clearance from the preceding body. The tracked defect occurs when overlapping bodies prevent that clearance.",
+        "requirements": [
+          {
+            "requirementQuote": "이전 노드의 몸체에 출발점이 남아도 그 몸체와 즉시 다시 접촉하는 경로를 없앱니다.",
+            "status": "uncertain",
+            "rationale": "The described assertion does not establish behavior when the release origin remains inside the preceding body's contact range.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify actual hit targets and evaluation predictions for both supplied layouts, including the overlapping case and normal interception by another enemy."
+        ]
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.9,
+        "summary": "The analytical burst-window change addresses how mixed impacts are scored. The supplied evidence does not show that repeated sustained applications reach the window calculation.",
+        "requirements": [
+          {
+            "requirementQuote": "시간 프로필의 연속 구간은 첫 적용의 값만 전달한다.",
+            "status": "uncertain",
+            "rationale": "A mixed-impact window can still undercount if the upstream profile omits later sustained intervals.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify that every sustained application contributes its own interval and exercise the single, overlapping, and separated application cases through element pricing."
+        ]
+      },
+      {
+        "backlogId": "issue:832",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.91,
+        "summary": "Using an explicit periodic healing payload is related to the defect. The supplied evidence does not show that analytical valuation now accounts for all six runtime pulses.",
+        "requirements": [
+          {
+            "requirementQuote": "평가가 같은 적용 시계에서 각 실제 회복 펄스를 계산하고 체력 부족분과 다중 대상의 이용률 가정을 명시합니다.",
+            "status": "uncertain",
+            "rationale": "The PR body reports a payload change without showing a pricing schedule or utilization change.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Compare runtime and valuation for immediate healing, all six periodic pulses with room to heal, and periodic healing capped by missing HP."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.84,
+        "summary": "The PR reports strengthening persisted generated-skill regressions for intended targets, authored delays, and cast payment.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 유효한 end-to-end 및 경계 조건의 공백만 추적한다.",
+            "status": "partially_met",
+            "rationale": "The PR body describes assertions for intended hits at the authored delay, no cost on a later denied recast, and mana debits on accepted casts even when the first attack misses. Full stage identity coverage is outside the supplied evidence.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Check the remaining stage identity and end-to-end boundary cases against the issue before closing."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The PR updates the active source-comment policy in place and adds explicit tracking instructions for deferred defects.",
+        "requirements": [
+          {
+            "requirementQuote": "Express internal invariants in code, types or tests.",
+            "status": "met",
+            "rationale": "The replacement policy preserves that principle and explicitly includes names, schemas, and lint rules.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Make code readable without comments. Express internal constraints through names, types, schemas, tests, or lint rules.",
+                "kind": "doc_change"
+              },
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Treat comments that justify stopgaps, hardcoded assumptions, or incorrect behavior as defect reports.",
+                "kind": "doc_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 75952,
+    "cachedInputTokens": 0,
+    "outputTokens": 3016,
+    "totalTokens": 78968,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.176032,
+    "latencyMs": 67862,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

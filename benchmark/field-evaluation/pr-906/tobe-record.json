@@ -1,0 +1,148 @@
+{
+  "pr": 906,
+  "mergeSha": "46703fe221fa872c3b629a8ff3a084b70aec5434",
+  "mergedAt": "2026-12-10T15:13:51Z",
+  "condition": "C3b_hybrid_gate_on",
+  "timing": {
+    "captureStartedAt": "2026-12-10T15:14:29Z",
+    "capturedAt": "2026-12-10T15:14:55Z",
+    "c3bStartedAt": "2026-12-10T15:14:55Z",
+    "c3bEndedAt": "2026-12-10T15:15:42Z",
+    "collectionSeconds": 26,
+    "c3bSeconds": 47,
+    "operatorGapSeconds": 0,
+    "systemSeconds": 73,
+    "unsealedAt": "2026-12-10T15:20:03Z",
+    "asisEndedAt": "2026-12-10T15:19:08Z"
+  },
+  "system": {
+    "tokens": {
+      "inputTokens": 38455,
+      "uncachedInputTokens": 38455,
+      "cachedInputTokens": 0,
+      "outputTokens": 2648,
+      "totalTokens": 41103,
+      "toolCalls": 0,
+      "turns": 1,
+      "estimatedCostUsd": 0.098094,
+      "latencyMs": 46413,
+      "provider": "codex2-cli",
+      "model": "gpt-6.2-sol"
+    },
+    "frozenVersionCheck": "48/48 sha256 match before run"
+  },
+  "retrieval": {
+    "openIssues": 77,
+    "candidatesRetrieved": 14,
+    "retrievedCandidateIds": [
+      "issue:904",
+      "issue:905",
+      "issue:792",
+      "issue:748",
+      "issue:143",
+      "issue:820",
+      "issue:685",
+      "issue:488",
+      "issue:716",
+      "issue:903",
+      "doc:docs/operations/agent-coordination.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:docs/testing-policy.md",
+      "doc:AGENTS.md"
+    ],
+    "decisionsEmitted": 3
+  },
+  "systemDecisions": {
+    "issue:904": "KEEP_OPEN_PARTIAL",
+    "issue:905": "NO_ACTION",
+    "issue:748": "KEEP_OPEN_PARTIAL"
+  },
+  "newFollowUps": [],
+  "perCandidate": [
+    {
+      "target": "issue:904",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:905",
+      "systemDecision": "NO_ACTION",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:792",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:748",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:143",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:820",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:685",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:488",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:716",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:903",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/agent-coordination.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/development-workflow.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/testing-policy.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:AGENTS.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    }
+  ],
+  "preExposure": "none: AS-IS F05 ended 15:19:08Z before unsealing 15:20:03Z",
+  "snapshotIdentity": "no issue updates after merge 15:13:51Z as of 15:20Z. #895 comments were posted 15:12:56-15:13:06Z, before this merge, so they are inside the snapshot.",
+  "userReview": {
+    "responseText": "ㅇㅇ 동의함.",
+    "decisionApprovals": {
+      "issue:904": "approved",
+      "issue:905": "approved",
+      "issue:748": "approved"
+    },
+    "judgmentCorrections": 0,
+    "additionalInterventions": 0,
+    "actionPlan": "approved; posted with v1.1 command builder"
+  },
+  "actualGithubChanges": 2,
+  "executionNote": "Commands generated from report.json with patch/v1.1-full-comment-body builder; analysis ran on Frozen v1. See executed/."
+}

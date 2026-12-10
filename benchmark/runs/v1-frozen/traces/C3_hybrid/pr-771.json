@@ -1,0 +1,637 @@
+{
+  "prNumber": 771,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:00:28.520Z",
+  "promptChars": 92525,
+  "proposal": {
+    "prIntentSummary": "PR #771 audits production comments, strengthens the repository policy for tracking defects exposed by comments, and lowers the TypeScript comment baseline from 16,031 to 8,005. It also reports production fixes and regression-test changes. Dev CI Gate passed. The supplied diff is truncated and contains no candidate-specific test hunks, so proposals that rely on the PR body or prior PR summaries identify that evidence explicitly. No scoped issue has sufficient evidence for closure.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:801",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "The workshop changes described in the PR address other readback and evaluation behavior. The supplied evidence shows no change to cast-explanation layouts.",
+        "requirements": [
+          {
+            "requirementQuote": "배치를 아는 시험 경로는 실제로 생성한 배치 또는 그 배치의 단일 정의에서 설명을 가져옵니다.",
+            "status": "not_met",
+            "rationale": "The PR provides no evidence that the explanation now derives its layout from the simulation fixture.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "배치가 전달되지 않은 관찰은 관측된 대상 수와 시간만 보고합니다.",
+            "status": "not_met",
+            "rationale": "No change to the layout-free explanation path is shown or reported.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "1개 관찰을 10개 배치로 설명하지 않는 회귀 테스트와 기본 시험이 실제 배치를 정확히 설명하는 테스트를 둡니다.",
+            "status": "not_met",
+            "rationale": "Neither explanation regression is identified in the supplied evidence.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:793",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "The reported chain changes concern tick rate, filter rules, and test geometry. The minimum-distance authority remains unaddressed in the supplied evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 양쪽 하한을 함께 조정할 의도가 맞는지 확인하고, 맞다면 스킬 검증에서 시뮬레이션 World 구현을 import하지 않고 하나의 거리 규칙을 공유하는 것입니다. 서로 다른 규칙이라면 두 튜닝 근거를 별도 값으로 명시합니다.",
+            "status": "not_met",
+            "rationale": "The supplied changes establish neither a shared lower bound nor a decision to tune the two bounds independently.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 0.50 m 동작과 canonical validator·스킬 언어의 같은 경계 verdict를 테스트합니다.",
+            "status": "not_met",
+            "rationale": "The reported piercing and outgoing-clearance assertions cover different geometry.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:792",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.96,
+        "summary": "Using the world tick rate in chain validation does not establish that overhead-strike marks become available at the runtime impact tick.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 연쇄 타이밍 검증이 같은 내려찍기 시계를 사용하고, tick 1에서는 `CHAIN_FILTER_TIMING`, tick 5에서는 승인 및 실제 표식 연쇄를 회귀로 확인하는 것입니다.",
+            "status": "not_met",
+            "rationale": "The supplied evidence shows neither impact-clock integration nor the specified tick 1 and tick 5 regression.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "타격 전에 발생하는 모션 이벤트도 표식 적용의 증거가 되는지 같은 테스트에서 확인합니다.",
+            "status": "not_met",
+            "rationale": "No pre-impact motion-event assertion is identified.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:773",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The supplied evidence shows no repair to world telemetry fact provenance.",
+        "requirements": [
+          {
+            "requirementQuote": "시전 시도와 성공은 각각 해당 사실을 아는 지점에서 기록하고, 실제 월드 싱크에서 두 종류의 이벤트의 순서와 수를 테스트합니다.",
+            "status": "not_met",
+            "rationale": "No change to cast emission or world sink assertions is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원인과 피해량은 원래 실행에서 가져옵니다. 알 수 없는 값은 타입에 표현하거나 해당 사실의 발행을 생략합니다.",
+            "status": "not_met",
+            "rationale": "No change to the adapter's inferred cause or pre-mitigation amount is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "지속 피해·트리거 피해 및 방어가 적용된 피해를 통과시키는 월드 싱크 테스트를 추가하고, 기존 근사값을 정당화하던 주석과 기대값을 제거합니다.",
+            "status": "not_met",
+            "rationale": "No matching world sink regression or expectation update is supplied.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.96,
+        "summary": "The PR reports a burst-window selection change. The issue tracks missing and averaged intervals in the time profiles fed into that calculation.",
+        "requirements": [
+          {
+            "requirementQuote": "시간 프로필에 발동 시점이 다른 모든 연속 효과를 기록한다. 겹치는 구간의 합과 떨어진 구간 사이의 공백을 각각 보존한다.",
+            "status": "not_met",
+            "rationale": "The reported mixed sustained and instantaneous window selection does not address how repeated applications populate the profile.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 시나리오의 버스트가 10, 15, 10이고 두 반복 프로필 모두 전체 적분이 20임을 테스트한다.",
+            "status": "not_met",
+            "rationale": "The supplied material identifies no matching value or integral assertions.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 취약 채널을 한 번 적용할 때, 지속형 피해를 반복 적용할 때, 가장 강한 상태만 적용하는 효과의 기존 결과를 검증한다.",
+            "status": "not_met",
+            "rationale": "No matching compatibility regressions are identified.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "회귀 테스트에서 두 유지 구간 4–6초와 8–10초, 6–8초 공백, 순간 적용과 같은 2초 최대값을 각각 확인한다.",
+            "status": "not_met",
+            "rationale": "No held-effect profile or regression with those intervals is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "일반 적용의 기존 사례와 함께 궤도 경로를 회귀 기준에 포함한다.",
+            "status": "not_met",
+            "rationale": "The reported orbit changes cover contact geometry and refusal, with no reported orbit pricing profile regression.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.89,
+        "summary": "The PR body reports counting only unconditional income. The issue also requires per-resource debit aggregation and correct handling of source-relative recast timing.",
+        "requirements": [
+          {
+            "requirementQuote": "항상 들어오는 수입과 조건부 수입을 구분한다.",
+            "status": "met",
+            "rationale": "The PR body explicitly reports counting only unconditional resource gains in the self-fueling cast-loop check. The corresponding implementation hunk is omitted.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "조건부로 반복 가능한 사례까지 막는 정책이 필요하면 해당 규칙을 별도 진단으로 검증한다.",
+            "status": "out_of_scope",
+            "rationale": "This requirement is conditional on adopting a separate policy for conditionally repeatable loops. The supplied material identifies no such policy decision.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실제 승인·지불 경로와 같은 단위로 자원별 비용을 합산한다. 발동 비용과 유지 비용은 각각의 발생 시점에 맞춰 판단한다.",
+            "status": "not_met",
+            "rationale": "The reported income change does not establish aggregation of split debit entries or treatment of upkeep timing.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원천 상대 재사용을 0초로 대체하는 경로를 제거한다. 스냅샷 없이 검증할 수 있는 조건과 실행 단계에서 확인할 조건을 명시한다.",
+            "status": "not_met",
+            "rationale": "No source-relative timing change or static-versus-runtime contract is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 세 변형 및 재사용 제한 없이 마나를 순증시키는 기준 fixture를 회귀 테스트에 포함한다. 장착 스킬 간 반복 검증과 공통으로 쓸 수 있는 규칙은 공유한다.",
+            "status": "uncertain",
+            "rationale": "The green gate does not identify the four fixtures or show that the equipped-skill loop check shares the applicable rules.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Aggregate costs per resource and distinguish cast debits from upkeep using production payment timing.",
+          "Handle source-relative recast without treating an absent absolute cooldown as zero, and define the static and runtime checks.",
+          "Cover the three variants and the positive control, and share applicable rules with equipped-skill loop validation."
+        ]
+      },
+      {
+        "backlogId": "issue:817",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The reported shield-ordering change covers combat and expiry. The Down-transition cleanup failure remains unaddressed in the supplied evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "정리 콜백이 실패해도 의도, 시전, 소스 경계 작업, 상태 및 보호막이 한 번씩 정리됩니다.",
+            "status": "not_met",
+            "rationale": "No exception-resilient Down cleanup is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "두 Down 경로에서 기존 훅 순서와 독립 투사체의 수명을 보존합니다. 첫 예외, Down 시점, 관찰 이벤트 및 보유 참조의 결과를 테스트합니다.",
+            "status": "not_met",
+            "rationale": "The reported queued weapon cancellation test does not establish these Down callback-failure assertions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:798",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The reported orbit timing, contact, and refusal changes do not establish removal of the measurement grant.",
+        "requirements": [
+          {
+            "requirementQuote": "기능 판정 경계를 공용 레지스트리로 유지하면서 중복 인자와 전달 코드를 제거하는 것입니다.",
+            "status": "not_met",
+            "rationale": "No grant argument or forwarding removal is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "오브 공개 경로, 계측, 관계없는 닫힌 기능의 판정, 그리고 캐시 동작을 함께 확인합니다.",
+            "status": "not_met",
+            "rationale": "The orbit tests described in the PR do not establish grant removal coverage or cache behavior.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:782",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The supplied evidence shows no calibration of the provisional slow policy.",
+        "requirements": [
+          {
+            "requirementQuote": "제작 사례와 플레이테스트로 기본 지속시간 및 강도를 지속시간으로 전환하는 기준을 확정합니다.",
+            "status": "not_met",
+            "rationale": "No slow-specific tuning decision or playtest is reported.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "약한 감속부터 상한에 닿는 감속까지 제작 비용, 최종 적법성, 실제 적용값이 맞는지 확인합니다.",
+            "status": "not_met",
+            "rationale": "No weak-to-capped slow validation is supplied.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "강도나 지속시간을 직접 명시한 요청과 이미 저장된 스킬의 동작을 검증합니다.",
+            "status": "not_met",
+            "rationale": "The reported saved-skill tests concern hit timing and recast behavior.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The reported workload constraint code assertions leave the host and balance-profile event-budget contract unaddressed.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다. 두 입력이 필요하면 우선순위를 일관되게 적용합니다.",
+            "status": "not_met",
+            "rationale": "No authority or precedence change is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실제 이벤트 수에 영향을 주는 발동 조건과 패시브를 포함해, 정적 검사와 호스트 집행의 책임을 구분합니다.",
+            "status": "not_met",
+            "rationale": "No event-budget enforcement contract for triggers and passives is supplied.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다. 사용되지 않는 공개 설정은 기존 데이터 호환 방법과 함께 정리합니다.",
+            "status": "not_met",
+            "rationale": "The supplied context identifies neither the three execution cases nor a compatibility change.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:814",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "Freezing proc eligibility rows and improving a passive cooldown test leave the normalized authoring contract unaddressed.",
+        "requirements": [
+          {
+            "requirementQuote": "정규화 발동을 사용할 근거가 있는 콘텐츠와 공격별 계수의 소유 위치가 확정되면 런타임, 작성 검증, 정책 표를 함께 구현합니다. 다단·광역 공격과 일반 적중의 발동 기회가 결정론적으로 검증되어야 합니다.",
+            "status": "not_met",
+            "rationale": "No normalized runtime, authored validation, or deterministic attack comparison is shown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "지원할 콘텐츠와 수치가 확정되기 전에는 작성 가능한 정의에서 이 모드를 거부하는 경계를 두거나 보류된 타입을 제거합니다.",
+            "status": "not_met",
+            "rationale": "No rejection boundary or type removal is shown.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:826",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The PR reports naming weapon contact geometry. The issue requires measurements and a tuning decision for the numeric geometry and windup.",
+        "requirements": [
+          {
+            "requirementQuote": "날 폭과 내려찍기 회랑의 근거를 제작 미리보기, 서버 접촉 경계, 전투 화면 크기에 맞춰 확정한다.",
+            "status": "not_met",
+            "rationale": "No calibration evidence across preview, server contact, and rendering is supplied.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "내려찍기 예비동작은 기본 공격과의 점유 시간 및 실제 회피·중단 가능성을 측정해 확정한다.",
+            "status": "not_met",
+            "rationale": "No windup occupancy, dodge, or interruption measurements are reported.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "범위와 틱 경계 회귀를 남긴다. 값이 바뀌면 기존 저장 스킬의 접촉 및 가격 재평가 경로를 확인한 뒤 임시값 표시를 정리한다.",
+            "status": "not_met",
+            "rationale": "No tuned boundary regression or corresponding stored-skill revaluation is shown.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:791",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The pricing work in PRs #763 and #765 does not establish a product decision or pricing support for unit- and target-scoped every-N-hit stages.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 이 형상을 제품에서 계속 닫을지 정하고, 지원한다면 단위·대상별 발동 수를 실제 실행과 비교하는 양성·음성 회귀에 근거해 제작·가격·저장 경계를 함께 여는 것입니다.",
+            "status": "not_met",
+            "rationale": "The supplied summaries identify neither a decision to keep the feature closed nor a supported boundary with the required counter-specific regressions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:822",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.92,
+        "summary": "The PR reports measuring overlapping stage reach. The supplied evidence does not connect that change to the small-body chain probe layout.",
+        "requirements": [
+          {
+            "requirementQuote": "지원하는 몸체 반경과 점프 거리에서 가까운 경유 적을 거친 두 타격이 단일 대상 버스트에 포함됨을 회귀 테스트로 검증한다.",
+            "status": "not_met",
+            "rationale": "No regression shows two primary-target hits via the small intervening body.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실제로 중첩할 수 없는 좁은 형상의 기존 회귀를 유지하고, 발동을 유도하는 시작 투사체의 경로를 경유 적이 가로막는 경우를 검증한다.",
+            "status": "not_met",
+            "rationale": "No supplied evidence covers both the narrow-shape control and the blocked initiating projectile.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "대표 배치와 측정의 유효 범위를 근거로 두 임시 배치 값을 교체하거나 확정한다.",
+            "status": "not_met",
+            "rationale": "No decision or replacement is shown for the probe spacing and angle.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:829",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The supplied evidence shows no displacement sensitivity experiment or documented exclusion for slow calibration.",
+        "requirements": [
+          {
+            "requirementQuote": "실험을 유지할 경우 게임에서 사용하는 강제 이동 프로필이나 제품 방향에 근거해 거리와 빈도를 정합니다.",
+            "status": "not_met",
+            "rationale": "No representative distance or frequency is reported.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "동일한 시드와 시나리오에서 강제 이동 유무 및 순수 피해·감속 후보를 비교하고 기존 민감도 산출물 형식으로 증거를 남깁니다.",
+            "status": "not_met",
+            "rationale": "No paired trials or sensitivity artifacts are supplied.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실험을 제외할 경우 어떤 감속 정책 결론에 이 상호작용을 일반화할 수 없는지 결정 산출물에 명시합니다.",
+            "status": "not_met",
+            "rationale": "No exclusion decision or documented limit on the calibration conclusions is supplied.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:802",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.79,
+        "summary": "The PR body reports preserving refusal reasons in the workshop evaluator. It leaves the exact-code scoring behavior and the deliberately wrong expected-code regression unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "스코어러가 실제 제작 또는 체커 거절의 구조화된 사유를 기대 코드와 비교합니다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports preserving refusal reasons. The supplied excerpt omits the holdout scorer and does not establish an equality check against the expected code.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 `NEED_FIX`여도 다른 거절 코드라면 홀드아웃 보고서에 실패로 남습니다.",
+            "status": "uncertain",
+            "rationale": "The supplied evidence does not show how the holdout report scores a mismatched reason.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 홀드아웃의 제한 행을 검증하고, 기대 코드를 바꾸면 실패하는 회귀 테스트를 둡니다.",
+            "status": "uncertain",
+            "rationale": "The test summary identifies neither the existing limited row nor the deliberately wrong-code case. The green gate alone cannot establish that coverage.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify that the holdout scorer compares the expected code to the actual structured refusal and records a mismatch as a failure.",
+          "Verify the existing h-043 case and the regression with its expected refusal code deliberately changed."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.86,
+        "summary": "The PR body reports stronger acceptance assertions for persisted generated skills. The issue still requires end-to-end evidence for a mixed contact/projectile skill across the authoritative and local dungeon hosts.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports assertions that persisted generated skills hit intended targets at the authored delay, that a later recast attempt pays nothing, and that accepted casts debit mana. It does not identify a mixed contact/projectile fixture or the required cross-host stage and pricing parity.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현재 dev의 기존 테스트/fixture를 요구사항별로 매핑한다.",
+            "status": "uncertain",
+            "rationale": "The scoped context contains no completed mapping and truncates the remaining issue checklist.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Map current fixtures to the acceptance checklist.",
+          "Confirm a workshop-authored mixed contact/projectile skill goes through craft, save, load, and both dungeon hosts with per-stage hits, costs, pricing, and execution parity."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "Prior PRs #759 and #760 advance visitor identity and first-visit onboarding. PR #771 reports landing-screen recovery. The scoped evidence leaves the full isolation and headless parity requirements open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 sandbox 모드에서 첫 화면→빠른 스킬 제작(직접 입력/폼 및 자연어)→읽어볼 수 있는 스킬 설명·위력/쿨/마나→장착→직접 전투의 짧은 흐름.",
+            "status": "partially_met",
+            "rationale": "PR #760 adds a ready-made first-visit flow and removes developer tools from the public page. PR #771 reports recovery after an empty or invalid landing response. The complete requested crafting-to-combat flow is not established by the supplied evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "공개/초대 다중 사용자에 대해 session·identity·draft/confirm/equip·quota·collection 격리와 동시성 검증이 선행되어야 한다.",
+            "status": "partially_met",
+            "rationale": "PR #759 supplies Google-account visitor identity. The visible comments describe account-scoped request handling, with no end-to-end isolation or concurrency regression in the excerpt.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "+  // Serialize requests independently for each account.",
+                "kind": "doc_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/craft-host.ts",
+                "diffSnippet": "+/** Claims craft routes and scopes superseding previews and status searches by account. */",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "별도로 개발자·AI 에이전트가 브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+            "status": "partially_met",
+            "rationale": "The issue records existing headless CLI entry points. The supplied PR summaries establish some runtime observation alignment while leaving broader canonical craft parity open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the full first-visit crafting, inspection, equip, and combat flow.",
+          "Verify cross-account isolation and concurrency for drafts, confirmations, equip, quotas, and collections.",
+          "Establish headless parity with production crafting, pricing, validation, and execution."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "PR #766 expands engine-fact rendering, PR #770 adds a configuration-driven VFX harness, and PR #771 shares rendering diagnostics inputs. Full visual coverage for supported skill structures, elements, and effects remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "목표는 정식 제작 가능한 스킬의 구조·원소·효과가 실제 게임 및 공개 Sandbox(#421)에서도 구별되고, 새 스킬 요소를 추가할 때 표현이 누락되지 않는 것이다.",
+            "status": "partially_met",
+            "rationale": "The prior renderer and harness work advances coverage. The visible PR change shares a pixel scale. The supplied material does not establish distinguishable visuals for all supported combinations in both game surfaces.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/vfx2-preview-driver.ts",
+                "diffSnippet": "+import { PX_PER_M } from '../pixel-vfx-lab/topdown/catalog-tail.js';",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "렌더러는 관측된 위치·범위·수명·상태를 소비하고 판정을 새로 계산하지 않는다.",
+            "status": "partially_met",
+            "rationale": "The preview driver documents its authoritative inputs, and PR #766 reports consuming additional engine facts. The available evidence covers the preview path and leaves full coverage unverified.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/vfx2-preview-driver.ts",
+                "diffSnippet": "+/** Draws authoritative snapshot geometry and event cues on the simulation tick clock. */",
+                "kind": "doc_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit supported skills for distinct visuals in the game and public sandbox, including multi-element and utility stages.",
+          "Resolve the documented projectile trail and generic impact gaps, and verify that the harness detects missing representations."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "PRs #763 and #765 advance runtime-observed pricing and safety validation. PR #771 reports aligning the element assignment fee and root application schedule. The broader pricing authority and parity work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 craft/held beam/open magnitude/reprice/appraisal/legality/summary의 실제 호출 그래프와 산출물 단위를 비교한다.",
+            "status": "partially_met",
+            "rationale": "The issue documents several current paths, and the prior PR summaries describe migration in craft, Combat Lab, and experiment paths. The supplied evidence leaves the complete caller and units inventory unverified.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "구형 모델을 production에서 써야 할 독립적 의미가 입증되지 않으면 통합/삭제하고, 의도적인 진단 지표만 별도 명명·격리한다.",
+            "status": "partially_met",
+            "rationale": "The prior PRs move selected paths to runtime observation. The supplied context leaves held and open-magnitude handling and production appraisal or summary consumers unresolved.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "M3 모델을 권위로 삼되 합법성/burst/정확한 고정 power 제약을 약화시키지 않는다.",
+            "status": "partially_met",
+            "rationale": "PR #763 reports validating probe-priced casts for safety. The supplied evidence does not establish the full set of preserved constraints across the migration.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "불필요한 함수/모듈/테스트 고정값/CI 매핑도 제거한다.",
+            "status": "uncertain",
+            "rationale": "There is no supplied inventory or deletion evidence for the obsolete pricing components.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측, typecheck/lint/deadcode/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "Dev CI Gate passed and the PR body reports selected pricing and runtime assertions. The supplied test summary leaves the named parity matrix and cost measurements unverified.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Resolve analytical versus runtime-observed authority for held skills, open magnitudes, repricing, appraisal, and summaries.",
+          "Verify pricing, persistence, execution, and summary parity with held, open, normal, and fail-closed coverage while preserving legality, burst, and exact-power constraints.",
+          "Measure costs and remove obsolete pricing components and their test or CI mappings once callers are accounted for."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The PR directly updates the comment policy in the governing document. The supplied changes show no resulting documentation drift.",
+        "requirements": [
+          {
+            "requirementQuote": "Express internal invariants in code, types or tests.",
+            "status": "met",
+            "rationale": "The revised policy retains this principle and specifies additional ways to encode constraints.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Make code readable without comments. Express internal constraints through names, types, schemas, tests, or lint rules. Review existing comments when touching their code and remove explanations once the constraint is encoded.",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Keep issue and review history in the PR.",
+            "status": "met",
+            "rationale": "The updated instruction explicitly requires linking the tracked defect from the PR.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Treat comments that justify stopgaps, hardcoded assumptions, or incorrect behavior as defect reports. Fix the underlying implementation when it fits the change. Otherwise open or update a GitHub issue with the failure, the affected code, and the acceptance test. Link the issue from the PR and remove the explanation when the fix lands.",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Preserve `@ts-expect-error` when it asserts an expected compiler error in a type test.",
+            "status": "met",
+            "rationale": "The updated instruction preserves the expected-error rule.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Keep required licenses and tool directives. Keep public API or external protocol details only when code and tests cannot communicate the constraint to the people who need it. Preserve `@ts-expect-error` when it asserts an expected compiler error in a type test.",
+                "kind": "doc_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 49387,
+    "uncachedInputTokens": 49387,
+    "cachedInputTokens": 0,
+    "outputTokens": 8319,
+    "totalTokens": 57706,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.165326,
+    "latencyMs": 96441,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

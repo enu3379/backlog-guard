@@ -1,0 +1,221 @@
+{
+  "prNumber": 877,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:31:49.811Z",
+  "promptChars": 105224,
+  "proposal": {
+    "prIntentSummary": "훈련장과 던전의 기본 입력과 조작 안내를 공통 바인딩 표로 통합했다. Space 대시와 좌우 Shift 대상 조작을 공통 입력 경로에서 처리하고, G는 향후 상호작용에 사용할 기본 키로 등록했다. 제공된 diff의 후반부가 잘려 있어 바인딩 표와 테스트의 세부 내용은 PR 설명과 이슈 기록을 근거로 판단했다.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:555",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "공통 기본 바인딩과 주요 전투 입력을 반영했다. 실제 G 상호작용, 5~8번 스킬 시전, I 스탯·인벤토리 메뉴가 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "키는 논리 행동과 분리해 `src/browser/key-bindings.ts`의 기본 바인딩 표 하나에서 관리한다(#877).",
+            "status": "met",
+            "rationale": "훈련장과 던전의 입력 처리 및 조작 안내에서 공통 기본 표를 사용한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "const keys = DEFAULT_KEY_BINDINGS;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/dungeon-hud-dom.ts",
+                "diffSnippet": "controls.textContent = combatControlsLine(keys, { skills: state?.report?.slots.some(Boolean) ? 4 : 0, swap: true });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "방향키만 기본 이동 입력으로 사용; 대각선 이동/정규화 유지",
+            "status": "met",
+            "rationale": "기본 이동 키는 방향키를 유지하며, 이동 축을 표에서 읽도록 바꾼 뒤에도 기존 벡터 정규화가 적용된다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "const { x, y } = moveAxes(keys, held);\n    const divisor = Math.max(1, Math.hypot(x, y));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "대시는 `Space`, 대상 고정·순환·해제는 `Shift`",
+            "status": "met",
+            "rationale": "두 모드에서 같은 바인딩으로 대시와 대상 순환을 처리하며, 좌우 Shift를 함께 누르면 대상 조작이 중복 발동하지 않도록 기존 가드를 유지한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "if (bound(keys, 'DASH', event.code)) { dashInput.setKey(event.code, true); return true; }\n          const player = combatPlayer();\n          const alreadyHeld = keys.TARGET.some(code => held.has(code));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "총 8개 스킬 단축키(순서대로 1~8번 대응 제안)",
+            "status": "partially_met",
+            "rationale": "기본 표에는 8개 키가 등록되어 있으나, 훈련장과 던전의 표시 및 시전 경로에는 4슬롯 제한이 남아 있다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "const SANDBOX_SLOTS = 4;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "if (options.dungeon?.active && shortcut >= 0 && shortcut < SANDBOX_SLOTS && !typing()) {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "주변 대상/NPC/오브젝트와 상호작용(가능할 때만)",
+            "status": "partially_met",
+            "rationale": "PR 설명에 따르면 G는 기본 키로 등록됐으며 실제 상호작용 입력 처리와 안내는 남아 있다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/control-hints.ts",
+                "diffSnippet": "...(options.workshop ? [{ label: '공방', keys: actionCaptions(keys, 'OPEN_WORKSHOP') }] : []),\n    ...(options.menu ? [{ label: '메뉴', keys: actionCaptions(keys, 'MENU') }] : []),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스킬 확인·관리 화면 열기/닫기",
+            "status": "met",
+            "rationale": "기존 K 동작을 공통 표의 OPEN_SKILLS 조회로 옮기고 스킬 화면 선택 및 토글을 유지했다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "bound(keys, 'OPEN_SKILLS', code) ? 'skill'",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "if (!event.repeat) void options.workshop.open(bound(keys, 'OPEN_SKILLS', event.code) ? 'owned' : 'forge');",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스탯 및 인벤토리 통합 화면 열기/닫기",
+            "status": "out_of_scope",
+            "rationale": "PR은 I로 메뉴를 여는 변경을 범위에서 제외했다. 기존 캐릭터 메뉴 경로는 OPEN_CHARACTER 조회로 옮겼다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "const tab = bound(keys, 'OPEN_CHARACTER', code) && battleFocus ? 'character' : bound(keys, 'OPEN_SKILLS', code) ? 'skill'",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "G를 실제 상호작용 처리와 사용 가능한 상황의 안내에 연결한다.",
+          "이슈의 8개 시전 단축키 목표에 맞춰 5~8번 슬롯의 입력과 표시를 연결한다.",
+          "I로 통합 스탯·인벤토리 화면을 열고 닫는 동작을 구현한다."
+        ]
+      },
+      {
+        "backlogId": "issue:875",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "물리 키와 논리 행동을 분리하고 바인딩을 전달할 수 있는 기반을 마련했다. 사용자별 설정 UI, 저장, 검증, 전체 화면 주입이 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "물리 키와 논리 행동이 분리되어 있다",
+            "status": "met",
+            "rationale": "입력 처리와 안내 생성 함수가 바인딩을 받아 같은 논리 행동을 조회한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "const dashInput = new BrowserInput(keys);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud/control-hints.ts",
+                "diffSnippet": "export function combatControlHints(keys: KeyBindings, options: ControlHintOptions): ControlHint[] {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "활성 바인딩을 화면 전체에 주입하는 경로",
+            "status": "partially_met",
+            "rationale": "일부 함수는 바인딩을 인자로 받으며 실제 입력 진입점과 HUD는 기본 표를 직접 사용한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "export function menuKey(state: MenuState, code: string, typing: boolean, battleFocus: boolean, keys: KeyBindings = DEFAULT_KEY_BINDINGS): MenuResult {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud-dom.ts",
+                "diffSnippet": "node('kbd', cell).textContent = skillCaption(DEFAULT_KEY_BINDINGS, index);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 바인딩 저장 형식과 위치(계정 또는 로컬), 버전 관리, 기본값과의 병합 규칙",
+            "status": "out_of_scope",
+            "rationale": "PR은 개인화 저장을 #875에 남겼다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "재지정 UI: 행동별 현재 키 표시, 키 입력으로 변경, 기본값 복원",
+            "status": "out_of_scope",
+            "rationale": "추가된 조작 안내는 기본 키를 표시한다. 재지정과 기본값 복원은 개인화 UI 범위에 남아 있다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "el('titleKeys').prepend(...combatControlHints(DEFAULT_KEY_BINDINGS, { skills: 4, workshop: true }).map(controlHintRow));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "충돌 규칙: 전투 중 동시에 쓰이는 행동끼리는 같은 물리 키를 쓸 수 없음",
+            "status": "partially_met",
+            "rationale": "PR 설명은 기본 바인딩의 전투 키 중복을 테스트했다고 보고한다. 사용자 설정에 대한 충돌 검증은 남아 있다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "예약 키(Esc, 개발 실험실 키 등)의 재지정 허용 여부",
+            "status": "not_met",
+            "rationale": "개발 키의 고정 처리는 유지됐다. 사용자 재지정에서 어떤 키를 예약할지 정하는 정책은 남아 있다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "code === 'F1' ? 'battle' : code === 'F2' ? 'experiment' : undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "저장 위치와 형식, 버전 관리, 기본값 병합 규칙을 정하고 재지정·복원 UI에 연결한다.",
+          "사용자 바인딩의 충돌을 검증하고 예약 키의 재지정 정책을 적용한다.",
+          "선택된 바인딩을 훈련장과 던전의 입력 처리, 메뉴, HUD, 조작 안내에 주입한다."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 60358,
+    "uncachedInputTokens": 42566,
+    "cachedInputTokens": 17792,
+    "outputTokens": 2636,
+    "totalTokens": 62994,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.115116,
+    "latencyMs": 33586,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

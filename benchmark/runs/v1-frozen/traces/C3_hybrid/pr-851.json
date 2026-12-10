@@ -1,0 +1,205 @@
+{
+  "prNumber": 851,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:04:13.989Z",
+  "promptChars": 62113,
+  "proposal": {
+    "prIntentSummary": "PR #851 measures Combat Lab displacement from authoritative enemy_displacement endpoints and removes the world-event telemetry projection that fabricated damage and cast facts. The Dev CI Gate passed. Genuine world cast-attempt recording and coverage remain open under #773.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:773",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes the lossy adapter and moves world telemetry tests to the runtime sink. The cast test covers accepted casts while genuine attempts still lack a world recording point.",
+        "requirements": [
+          {
+            "requirementQuote": "시전 시도와 성공은 각각 해당 사실을 아는 지점에서 기록하고, 실제 월드 싱크에서 두 종류의 이벤트의 순서와 수를 테스트합니다.",
+            "status": "partially_met",
+            "rationale": "The runtime sink test covers accepted casts. The PR body reports that it checks acceptance counts against world cast events and expects zero cast_attempt facts. The world path still needs genuine attempt recording and a test of both fact types.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+  it('the world sink records accepted casts and each damage cause and amount where the runtime knows them', () => {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/sim/telemetry/world-adapter.ts",
+                "diffSnippet": "-      return { type: 'cast_attempt', sourceId: event.sourcePlayerId, skillId: event.skillId };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "원인과 피해량은 원래 실행에서 가져옵니다. 알 수 없는 값은 타입에 표현하거나 해당 사실의 발행을 생략합니다.",
+            "status": "met",
+            "rationale": "Removing tick-time projection eliminates publication of guessed causes and amounts. The retained runtime sink records facts at their origin.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-tick.ts",
+                "diffSnippet": "-        if (fact) this.telemetryRecorder.record(fact);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/telemetry/world-adapter.ts",
+                "diffSnippet": "-        preMitigationAmount: event.hpDamage + event.overkill,",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-contract.ts",
+                "diffSnippet": "+  /** Records each fact where the runtime knows it, stamped with its tick and ordinal. */",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지속 피해·트리거 피해 및 방어가 적용된 피해를 통과시키는 월드 싱크 테스트를 추가하고, 기존 근사값을 정당화하던 주석과 기대값을 제거합니다.",
+            "status": "met",
+            "rationale": "The added fixture includes an on-hit follow-up and fire DoT. The PR test summary reports DIRECT, SECONDARY, and PERIODIC assertions and verifies that the mitigated damage cases retain their pre-mitigation amounts. The old approximation comment and expectation are deleted.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      { stageId: 'follow-up', timing: { kind: 'ON_STAGE_EVENT', referenceStageId: 'primary', event: 'HIT', per: 'UNIT', anchor: 'EVENT_POINT', procContact: true },",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+          { kind: 'dot', amountPerTick: 5, tickS: 1, durationS: 2, damageType: 'fire' },",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/sim/telemetry/world-adapter.ts",
+                "diffSnippet": "-        // No pre-mitigation amount is tracked at this boundary; hpDamage +",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/telemetry-world-adapter.test.ts",
+                "diffSnippet": "-      preMitigationAmount: 50, actualHpLost: 40, shieldAbsorbed: 5, overkill: 10, damageTypes: ['fire', 'physical'],",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Emit genuine cast_attempt facts where the authoritative world processes cast attempts.",
+          "Test the counts and ordering of cast_attempt and cast_accepted in the world runtime sink, including a rejected attempt."
+        ]
+      },
+      {
+        "backlogId": "issue:772",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "The reference identifies the source of the event consumed by Combat Lab. PR #851 adds a telemetry consumer. The supplied #855 summary is too broad to establish every presentation requirement.",
+        "requirements": [
+          {
+            "requirementQuote": "엔진이 실제로 계산한 결과를 사실로 전달합니다.",
+            "status": "partially_met",
+            "rationale": "The observer consumes authoritative displacement endpoints. The supplied change establishes the Lab consumer but does not establish the producer contract, complete payload, or presentation projection.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "저항으로 전혀 움직이지 않은 경우(예: 샌드박스 허수아비, 변위 저항 1)에도 이벤트를 냅니다.",
+            "status": "uncertain",
+            "rationale": "The distance accumulator would add zero for equal endpoints. The supplied evidence does not show whether the producer emits that event at full resistance.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "렌더러: 샌드박스 픽셀 렌더러에서 다음을 그립니다.",
+            "status": "out_of_scope",
+            "rationale": "PR #851 changes Lab telemetry. The #855 summary does not enumerate coverage for body sliding, a trail, wall-impact particles, and a resistance indicator.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:835",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "Combat Lab now sums actual displacement event distances. The PR reports passing regressions for charge-only movement, short knockback, resistance, and parity across all four log levels. The Dev CI Gate passed.",
+        "requirements": [
+          {
+            "requirementQuote": "A confirmed monster charge with zero player displacement contributes zero to this metric.",
+            "status": "met",
+            "rationale": "The enemy position-delta heuristic is removed. The reported charge-only fixture confirms monster_charge_impact and measures zero displacement at every log level.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "-        if (step > normalStepLimitM) this.acc.estimatedDisplacementDistanceM += step - normalStepLimitM;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "A knockback or pull contributes its actual admitted movement after collision and resistance, including a movement shorter than a normal walking step.",
+            "status": "met",
+            "rationale": "The observer measures the distance between the event's authoritative endpoints without a speed threshold. The PR reports that a 0.1 m knockback contributes positive distance and 0.5 resistance halves the result.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Trials that replay the same authoritative events report the same metric across log levels.",
+            "status": "met",
+            "rationale": "The displacement event handler updates the metric unconditionally. The PR reports equal results across NONE, SUMMARY, EVENTS, and TRACE.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);\n+        break;\n+      }",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Include both charge-only and inflicted-movement regressions.",
+            "status": "met",
+            "rationale": "The supplied diff truncates the test assertions. The PR summary reports both scenarios and their failure values under the old implementation, and the Dev CI Gate passed.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+import { ARCHETYPES, MONSTER_BEHAVIOR_PRESETS } from '../../src/sim/archetypes.js';",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 39384,
+    "uncachedInputTokens": 21592,
+    "cachedInputTokens": 17792,
+    "outputTokens": 2438,
+    "totalTokens": 41822,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.071584,
+    "latencyMs": 32178,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

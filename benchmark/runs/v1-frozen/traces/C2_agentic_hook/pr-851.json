@@ -1,0 +1,323 @@
+{
+  "prNumber": 851,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:46:27.879Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #851 measures Combat Lab displacement from authoritative enemy_displacement events and removes the world-event telemetry adapter that inferred damage details and cast attempts. World telemetry tests now use the runtime sink. The PR snapshot reports a successful Dev CI Gate. Tests were not rerun in this read-only review. None of the nine supplied repository docs references the removed files, APIs, or displacement heuristic.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:835",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "The metric sums the actual distance in authoritative displacement events, and regressions cover monster charges, short knockbacks, resistance, and all four log levels.",
+        "requirements": [
+          {
+            "requirementQuote": "A confirmed monster charge with zero player displacement contributes zero to this metric.",
+            "status": "met",
+            "rationale": "The test confirms a charge impact occurred and asserts zero displacement at each log level.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      expect(charged.metrics.control.displacementDistanceM).toBe(0);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(run(explicit({ moveMult: 1, behavior: MONSTER_BEHAVIOR_PRESETS.proactivePackCharge }), [], 'EVENTS').logRecords.some(r => r.type === 'monster_charge_impact')).toBe(true);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "A knockback or pull contributes its actual admitted movement after collision and resistance, including a movement shorter than a normal walking step.",
+            "status": "met",
+            "rationale": "The shared event branch measures the distance to the resolved endpoint. The 0.1 m knockback regression verifies a positive contribution and halving under 50% resistance.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      effects: [{ kind: 'knockback', distanceM: 0.1, from: 'me' }] }) }];",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(metrics[0]).toBeGreaterThan(0);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(halfResisted).toBeCloseTo(metrics[0]! / 2, 9);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Trials that replay the same authoritative events report the same metric across log levels.",
+            "status": "met",
+            "rationale": "The observer accumulates distance independently of logging, and the same seeded scenario produces one metric value across all four levels.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+  const levels = ['NONE', 'SUMMARY', 'EVENTS', 'TRACE'] as const;",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(new Set(metrics).size).toBe(1);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Include both charge-only and inflicted-movement regressions.",
+            "status": "met",
+            "rationale": "The telemetry parity suite adds both regressions.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+  it('does not count a monster charge the player never displaced', () => {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+  it('counts the admitted knockback distance, shorter than a walking step, equally at every log level', () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:773",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes fabricated telemetry and verifies runtime damage and accepted casts. Recording real cast attempts and testing their order and count remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "시전 시도와 성공은 각각 해당 사실을 아는 지점에서 기록하고, 실제 월드 싱크에서 두 종류의 이벤트의 순서와 수를 테스트합니다.",
+            "status": "partially_met",
+            "rationale": "The world sink checks the accepted-cast count against world cast events and explicitly expects zero cast attempts. The test covers acceptance before damage, while attempt-before-acceptance ordering still needs coverage.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    const accepted = sink.events.filter((event) => event.type === 'cast_accepted');\n+    expect(sink.events.some((event) => event.type === 'cast_attempt')).toBe(false);\n+    expect(accepted).toHaveLength(worldCasts.length);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "원인과 피해량은 원래 실행에서 가져옵니다. 알 수 없는 값은 타입에 표현하거나 해당 사실의 발행을 생략합니다.",
+            "status": "met",
+            "rationale": "The tick loop stops publishing projected facts. Tests exercise the retained runtime sink and verify damage origin and pre-mitigation amounts.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-tick.ts",
+                "diffSnippet": "-      if (this.telemetryRecorder) {\n-        const fact = worldEventToTelemetryFact(event);\n-        if (fact) this.telemetryRecorder.record(fact);\n-      }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(new Set(damage.map((event) => event.sourceKind))).toEqual(new Set(['DIRECT', 'SECONDARY', 'PERIODIC']));",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지속 피해·트리거 피해 및 방어가 적용된 피해를 통과시키는 월드 싱크 테스트를 추가하고, 기존 근사값을 정당화하던 주석과 기대값을 제거합니다.",
+            "status": "met",
+            "rationale": "The new world-sink test covers periodic and triggered damage and checks mitigation. The adapter comment and the obsolete approximation assertion are deleted.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+    expect(new Set(damage.map((event) => event.sourceKind))).toEqual(new Set(['DIRECT', 'SECONDARY', 'PERIODIC']));",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      for (const event of mitigated) expect(event.preMitigationAmount).toBeGreaterThan(event.actualHpLost + event.shieldAbsorbed + event.overkill);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/sim/telemetry/world-adapter.ts",
+                "diffSnippet": "-        // No pre-mitigation amount is tracked at this boundary; hpDamage +\n-        // overkill approximates the pre-overkill-clamp HP-pool quantity.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/telemetry-world-adapter.test.ts",
+                "diffSnippet": "-      preMitigationAmount: 50, actualHpLost: 40, shieldAbsorbed: 5, overkill: 10, damageTypes: ['fire', 'physical'],",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Emit cast_attempt where actual attempts are known in the world casting path.",
+          "Test the counts and relative order of cast_attempt and cast_accepted in the real world sink."
+        ]
+      },
+      {
+        "backlogId": "issue:772",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "Combat Lab adopts the existing displacement event as a downstream consumer. The engine-to-presentation and sandbox rendering requirements still need their own evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "엔진이 실제로 계산한 결과를 사실로 전달합니다.",
+            "status": "partially_met",
+            "rationale": "The observer consumes resolved endpoints from the existing world event. The change establishes a Lab consumer, while the issue calls for delivery through the presentation pipeline.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "- 렌더러: 샌드박스 픽셀 렌더러에서 다음을 그립니다.\n  - 밀린 몸이 `from`→`to`로 미끄러짐\n  - 궤적 표시\n  - 벽 충돌 파편\n  - 저항 표시",
+            "status": "out_of_scope",
+            "rationale": "The new branch feeds a numeric Lab metric. This diff contains no sandbox renderer or presentation projection changes.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/telemetry.ts",
+                "diffSnippet": "+      case 'enemy_displacement': {\n+        this.acc.displacementDistanceM += Math.hypot(event.to.x - event.from.x, event.to.y - event.from.y);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify the runtime callback, world event, and presentation projection carry the required fields and emit an event for fully resisted displacement.",
+          "Implement or verify sandbox body sliding, the movement trail, wall collision particles, and resistance feedback."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Deleting the telemetry adapter and its root export removes one legacy API from the public surface.",
+        "requirements": [
+          {
+            "requirementQuote": "사용하지 않는 중복 export/별칭/legacy root 진입점 정리.",
+            "status": "partially_met",
+            "rationale": "The PR removes one legacy root export and adjusts its typecheck consumer. The issue covers the wider product and host API surface.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "-export { worldEventToTelemetryFact } from './sim/telemetry/world-adapter.js';",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/typecheck-runtime.ts",
+                "diffSnippet": "-void [telemetryEvent, telemetrySink, worldEventToTelemetryFact];\n+void [telemetryEvent, telemetrySink];",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the consumer and export census and review the remaining public creation, appraisal, execution, and host contracts.",
+          "Resolve the remaining legacy exports and verify boundary guards and representative workshop-to-dungeon behavior."
+        ]
+      },
+      {
+        "backlogId": "issue:778",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "The PR removes the named telemetrySink option from the typed world config. Replay runtime validation still needs separate evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "기록 생성과 재생에서 v1이 실제로 지원하는 월드 설정의 경계를 한 곳에서 검증합니다.",
+            "status": "not_met",
+            "rationale": "The diff removes the projected sink option from AuthoritativeWorldConfig. Typed option removal leaves the replay issue's runtime boundary for extra fields on structurally compatible objects unaddressed.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-contract.ts",
+                "diffSnippet": "-  telemetrySink?: GameplayTelemetrySink;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "지원하지 않는 값의 처리 방식을 기존 기록 호환성에 맞춰 결정하고 테스트합니다. 의미 있는 설정을 조용히 버려 결과가 다른 기록을 만들어서는 안 됩니다.",
+            "status": "out_of_scope",
+            "rationale": "Recorder removal changes world telemetry wiring. Compatibility policy for extra replay settings requires changes in the recording and playback paths.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-state.ts",
+                "diffSnippet": "-    if (this.config.telemetrySink) this.telemetryRecorder = createTelemetryRecorder(this.config.telemetrySink, this.telemetryTickCursor);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스칼라 설정의 정상 JSON 왕복과 지원하지 않는 설정의 명시적 거절을 검증합니다.",
+            "status": "out_of_scope",
+            "rationale": "The regression migrates to the runtime sink. It exercises telemetry during simulation, while replay serialization and rejection require replay regressions.",
+            "citations": [
+              {
+                "filePath": "test/telemetry-regression.test.ts",
+                "diffSnippet": "+      const world = new AuthoritativeWorld({ seed: scenario.seed, autoAimScatterDisabled: true, runtimeTelemetrySink: captureRuntime ? runtime : undefined });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify shared v1 runtime validation at recording and playback, including compatibility handling for unsupported settings.",
+          "Verify supported scalar JSON round trips and explicit rejection of extra settings such as terrain and sink callbacks."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.85,
+        "summary": "The layered-skill telemetry regression covers execution-level linkage for primary, triggered, and periodic damage. Stage and attack attribution remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 replay/telemetry가 mixed-stage 사례의 stage/execution/attack attribution을 필요 범위에서 유지하는지 확인.",
+            "status": "partially_met",
+            "rationale": "The fixture triggers a follow-up from the primary stage's hit and checks that each resulting damage fact links to an accepted cast via executionId. It leaves stage ID, attack identity, and replay parity unverified.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      { stageId: 'follow-up', timing: { kind: 'ON_STAGE_EVENT', referenceStageId: 'primary', event: 'HIT', per: 'UNIT', anchor: 'EVENT_POINT', procContact: true },",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/telemetry-parity.test.ts",
+                "diffSnippet": "+      const cast = accepted.find((fact) => fact.executionId === event.executionId);\n+      expect(cast).toBeDefined();",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify stage and attack attribution for mixed-stage replay and telemetry and preserve stage IDs where Lab diagnostics require them.",
+          "Complete the remaining mixed-stage execution and evaluation requirements in #143."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 187947,
+    "uncachedInputTokens": 34987,
+    "cachedInputTokens": 152960,
+    "outputTokens": 4545,
+    "totalTokens": 192492,
+    "toolCalls": 4,
+    "turns": 1,
+    "estimatedCostUsd": 0.182814,
+    "latencyMs": 60802,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

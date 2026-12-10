@@ -1,0 +1,21 @@
+{
+  "count": 1,
+  "items": [
+    {
+      "number": 906,
+      "category": "field_eval",
+      "title": "fix(combat): END fires only from a created unit's own normal end",
+      "mergedAt": "2026-12-10T15:13:51Z",
+      "baseRefName": "dev",
+      "changedFiles": 11,
+      "diffChars": 31839,
+      "openIssuesAtTime": 77,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        905,
+        904
+      ],
+      "file": "snapshots/pr-906.json"
+    }
+  ]
+}

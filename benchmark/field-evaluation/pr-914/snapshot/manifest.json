@@ -1,0 +1,21 @@
+{
+  "count": 1,
+  "items": [
+    {
+      "number": 914,
+      "category": "field_eval",
+      "title": "[Research] 오프라인 연구 러너와 6-arm 짝 비교 E2E",
+      "mergedAt": "2026-12-10T09:38:56Z",
+      "baseRefName": "dev",
+      "changedFiles": 13,
+      "diffChars": 102337,
+      "openIssuesAtTime": 77,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        913,
+        146
+      ],
+      "file": "snapshots/pr-914.json"
+    }
+  ]
+}

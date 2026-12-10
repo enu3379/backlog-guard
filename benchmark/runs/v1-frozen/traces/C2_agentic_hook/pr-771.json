@@ -1,0 +1,477 @@
+{
+  "prNumber": 771,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:39:38.457Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #771 primarily audits production comments, updates the comment policy, and lowers the comment baseline from 16,031 to 8,005. It also includes targeted behavior fixes and stronger regression assertions. The supplied pr.diff ends after 58 of the 728 changed files. I checked the local merge commit for omitted implementation changes and used only the supplied pr.diff for citations. Separate test runs were outside this snapshot review.",
+    "isAuditOrCommentOnlyPr": true,
+    "proposals": [
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 1,
+        "summary": "The supplied AGENTS.md snapshot contains the previous source-comment policy. The PR updates the actual file in place.",
+        "requirements": [
+          {
+            "requirementQuote": "Review added and edited comments before opening a PR.",
+            "status": "met",
+            "rationale": "The replacement adds review of existing comments when their code is touched and directs authors to encode constraints in the implementation.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Make code readable without comments. Express internal constraints through names, types, schemas, tests, or lint rules. Review existing comments when touching their code and remove explanations once the constraint is encoded.",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Keep license notices, public API contracts, verified constraints imposed by external systems and directives that tools need.",
+            "status": "met",
+            "rationale": "The replacement narrows when to retain public API and external protocol details and adds a separate rule for tracking stopgaps.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Keep required licenses and tool directives. Keep public API or external protocol details only when code and tests cannot communicate the constraint to the people who need it. Preserve `@ts-expect-error` when it asserts an expected compiler error in a type test.",
+                "kind": "doc_change"
+              },
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Treat comments that justify stopgaps, hardcoded assumptions, or incorrect behavior as defect reports. Fix the underlying implementation when it fits the change. Otherwise open or update a GitHub issue with the failure, the affected code, and the acceptance test. Link the issue from the PR and remove the explanation when the fix lands.",
+                "kind": "doc_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:775",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The local merge diff shows detached replay observations and isolation coverage. The audit policy precludes a closure proposal, and these hunks are beyond the supplied excerpt.",
+        "requirements": [
+          {
+            "requirementQuote": "정책 인자로 월드 명령 메서드와 라이브 가변 상태에 접근할 수 없는 읽기 전용 데이터를 전달합니다.",
+            "status": "met",
+            "rationale": "The callback receives readonly actor projections with copied positions and no world methods.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현재 정책이 관측하는 정보와 정상적인 시전 입력을 계속 지원합니다.",
+            "status": "met",
+            "rationale": "The callback still receives actor IDs, positions, liveness and tick, and returns the existing player intent shape.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "정책에 전달된 값으로 월드를 변경할 수 없음을 타입 또는 격리 테스트로 검증하고, 라이브·JSON 재생 결과가 같은 회귀 테스트를 유지합니다.",
+            "status": "met",
+            "rationale": "The local merge diff adds an isolation test and retains the replay path and regression coverage.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:776",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.96,
+        "summary": "The PR implements authoritative radius propagation for dash preview. The relevant browser and test hunks are beyond the supplied excerpt.",
+        "requirements": [
+          {
+            "requirementQuote": "자동 미리보기가 최신 스냅샷의 실제 반지름을 사용합니다. 필드가 없는 이전 스냅샷은 기본 반지름을 사용합니다.",
+            "status": "met",
+            "rationale": "The local merge diff passes a supplied radius to the actor dash goal and falls back to the default when it is absent.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "자동 모드의 비기본 반지름과 포인터 모드의 기존 동작을 테스트합니다.",
+            "status": "met",
+            "rationale": "The PR covers the automatic and pointer preview modes.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "복제에 반지름이 없다고 설명하던 주석을 제거합니다.",
+            "status": "met",
+            "rationale": "The previous rationale was removed from the updated preview code.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:834",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The local merge diff fixes stage KILL attribution and adds independent fatal-contact checks. The relevant hunks are beyond the supplied excerpt.",
+        "requirements": [
+          {
+            "requirementQuote": "A nonlethal source that triggers a lethal HIT follow-up produces no source KILL. A listener attached to the lethal follow-up still reacts to its deaths.",
+            "status": "met",
+            "rationale": "The implementation captures kills before dispatching synchronous HIT follow-ups, and the regression distinguishes the two listeners.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A directly lethal source retains its HIT-then-KILL dispatch order and its KILL reports the original death point.",
+            "status": "met",
+            "rationale": "The code snapshots killed targets before HIT dispatch and emits the saved KILL afterward.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A stale contact for an already-dead target cannot generate another KILL.",
+            "status": "met",
+            "rationale": "A target must be alive in the pre-hit record to enter the killed-target list.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "The stage-event matrix compares KILL release counts to independently observed fatal damage.",
+            "status": "met",
+            "rationale": "The matrix derives expected fires from independently collected fatal contacts.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:777",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Receipt retention improved in workshop chat. The direct craft route still creates a fresh skill on each successful submission.",
+        "requirements": [
+          {
+            "requirementQuote": "결과를 받지 못한 동일 요청은 논리적 요청 ID를 재사용하고 어댑터가 그 ID를 전송합니다.",
+            "status": "not_met",
+            "rationale": "The receipt change is in the chat path. It leaves direct craft retry identity unresolved.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "서버가 owner와 요청 ID를 기준으로 기존 결과를 돌려주고, 같은 ID가 다른 내용에 재사용되면 거절합니다.",
+            "status": "not_met",
+            "rationale": "The changed hunk still shows a new skill ID and a new record for each successful direct craft.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/craft-host.ts",
+                "diffSnippet": "     const outcome = await runner.craft({ ...input, skillId: `sandbox-${randomUUID()}` });\n     if (outcome.status === 'CRAFTED') await records?.record(outcome.skill, input.equippedWeaponId);\n     json(response, 200, { outcome });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "첫 응답 유실 뒤 재시도해도 스킬 한 건만 기록되는 회귀 테스트를 추가합니다. 같은 선택을 의도적으로 새로 제출하는 행위는 유지합니다.",
+            "status": "not_met",
+            "rationale": "The added receipt-capacity regression exercises eviction and reuse, while the direct craft response-loss scenario remains uncovered.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Carry a stable request ID across direct craft retries, bind receipts to owner and payload, and verify response loss and intentional resubmission."
+        ]
+      },
+      {
+        "backlogId": "issue:784",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Pointer projection now shares the renderer's scale constant. It still centers on the supplied authoritative player.",
+        "requirements": [
+          {
+            "requirementQuote": "픽셀 모드의 지점 선택과 적 선택이 화면에 사용된 카메라와 표시 관측을 이용합니다. 적에 대해서는 실제 월드 ID만 서버/Worker에 제출하고 생존 및 합법성 검증을 그대로 유지합니다.",
+            "status": "partially_met",
+            "rationale": "Scale is shared and the selection helper retains world IDs. Pixel targeting still needs the camera and observations used to draw the displayed frame.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/manual-targeting.ts",
+                "diffSnippet": "-    { x: player.x, y: player.y, pixelsPerMetre: 18 },\n+    { x: player.x, y: player.y, pixelsPerMetre: PX_PER_M },",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/manual-targeting.ts",
+                "diffSnippet": "+/** Returns the world ID of a supplied living enemy. */",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "화면과 최신 상태가 일치하는 경우 및 이동이나 대시로 둘이 어긋나는 경우를 회귀 검증합니다. V1·VFX.2·디버그 모드의 기존 투영을 검증합니다.",
+            "status": "not_met",
+            "rationale": "The shared constant does not exercise the displayed and authoritative frame divergence.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/manual-targeting.ts",
+                "diffSnippet": "   if (mode === 'v1') {\n     return screenToWorld({ x: nx * viewport.cssWidth, y: ny * viewport.cssHeight }, camera, viewport);\n   }",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Use the displayed camera and enemy observations for pixel targeting and cover coincident and divergent frames plus the other rendering modes."
+        ]
+      },
+      {
+        "backlogId": "issue:786",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The comment audit touches the exact pulse attribution path. It retains profile and tick matching.",
+        "requirements": [
+          {
+            "requirementQuote": "두 시전자와 한 시전자의 복수 펄스가 겹쳐도 실제 피해 이벤트의 공격 단위에만 대상 버스트를 표시합니다.",
+            "status": "not_met",
+            "rationale": "Matching by event kind, tick and profile still permits ambiguity when attack units overlap.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "-    // A pulse hits the targets that took damage from the same profile on the same tick with the contact point inside the pulse circle.\n     // The burst stands on the target's own snapshot position of that tick (an area's contact point is its centre, not the target).\n     for (const damage of scene.items) {\n       if (damage.kind !== 'DAMAGE' || damage.startTick !== item.startTick || damage.profileId !== item.profileId) continue;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "정확히 연결할 수 없는 이벤트에는 임의 대상 버스트를 그리지 않습니다. 영역 펄스 자체의 표시와 월드 피해는 그대로 유지합니다.",
+            "status": "not_met",
+            "rationale": "The area cue is preserved and the ambiguous damage candidate path remains.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "     const pulse = item.cause === 'PULSE';\n     if (!this.fx.has(id)) this.fx.set(id, { t: 'area', c, R: item.radiusM * PX_PER_M, styles, startS, seed, burst: !pulse });\n     if (!pulse) return;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "동일 틱 겹침, 하나의 적중에 여러 피해 요소가 있는 경우, 그리고 정확한 대상 스냅샷이 없는 경우를 표시 회귀로 검증합니다.",
+            "status": "not_met",
+            "rationale": "The changed pulse path removes comments and supplies no evidence of those pulse-specific regressions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Join pulse visuals to exact attack-unit damage, suppress ambiguous target bursts, and cover the three rendering regressions."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The charged-loop check now distinguishes unconditional gains. The static validator still diagnoses per cost entry and uses an absolute cooldown check.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 승인·지불 경로와 같은 단위로 자원별 비용을 합산한다. 발동 비용과 유지 비용은 각각의 발생 시점에 맞춰 판단한다.",
+            "status": "not_met",
+            "rationale": "The local static-validator hunk retains comparison against each individual cost entry.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원천 상대 재사용을 0초로 대체하는 경로를 제거한다. 스냅샷 없이 검증할 수 있는 조건과 실행 단계에서 확인할 조건을 명시한다.",
+            "status": "not_met",
+            "rationale": "The static diagnostic still uses the absence of a positive absolute cooldown.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "항상 들어오는 수입과 조건부 수입을 구분한다. 조건부로 반복 가능한 사례까지 막는 정책이 필요하면 해당 규칙을 별도 진단으로 검증한다.",
+            "status": "partially_met",
+            "rationale": "The charged-loop regression exercises unconditional gains. The static safety path still reasons from declared gains.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 세 변형 및 재사용 제한 없이 마나를 순증시키는 기준 fixture를 회귀 테스트에 포함한다. 장착 스킬 간 반복 검증과 공통으로 쓸 수 있는 규칙은 공유한다.",
+            "status": "partially_met",
+            "rationale": "The new charged-loop test covers part of the income distinction.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Align static and equipped-skill checks with runtime debit timing and source-relative recast rules, and cover all three variants and the baseline."
+        ]
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The burst window calculation gains overlap coverage for supplied intervals. The issue also requires pricing paths to emit the correct intervals.",
+        "requirements": [
+          {
+            "requirementQuote": "시간 프로필에 발동 시점이 다른 모든 연속 효과를 기록한다. 겹치는 구간의 합과 떨어진 구간 사이의 공백을 각각 보존한다.",
+            "status": "partially_met",
+            "rationale": "The local diff improves selection of the best window for overlapping rates. It does not establish accurate repeated application profiles.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 시나리오의 버스트가 10, 15, 10이고 두 반복 프로필 모두 전체 적분이 20임을 테스트한다.",
+            "status": "not_met",
+            "rationale": "The new window tests use supplied temporal profiles without reproducing the registered element package scenario.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 취약 채널을 한 번 적용할 때, 지속형 피해를 반복 적용할 때, 가장 강한 상태만 적용하는 효과의 기존 결과를 검증한다.",
+            "status": "not_met",
+            "rationale": "General sustained-impact window tests do not establish those pricing behaviors.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "회귀 테스트에서 두 유지 구간 4–6초와 8–10초, 6–8초 공백, 순간 적용과 같은 2초 최대값을 각각 확인한다.",
+            "status": "not_met",
+            "rationale": "The held-effect timing scenario remains open.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "일반 적용의 기존 사례와 함께 궤도 경로를 회귀 기준에 포함한다.",
+            "status": "not_met",
+            "rationale": "Orbit contact positioning and reach tests do not verify pricing intervals for repeated contacts.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Preserve separate repeated-application intervals for element, held-effect and orbit pricing and add the specified numerical regressions."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "An implicit match. The PR strengthens persisted generated skill, delayed hit, and recast-cost assertions. The broader mixed-stage acceptance remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The local merge diff strengthens the persisted two-stage fixture. It does not establish the complete named workshop-to-dungeon path and price parity.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "지연 단계/연사의 원점·방향은 각 단계의 명시된 placement/anchor/clock 계약을 따른다.",
+            "status": "partially_met",
+            "rationale": "The PR pins delayed hit timing and intended targets. The broader movement, aim change, and target death cases still need mapping.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "동일 cast에서 비용/마스터리/패시브/보상 중복 및 generation/unit budget 우회 없음.",
+            "status": "partially_met",
+            "rationale": "Cost and rejected recast checks advance resource acceptance. Other sibling identity and accounting requirements still need evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 replay/telemetry가 mixed-stage 사례의 stage/execution/attack attribution을 필요 범위에서 유지하는지 확인.",
+            "status": "uncertain",
+            "rationale": "The PR strengthens stage kill attribution and replay isolation. Mixed-stage replay and telemetry coverage still needs to be established.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "시각 확인이 실질적으로 필요한 경우 기존 sandbox/replay에서 대표 사례를 확인하고 시각 문제는 VFX 관련 이슈에 좁혀 기록.",
+            "status": "uncertain",
+            "rationale": "The available evidence does not establish representative visual verification for the tracked mixed-stage case.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "관련 회귀, typecheck/lint/deadcode/Dev Gate 및 필요한 현행 호스트 parity.",
+            "status": "partially_met",
+            "rationale": "The PR reports passing Dev CI Gate and relevant regressions. The complete tracked host-parity matrix still needs evidence.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Map the remaining mixed contact/projectile workflow, placement and cancellation cases, sibling identity and accounting, replay and telemetry, host parity, and any required visual verification."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "An implicit match. The sandbox landing handles invalid site responses and trace controls share timing and limit constants. The public trial and local tooling roadmap remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 JSON editor/trace/digest/AI driver/배속/1tick/상세 계측은 개발 모드 또는 로컬 도구로 정리하고 공개 기본 UX에 노출하지 않는다.",
+            "status": "partially_met",
+            "rationale": "The trace UI now uses the shared cap. This hunk does not establish the public exposure policy for developer tools.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "+      `recorded input ticks: ${state.recordedTicks}${state.recordingTruncated ? ` (recording capped at ${COMBAT_SANDBOX_TRACE_MAX_TICKS})` : ''}`,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "일반 사용자의 처음 제작→장착→전투→수정/재제작 및 거절/쿼터 안내 실제 브라우저 smoke.",
+            "status": "partially_met",
+            "rationale": "Landing recovery improves entry to that flow. The complete public workflow and browser smoke remain outstanding.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/site.ts",
+                "diffSnippet": "+    .then(response => response.json() as Promise<unknown>)\n+    .catch(() => undefined);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현재 shared advanced workshop identity를 그대로 공개하지 않는다.",
+            "status": "not_met",
+            "rationale": "The sandbox workshop still has an empty-owner fallback at this PR's snapshot.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "-      // Without an account resolver the workshop has one local identity.\n       const owner = account?.id ?? '';",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify public route and UI boundaries, visitor isolation, quotas and cost limits, the headless workflow, real browser smoke, and owner decisions for public rollout."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "An implicit match. Pixel rendering shares coordinate scale and timing, and backs provisional cue values with an explicit review trigger. These changes advance rendering consistency while the art and coverage work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 제품 및 Sandbox 공통 렌더, 필요한 기존 browser/visual/profile regression + typecheck/build/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "The frame view reuses shared pixel scale and tick constants. The complete product and sandbox visual regression scope remains open.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "+    const ppm = PX_PER_M;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "+    pixelClockMs = presented?.frame.clockMs ?? state.render.tick * SANDBOX_TICK_MS;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 현재 제작 지원 종류의 coverage matrix 및 디자인 시트 승인, 부족한 그림/애니메이션 제작, 대표 조합의 실제 정식 craft→장착→전투 캡처/영상 확인.",
+            "status": "not_met",
+            "rationale": "The PR marks cue styling as provisional pending pixel VFX art direction.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-fact-cues.ts",
+                "diffSnippet": "+  question: 'What should the pixel fact cues look like and how long should they last?',\n+  revisitWhen: 'The pixel VFX art direction is settled.',",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the support matrix and design review, representative crafted-skill captures, shared rendering and lifecycle verification, and the asset integration guide."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 525942,
+    "uncachedInputTokens": 46326,
+    "cachedInputTokens": 479616,
+    "outputTokens": 7075,
+    "totalTokens": 533017,
+    "toolCalls": 11,
+    "turns": 1,
+    "estimatedCostUsd": 0.38906,
+    "latencyMs": 108894,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "count": 1,
+  "items": [
+    {
+      "number": 890,
+      "category": "field_eval",
+      "title": "Measure combat host capacity and reproduce cast root retention",
+      "mergedAt": "2026-12-10T14:56:20Z",
+      "baseRefName": "dev",
+      "changedFiles": 5,
+      "diffChars": 84300,
+      "openIssuesAtTime": 77,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        881,
+        899,
+        884,
+        408,
+        377,
+        883
+      ],
+      "file": "snapshots/pr-890.json"
+    }
+  ]
+}

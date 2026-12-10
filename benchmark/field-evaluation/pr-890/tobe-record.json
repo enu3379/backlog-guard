@@ -1,0 +1,167 @@
+{
+  "pr": 890,
+  "mergeSha": "4b132bfc6807813c1a4bae6a5118cdc291e5b7d0",
+  "mergedAt": "2026-12-10T14:56:20Z",
+  "condition": "C3b_hybrid_gate_on",
+  "timing": {
+    "captureStartedAt": "2026-12-10T14:57:07Z",
+    "capturedAt": "2026-12-10T14:57:42Z",
+    "snapshotDoneAt": "2026-12-10T14:57:42Z",
+    "c3bStartedAt": "2026-12-10T14:58:00Z",
+    "c3bEndedAt": "2026-12-10T14:58:39Z",
+    "collectionSeconds": 35,
+    "c3bSeconds": 39,
+    "operatorGapSeconds": 18,
+    "systemSeconds": 74,
+    "unsealedAt": "2026-12-10T15:04:26Z",
+    "asisEndedAt": "2026-12-10T15:03:38Z"
+  },
+  "system": {
+    "tokens": {
+      "inputTokens": 41359,
+      "uncachedInputTokens": 41359,
+      "cachedInputTokens": 0,
+      "outputTokens": 3015,
+      "totalTokens": 44374,
+      "toolCalls": 0,
+      "turns": 1,
+      "estimatedCostUsd": 0.106838,
+      "latencyMs": 38949,
+      "provider": "codex2-cli",
+      "model": "gpt-6.2-sol"
+    },
+    "frozenVersionCheck": "48/48 sha256 match before run"
+  },
+  "retrieval": {
+    "openIssues": 77,
+    "candidatesRetrieved": 16,
+    "retrievedCandidateIds": [
+      "issue:881",
+      "issue:408",
+      "issue:899",
+      "issue:377",
+      "issue:410",
+      "issue:820",
+      "issue:146",
+      "issue:143",
+      "issue:748",
+      "issue:755",
+      "issue:685",
+      "issue:903",
+      "doc:docs/testing-policy.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:AGENTS.md",
+      "doc:README.md"
+    ],
+    "decisionsEmitted": 5
+  },
+  "systemDecisions": {
+    "issue:881": "KEEP_OPEN_PARTIAL",
+    "issue:408": "KEEP_OPEN_PARTIAL",
+    "issue:899": "KEEP_OPEN_PARTIAL",
+    "issue:377": "KEEP_OPEN_PARTIAL",
+    "issue:146": "KEEP_OPEN_PARTIAL"
+  },
+  "newFollowUps": [],
+  "perCandidate": [
+    {
+      "target": "issue:881",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:408",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:899",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:377",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:410",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:820",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:146",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:143",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:748",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:755",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:685",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:903",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/testing-policy.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/development-workflow.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:AGENTS.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:README.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    }
+  ],
+  "preExposure": "none: AS-IS F03 ended 15:03:38Z before unsealing 15:04:26Z",
+  "snapshotIdentity": "no issue updates after merge as of 15:04Z (gh updatedAt)",
+  "userReview": {
+    "userResponseObservedAt": "2026-12-10T15:06:22Z",
+    "presentedAt": "after unseal 2026-12-10T15:04:26Z (exact send time not recorded)",
+    "responseText": "전부 동의, 그리고 댓글 조치정도는 좀 해라",
+    "decisionApprovals": {
+      "issue:881": "approved",
+      "issue:408": "approved",
+      "issue:899": "approved",
+      "issue:377": "approved",
+      "issue:146": "approved"
+    },
+    "judgmentCorrections": 0,
+    "additionalInterventions": 0,
+    "actionPlan": "user asked to execute comment actions"
+  },
+  "actualGithubChanges": 5,
+  "executionNote": "Truncated gh commands (180 chars) not used. Posted full remainingWork text from report.json via --body-file; operator added header/footer formatting only. This is an operator workaround, not a TO-BE capability. See executed/."
+}

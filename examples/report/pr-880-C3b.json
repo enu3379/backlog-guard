@@ -1,0 +1,628 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-10T16:57:44.872Z",
+  "repo": "enu3379/rpg",
+  "prNumber": 880,
+  "prTitle": "Remove SOL.2 structural search from the craft path (#409)",
+  "phase": "post-merge",
+  "condition": "C3b_hybrid_gate_on",
+  "gateEnabled": true,
+  "prIntentSummary": "PR #880 replaces SOL.2 candidate search in crafting with structure built from compiled stages, followed by numeric allocation, Pricing V2, explicit cooldown and mana constraints, and final cast safety checks. Tactical-only crafting now uses the same finalization path. Dev CI Gate passed. The PR reports matching workshop results for 5,426 requests apart from definition IDs, and identifies changed outcomes for several declared requests.",
+  "prMetrics": {
+    "changedFiles": 99,
+    "additions": 676,
+    "deletions": 7170,
+    "commentOnlyRatio": 0.135,
+    "hasTestChanges": true,
+    "ciStatus": "GREEN",
+    "totalOpenIssuesConsidered": 79,
+    "candidatesRetrieved": 15,
+    "retrievedCandidateIds": [
+      "issue:749",
+      "issue:409",
+      "issue:377",
+      "issue:410",
+      "issue:751",
+      "issue:820",
+      "issue:14",
+      "issue:11",
+      "issue:748",
+      "issue:830",
+      "issue:781",
+      "doc:docs/operations/agent-coordination.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:docs/product/dungeon-pivot-v0.1.md",
+      "doc:README.md"
+    ],
+    "promptChars": 81606,
+    "deterministicDocDrifts": 0
+  },
+  "decisions": [
+    {
+      "backlogId": "issue:409",
+      "source": "github_issue",
+      "issueNumber": 409,
+      "title": "[Refactor][Perf] 제작 경로의 레거시 SOL.2 탐색 축소 및 공통 계산 최적화",
+      "retrievalChannel": "explicit_ref",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.99,
+      "summary": "Phase 1B.1 removes SOL.2 structural search from crafting. The remaining work is performance measurement, cache evaluation, and the decision about which residual bottlenecks belong in #377.",
+      "requirements": [
+        {
+          "requirementQuote": "현행 직접 컴파일/공통 가격/합법성에서 필요한 판단과 수치 할당만 유지하고, 구 후보 생성/검색/재평가가 독립적으로 필요한지 먼저 감사한다.",
+          "status": "met",
+          "rationale": "The craft path switches to direct structure construction and drops the legacy request-to-solver bridge. The PR reports workshop parity and regression coverage for shared final safety.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "+import { buildCompositeCreationStructure } from './composite-structural-solve.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/build-solver-inputs.ts",
+              "diffSnippet": "-  return solveSkill({",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/build-solver-inputs.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "본 이슈는 실제 제작 경로의 구조 탐색 축소 및 성능을 소유한다.",
+          "status": "partially_met",
+          "rationale": "The search reduction landed. The PR explicitly leaves final Burst cost, pricing-probe cost, cache behavior, and peak RSS for measurement.",
+          "citations": [
+            {
+              "filePath": "src/generation/burst-shortlist.ts",
+              "diffSnippet": "-export const BURST_CHECK_CAP = 200;",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/burst-shortlist.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "#377의 native 가속은 삭제/알고리즘 개선 후 잔여 병목에 한정한다.",
+          "status": "not_met",
+          "rationale": "The PR leaves the measured bottleneck handoff decision open.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Measure final Burst checks and cold and warm pricing-probe costs.",
+        "Measure cache behavior and peak RSS on the simplified craft path.",
+        "Use the measurements to decide which residual bottlenecks to transfer to #377."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 409 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Measure final Burst checks and cold and warm pricing-probe costs.; Measure cache behavior and peak RSS on the simplified craft path.\""
+      ]
+    },
+    {
+      "backlogId": "issue:749",
+      "source": "github_issue",
+      "issueNumber": 749,
+      "title": "[Refactor][Valuation] M3 이후 가격·합법성·UI 기대값의 이중 권위 제거",
+      "retrievalChannel": "explicit_ref",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.96,
+      "summary": "Crafting moves to Pricing V2 with shared finalization. The issue still covers summary, appraisal, and reprice authority, along with broader parity and cost verification.",
+      "requirements": [
+        {
+          "requirementQuote": "현행 craft/held beam/open magnitude/reprice/appraisal/legality/summary의 실제 호출 그래프와 산출물 단위를 비교한다.",
+          "status": "partially_met",
+          "rationale": "The PR updates the craft path and reports a before-and-after workshop comparison. The supplied material does not resolve the cast expectation and summary audit or establish equivalent reprice and appraisal contracts.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": " import { valuateCanonicalSkill } from '../../eval/pricing-v2.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "M3 모델을 권위로 삼되 합법성/burst/정확한 고정 power 제약을 약화시키지 않는다.",
+          "status": "partially_met",
+          "rationale": "The PR reports removal of conditional pricing and continued final burst rejection, with tactical cooldown, mana, and technical-limit regressions. The workshop comparison found no price or numeric changes. The issue's wider authority work remains open.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "+import { assembleExecutableCompositeCreationPlan, verifyPricedCompositeCreationPlan } from './composite-v3-assembly.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측",
+          "status": "partially_met",
+          "rationale": "Dev CI Gate and the reported corpus comparison cover this craft change. Cross-consumer parity and cost measurement remain outstanding.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Audit cast expectation and skill summary units and resolve the remaining analytic valuation consumers in appraisal and reprice.",
+        "Verify pricing, persistence, execution, and summary parity across held, open, and normal cases, including fail-closed regressions.",
+        "Measure valuation costs and remove or isolate remaining legacy valuation paths according to their actual consumers."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 749 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Audit cast expectation and skill summary units and resolve the remaining analytic valuation consumers in appraisal and reprice.; Verify pricing, persistence, execution, and summary\""
+      ]
+    },
+    {
+      "backlogId": "issue:377",
+      "source": "github_issue",
+      "issueNumber": 377,
+      "title": "[Perf][Engine] 실측 기반 병목 최적화 및 선택적 Rust/WASM 커널 가속 검토",
+      "retrievalChannel": "explicit_ref",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.96,
+      "summary": "The PR removes a craft-path optimization prerequisite. Representative profiling and the decision about selective kernel acceleration remain open.",
+      "requirements": [
+        {
+          "requirementQuote": "#749/409의 중복 가격/탐색 경로 정리와 TS 계측이 먼저다.",
+          "status": "partially_met",
+          "rationale": "Legacy structural search was removed. Post-removal TypeScript profiling remains pending.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/build-solver-inputs.ts",
+              "diffSnippet": "-import { solveSkill } from '../solver.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/build-solver-inputs.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "현재 대표 제품 workload에서 M4 Pro Node 및 브라우저 Worker, 필요한 Linux ARM64 self-hosted/운영 대상의 cold/warm 측정.",
+          "status": "not_met",
+          "rationale": "The before-and-after corpus compares behavior and outputs. The required platform timing and resource measurements remain outstanding.",
+          "citations": [],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "프로파일에서 비용이 집중된 안정적 연산 커널만 조건부로 네이티브/WASM화",
+          "status": "not_met",
+          "rationale": "The profiling needed to identify and evaluate eligible kernels remains pending.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Profile representative cold and warm workloads on the applicable Node, browser Worker, and Linux ARM64 targets after the TypeScript cleanup.",
+        "Use the resulting profiles to decide whether any stable residual kernel warrants a Rust or WASM comparison."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 377 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Profile representative cold and warm workloads on the applicable Node, browser Worker, and Linux ARM64 targets after the TypeScript cleanup.; Use the resulting profiles to decide w\""
+      ]
+    },
+    {
+      "backlogId": "issue:410",
+      "source": "github_issue",
+      "issueNumber": 410,
+      "title": "[Refactor][ARCH] 실제 제품 진입점과 내부 API 경계 정리",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.9,
+      "summary": "Deleting the legacy solver narrows the creation API surface. The public and host entry-point contract audit remains open.",
+      "requirements": [
+        {
+          "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업으로 한정한다.",
+          "status": "partially_met",
+          "rationale": "The PR reports removal of legacy solver barrel exports. The diff shows removal of the internal solver bridge and its search-specific context fields.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/build-solver-inputs.ts",
+              "diffSnippet": "-export function solveSkillForRequest(",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/build-solver-inputs.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/structural-solve-context-validate.ts",
+              "diffSnippet": "-  evalContext: true, scalingHookPolicy: true, searchProfile: true,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/structural-solve-context-validate.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "제품에서 공방 요청/LLM/랩이 공유해야 할 생성 계약을 #409/#751/#749와 같이 확인한다.",
+          "status": "partially_met",
+          "rationale": "The workshop calls the simplified solver with the validated context. The shared host-facing contract and remaining public exports still require a consumer audit.",
+          "citations": [
+            {
+              "filePath": "src/game/skill-crafting.ts",
+              "diffSnippet": "+    context: envelope.context,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/game/skill-crafting.ts'."
+            }
+          ],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Verify the supported workshop, NL, and Combat Lab creation contracts and identify which remaining generation internals should stay public.",
+        "Resolve the documented public execution helper versus persistent world-casting contract and the remaining barrel export boundaries."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 410 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Verify the supported workshop, NL, and Combat Lab creation contracts and identify which remaining generation internals should stay public.; Resolve the documented public execution \""
+      ]
+    },
+    {
+      "backlogId": "issue:751",
+      "source": "github_issue",
+      "issueNumber": 751,
+      "title": "[Refactor][Generation] 제작 스킬과 수집형 스킬북 분리 — 희귀도를 획득 카탈로그 속성으로 재정의",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.97,
+      "summary": "The workshop's infinite book power override is gone. Crafting still receives a book-based context, and acquisition rarity remains to be separated from crafting policy.",
+      "requirements": [
+        {
+          "requirementQuote": "`book.powerBudget`을 Infinity로 덮어쓴다.",
+          "status": "met",
+          "rationale": "The workshop now forwards the resolved context directly, removing the Infinity override described in the issue.",
+          "citations": [
+            {
+              "filePath": "src/game/skill-crafting.ts",
+              "diffSnippet": "-    context: { ...envelope.context, book: { ...envelope.context.book, powerBudget: WORKSHOP_BOOK_POWER_BUDGET } },",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/game/skill-crafting.ts'."
+            },
+            {
+              "filePath": "src/game/skill-crafting.ts",
+              "diffSnippet": "+    context: envelope.context,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/game/skill-crafting.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "제작 스킬의 공통 generation/legality policy를 SkillBook·희귀도와 분리한다.",
+          "status": "partially_met",
+          "rationale": "The old search policy is removed, while crafting still resolves the provisional mid-tier context and the structural context still requires book, grammar, and burst cap policy.",
+          "citations": [
+            {
+              "filePath": "src/game/skill-crafting.ts",
+              "diffSnippet": "   const envelope = resolveStructuralSolveContext(PROVISIONAL_MID_TIER_CONTEXT_ID, compiled.stages.map(({ application }) => application));",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/game/skill-crafting.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/structural-solve-context-validate.ts",
+              "diffSnippet": "   book: true, grammar: true, constraintProfile: true, burstCapProfile: true, referenceProfileSet: true, balanceProfile: true,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/structural-solve-context-validate.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "희귀도는 사전제작 스킬의 카탈로그·드롭·수집 관리를 위한 속성으로 한정한다.",
+          "status": "out_of_scope",
+          "rationale": "The PR changes crafting and leaves acquisition catalog and reward policy to the issue.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Inventory active SkillBook and rarity policy consumers across crafting, rewards, CLI, and tests.",
+        "Move crafting to source- and rarity-independent generation and legality policy.",
+        "Define acquisition rarity on the premade skill catalog, drops, and collection."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 751 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Inventory active SkillBook and rarity policy consumers across crafting, rewards, CLI, and tests.; Move crafting to source- and rarity-independent generation and legality policy.\""
+      ]
+    },
+    {
+      "backlogId": "issue:820",
+      "source": "github_issue",
+      "issueNumber": 820,
+      "title": "[Refactor][NL] 자연어 스킬 제작 아키텍처 개편 — 의도 보존·제약 기반 수치 결정·공통 제작 권위",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.89,
+      "summary": "The common craft engine now builds structure directly from compiled requests. The NL draft still needs to preserve omitted values and preferences through the point where the engine chooses numerics.",
+      "requirements": [
+        {
+          "requirementQuote": "기존 공통 제작 경로를 보존/개선한다.",
+          "status": "met",
+          "rationale": "The existing craft entry still calls directSolve, whose structural dependency is now the compiled-stage builder. The PR reports preservation of requested components and explicit numeric constraints.",
+          "citations": [
+            {
+              "filePath": "src/game/skill-crafting.ts",
+              "diffSnippet": "   const outcome = directSolve({",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/game/skill-crafting.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "+import { buildCompositeCreationStructure } from './composite-structural-solve.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "미지정/선호 정보의 조기 소실",
+          "status": "not_met",
+          "rationale": "The engine change starts from compiled input. The issue's draft-level loss of omitted values and preferences remains unresolved.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Preserve omitted numeric inputs and preferences in the NL representation until the shared craft engine resolves them.",
+        "Validate numeric intent and held-beam behavior through the existing NL preview and confirm flow while preserving its version, hash, and price-change checks."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 820 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Preserve omitted numeric inputs and preferences in the NL representation until the shared craft engine resolves them.; Validate numeric intent and held-beam behavior through the ex\""
+      ]
+    },
+    {
+      "backlogId": "issue:748",
+      "source": "github_issue",
+      "issueNumber": 748,
+      "title": "[Skill validity] 단일 CastPlan 검증 권위 및 V2/V3 잔여 경로 감사",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.94,
+      "summary": "#878 unified canonical execution admission. #880 removes a craft-specific verification path and routes tactical-only crafting through shared final safety. The broader representation, fixture, and lifecycle audit remains open.",
+      "requirements": [
+        {
+          "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+          "status": "partially_met",
+          "rationale": "The craft path drops its legacy assembly entry and the tactical shortcut's separate legality import. The PR reports shared final safety for regular and tactical crafting.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "-import { assembleAndVerifyCompositeCreation, assembleExecutableCompositeCreationPlan, verifyPricedCompositeCreationPlan } from './composite-v3-assembly.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "-import { assessPlanLegality } from '../../skill-engine/executable-legality.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "242건을 원인별로 분류하고, 테스트 fixture의 의미 오류와 제품 validator 오류를 분리하여 고친다.",
+          "status": "not_met",
+          "rationale": "The reported tactical regressions cover four craft cases. The supplied evidence leaves the earlier 242-case classification unresolved.",
+          "citations": [],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "현행 상태형/전달형 종료의 의미 보존을 검증한다",
+          "status": "out_of_scope",
+          "rationale": "The craft refactor leaves the lifecycle trigger and fixture audit to the issue.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Reproduce and classify the 242 reported cases and resolve fixture and validator defects according to their causes.",
+        "Audit remaining V2/V3 adapters and legacy lifecycle triggers, including END versus EXPIRE behavior.",
+        "Complete boundary and deterministic parity verification across save, load, craft, pricing, and execution."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 748 --repo enu3379/rpg --body \"PR #880 partially addressed this issue. Remaining: Reproduce and classify the 242 reported cases and resolve fixture and validator defects according to their causes.; Audit remaining V2/V3 adapters and legacy lifecycle triggers, in\""
+      ]
+    },
+    {
+      "backlogId": "issue:781",
+      "source": "github_issue",
+      "issueNumber": 781,
+      "title": "실험에만 쓰이는 동순위 생성 선택 경로를 정리한다",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "CLOSE_CANDIDATE",
+      "finalAction": "CLOSE_CANDIDATE",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.99,
+      "summary": "The experimental equal-rank route and its production solver entry point were removed. The reported workshop corpus comparison and passing Dev CI Gate support closure.",
+      "requirements": [
+        {
+          "requirementQuote": "실험 외 호출부의 사용 여부를 확인합니다. 사용처가 없으면 실험의 순위 비교를 프로덕션 생성 진입점에서 분리하고, 더 이상 도달할 수 없는 결과를 계약 호환성에 맞춰 정리합니다.",
+          "status": "met",
+          "rationale": "The issue's caller audit found experimental and test consumers. The PR deletes the experimental equal-rank plan, the legacy request bridge, and the production solver that carried the dormant selection path.",
+          "citations": [
+            {
+              "filePath": "scripts/experiments/tradeoff-existence/run.ts",
+              "diffSnippet": "-  priorityPlan: equalRankPlan,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/experiments/tradeoff-existence/run.ts'."
+            },
+            {
+              "filePath": "src/generation/solve/build-solver-inputs.ts",
+              "diffSnippet": "-export function solveSkillForRequest(",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/build-solver-inputs.ts'."
+            },
+            {
+              "filePath": "scripts/ci/test-tiers.mjs",
+              "diffSnippet": "-    'test/guided-g4-6-tradeoff-existence.test.ts',",
+              "kind": "config_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/ci/test-tiers.mjs'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "유지할 사용자 경로가 확인되면 최종 적법성 검사를 통과한 선택지를 반환하는 결과를 그 경로에서 검증합니다.",
+          "status": "out_of_scope",
+          "rationale": "The condition does not apply because the experimental equal-rank route had no identified production consumer and was retired.",
+          "citations": [
+            {
+              "filePath": "scripts/experiments/tradeoff-existence/run.ts",
+              "diffSnippet": "-const equalRankPlan: SolverPriorityPlan = {",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/experiments/tradeoff-existence/run.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "일반 제작의 후보 선택, 요구조건과 수치 검증에 회귀가 없음을 확인합니다.",
+          "status": "met",
+          "rationale": "The PR reports 5,426 of 5,426 workshop results matching apart from definition IDs, including numeric and pricing outputs. It also reports four tactical finalization regressions passing on the branch. Dev CI Gate passed.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "+import { buildCompositeCreationStructure } from './composite-structural-solve.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            },
+            {
+              "filePath": "scripts/ci/test-tiers.mjs",
+              "diffSnippet": "     'test/skill-creation-final-solve-vertical-slice.test.ts',",
+              "kind": "config_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/ci/test-tiers.mjs'."
+            }
+          ],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [],
+      "suggestedCommands": [
+        "gh issue close 781 --repo enu3379/rpg --comment \"Resolved by PR #880: The experimental equal-rank route and its production solver entry point were removed. The reported workshop corpus comparison and passing Dev CI Gate support closure.\""
+      ]
+    },
+    {
+      "backlogId": "doc:README.md",
+      "source": "repo_doc",
+      "docPath": "README.md",
+      "title": "Skill Value Engine",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "DOC_DRIFT",
+      "finalAction": "DOC_DRIFT",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.96,
+      "summary": "The creation map still names a structural solver and a solver-facing projection. The craft path now builds and validates structure from compiled stages.",
+      "requirements": [
+        {
+          "requirementQuote": "solver-facing projection / orchestration",
+          "status": "partially_met",
+          "rationale": "Orchestration remains, while the legacy projection into the solver has been removed.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/build-solver-inputs.ts",
+              "diffSnippet": "-  request: Pick<CompiledSkill, 'structuralIntent' | 'targeting' | 'sourceRequirement'>,",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/build-solver-inputs.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "structural solver",
+          "status": "not_met",
+          "rationale": "The orchestration now imports a direct structure builder, and the component structural solver file is deleted.",
+          "citations": [
+            {
+              "filePath": "src/generation/solve/direct-solve.ts",
+              "diffSnippet": "+import { buildCompositeCreationStructure } from './composite-structural-solve.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/solve/direct-solve.ts'."
+            },
+            {
+              "filePath": "src/generation/component-structural-solver.ts",
+              "diffSnippet": "-/** Bound the 2^n subset search. Reject input beyond the cap. */",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'src/generation/component-structural-solver.ts'."
+            }
+          ],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Update the README creation and code maps to describe compilation, structure construction and validation, and numeric allocation."
+      ],
+      "suggestedCommands": [
+        "# Review and update stale references in README.md"
+      ]
+    }
+  ],
+  "newFollowUps": [],
+  "verificationSummary": {
+    "totalCitations": 26,
+    "verifiedCitations": 26,
+    "unverifiedCitations": 0,
+    "totalRequirements": 24,
+    "verifiedQuotes": 24,
+    "downgradedCloseProposals": 0
+  },
+  "tokenUsage": {
+    "inputTokens": 43972,
+    "uncachedInputTokens": 29764,
+    "cachedInputTokens": 14208,
+    "outputTokens": 4945,
+    "totalTokens": 48917,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.106192,
+    "latencyMs": 59113,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

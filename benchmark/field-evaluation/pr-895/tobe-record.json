@@ -1,0 +1,157 @@
+{
+  "pr": 895,
+  "mergeSha": "1787c40e95c16d48531ff1a3bd56db6a1a677d0d",
+  "mergedAt": "2026-12-10T15:05:12Z",
+  "condition": "C3b_hybrid_gate_on",
+  "timing": {
+    "captureStartedAt": "2026-12-10T15:06:22Z",
+    "capturedAt": "2026-12-10T15:07:13Z",
+    "c3bStartedAt": "2026-12-10T15:07:40Z",
+    "c3bEndedAt": "2026-12-10T15:09:07Z",
+    "collectionSeconds": 51,
+    "c3bSeconds": 87,
+    "operatorGapSeconds": 27,
+    "operatorGapNote": "gap includes posting #890 comments",
+    "systemSeconds": 138,
+    "unsealedAt": "2026-12-10T15:10:39Z",
+    "asisEndedAt": "2026-12-10T15:09:43Z"
+  },
+  "system": {
+    "tokens": {
+      "inputTokens": 40141,
+      "uncachedInputTokens": 22349,
+      "cachedInputTokens": 17792,
+      "outputTokens": 4819,
+      "totalTokens": 44960,
+      "toolCalls": 0,
+      "turns": 1,
+      "estimatedCostUsd": 0.092146,
+      "latencyMs": 87094,
+      "provider": "codex2-cli",
+      "model": "gpt-6.2-sol"
+    },
+    "frozenVersionCheck": "48/48 sha256 match before run"
+  },
+  "retrieval": {
+    "openIssues": 77,
+    "candidatesRetrieved": 14,
+    "retrievedCandidateIds": [
+      "issue:749",
+      "issue:748",
+      "issue:410",
+      "issue:782",
+      "issue:14",
+      "issue:823",
+      "issue:832",
+      "issue:85",
+      "issue:889",
+      "issue:751",
+      "doc:docs/operations/agent-coordination.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:docs/testing-policy.md",
+      "doc:AGENTS.md"
+    ],
+    "decisionsEmitted": 7
+  },
+  "systemDecisions": {
+    "issue:749": "KEEP_OPEN_PARTIAL",
+    "issue:748": "KEEP_OPEN_PARTIAL",
+    "issue:410": "KEEP_OPEN_PARTIAL",
+    "issue:782": "KEEP_OPEN_PARTIAL",
+    "issue:14": "KEEP_OPEN_PARTIAL",
+    "issue:85": "KEEP_OPEN_PARTIAL",
+    "issue:751": "KEEP_OPEN_PARTIAL"
+  },
+  "newFollowUps": [],
+  "perCandidate": [
+    {
+      "target": "issue:749",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:748",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:410",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:782",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:14",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:823",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:832",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:85",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:889",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:751",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "doc:docs/operations/agent-coordination.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/development-workflow.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/testing-policy.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:AGENTS.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    }
+  ],
+  "preExposure": "none: AS-IS F04 ended 15:09:43Z before unsealing 15:10:39Z",
+  "snapshotIdentity": "Issues updated after the merge were only #881, #899, #408, #377 and #146, all from the operator-posted #890 comments at 15:07:26-32Z. None of them appears in either side's #895 decisions.",
+  "userReview": {
+    "responseText": "1- 전부 승인하고, 2 - c3b살짝만 패치해서 댓글게시되게 고치라고.",
+    "decisionApprovals": {
+      "issue:749": "approved",
+      "issue:748": "approved",
+      "issue:410": "approved",
+      "issue:782": "approved",
+      "issue:14": "approved",
+      "issue:85": "approved",
+      "issue:751": "approved"
+    },
+    "judgmentCorrections": 0,
+    "additionalInterventions": 0,
+    "actionPlan": "approved after patch requested by user"
+  },
+  "actualGithubChanges": 7,
+  "executionNote": "Comments generated from report.json decisions with patched builder (branch patch/v1.1-full-comment-body, local worktree backlog-guard-v1.1, not included) and posted unmodified 15:12:56Z-15:13:06Z. The TO-BE analysis itself ran on Frozen v1. See executed/."
+}

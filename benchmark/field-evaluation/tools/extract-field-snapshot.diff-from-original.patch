@@ -1,0 +1,46 @@
+--- a/scripts/extract-rpg-snapshots.mjs
++++ b/benchmark/field-evaluation/tools/extract-field-snapshot.mjs
+@@ -18,41 +18,9 @@
+ const SCRATCH_DIR =
+   process.env.RPG_SCRATCH_DIR; // dir with rpg-prs.json / rpg-issues.json from `gh` export
+ if (!RPG_REPO || !SCRATCH_DIR) throw new Error('Set RPG_REPO and RPG_SCRATCH_DIR');
+-const OUT_DIR = path.resolve(__dirname, '..', 'snapshots');
++const OUT_DIR = process.env.FE_OUT_DIR; // field-eval: output dir required via env
+ 
+-export const TARGET_PRS = [
+-  // A. Implicit Resolution (5)
+-  { number: 871, category: 'A_implicit_resolution' },
+-  { number: 878, category: 'A_implicit_resolution' },
+-  { number: 879, category: 'A_implicit_resolution' },
+-  { number: 867, category: 'A_implicit_resolution' },
+-  { number: 863, category: 'A_implicit_resolution' },
+-  // B. Mixed Close + Keep Open (6)
+-  { number: 855, category: 'B_mixed_close_keep' },
+-  { number: 848, category: 'B_mixed_close_keep' },
+-  { number: 865, category: 'B_mixed_close_keep' },
+-  { number: 851, category: 'B_mixed_close_keep' },
+-  { number: 858, category: 'B_mixed_close_keep' },
+-  { number: 854, category: 'B_mixed_close_keep' },
+-  // C. Multi-PR Sequential Completion (4)
+-  { number: 873, category: 'C_multi_pr_sequence' },
+-  { number: 874, category: 'C_multi_pr_sequence' },
+-  { number: 876, category: 'C_multi_pr_sequence' },
+-  { number: 758, category: 'C_multi_pr_sequence' },
+-  // D. False-Positive Traps (4)
+-  { number: 771, category: 'D_false_positive_trap' },
+-  { number: 846, category: 'D_false_positive_trap' },
+-  { number: 856, category: 'D_false_positive_trap' },
+-  { number: 880, category: 'D_false_positive_trap' },
+-  // E. Doc Drift Triggers (3)
+-  { number: 742, category: 'E_doc_drift' },
+-  { number: 677, category: 'E_doc_drift' },
+-  { number: 877, category: 'E_doc_drift' },
+-  // F. Clean Single/Clear Positive (3)
+-  { number: 853, category: 'F_clean_positive' },
+-  { number: 866, category: 'F_clean_positive' },
+-  { number: 861, category: 'F_clean_positive' },
+-];
++export const TARGET_PRS = process.env.FE_PRS.split(',').map((n) => ({ number: Number(n), category: 'field_eval' })); // field-eval: PRs via env
+ 
+ const MAX_DIFF_CHARS = 260_000;
+ const NOISY_DIFF_EXCLUDES = [

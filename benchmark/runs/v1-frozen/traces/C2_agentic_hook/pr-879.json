@@ -1,0 +1,464 @@
+{
+  "prNumber": 879,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:41:42.744Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #879 replaces the eight-target assumption and shared follow-up budget with cause-scoped admission, pricing, and runtime execution. It separately bounds whole-cast demand, shares the held-beam pulse limit between pricing and runtime, and leaves measured host capacity and workload policy to #881. Dev CI Gate success comes from the supplied PR snapshot. Tests were not rerun, and direct GitHub verification was unavailable because network access failed.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:796",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "The fixed eight-target assumption and shared truncation are removed. The original status-tick shape now checks pricing and structural allowance against runtime, and exercises 8- and 12-enemy crowds with every follow-up preserved.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 실제 대상 수를 검증 상한과 일치시키거나, 공유 예산에 따른 누락을 가격이 모델링하고 계약에 명시하는 것입니다.",
+            "status": "met",
+            "rationale": "Admission validates one cause at a time, runtime uses the corresponding per-cause allowance, and whole-cast technical analysis accounts for reachable targets up to the host bound. Pricing consumes the full release count.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "-export const CAST_TARGET_BOUND = provisional(8, {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const castWide = castWideReleases(skill, attackLimit, HOST_MAX_ACTIVE_ENEMIES);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/eval/stage-event-hits.ts",
+                "diffSnippet": "+      releases = count.releases;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "원형 안 8명·12명 회귀에서 승인된 동작, 후속 단계 수, 가격의 가정을 서로 맞춥니다.",
+            "status": "met",
+            "rationale": "The status-hook regression crafts the three-second, one-second-tick shape, compares pricing and allowance with the lone-enemy result, and checks that every crowd member produces the same follow-ups with zero drops and no guards.",
+            "citations": [
+              {
+                "filePath": "test/cause-scoped-follow-up.test.ts",
+                "diffSnippet": "+  it('a status tick hook answers every tick on every enemy that carries it', () => {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/cause-scoped-follow-up.test.ts",
+                "diffSnippet": "+const CROWDS = [1, 6, 8, 12, 24, 40, HOST_MAX_ACTIVE_ENEMIES] as const;",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/cause-scoped-follow-up.test.ts",
+                "diffSnippet": "+    if (parent === 's1') expect(priced.byStageId.get(stageId)!.releases / pricedHits(parent), `${stageId} priced`).toBeCloseTo(perParentHit, 9);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/cause-scoped-follow-up.test.ts",
+                "diffSnippet": "+      expect(total(perEnemy), `${stageId} across ${count} enemies`).toBe(count * total(lone.hits.get(stageId)));",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:881",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR establishes provisional workload reporting and exercises guard behavior. The single-run grid measurements are preliminary evidence for the public-service capacity assessment.",
+        "requirements": [
+          {
+            "requirementQuote": "위 대상을 측정하고 그 근거를 기록한다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports one local 600-tick run per scenario. The diff adds representative whole-cast regressions, while repeated real-map and host-specific profiling remains outstanding.",
+            "citations": [
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+describe('castWideReleases bounds every release the runtime makes across the whole cast', () => {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "측정을 근거로 composite workload 기술 프로필(시전 전체·호스트 전체 상한, 또는 상한이 필요 없다는 판단)을 확정한다.",
+            "status": "not_met",
+            "rationale": "The technical gate explicitly records that the workload profile still needs ratification.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+        'No ratified technical profile bounds whole-cast attack-unit fan-out or concurrency, so this workload ' +",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "프로필이 확정되면 `COMPOSITE_WORKLOAD_PROFILE_UNAVAILABLE`의 잠정 허용을 확정 정책으로 바꾼다.",
+            "status": "not_met",
+            "rationale": "The diagnostic explicitly keeps development crafting provisionally open pending the measured profile.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+        'is UNVERIFIED. It is provisionally allowed during development and does not block crafting; ' +",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "방어용 런타임 가드가 정상 게임플레이를 조용히 절단하지 않는다는 것을 확인한다.",
+            "status": "partially_met",
+            "rationale": "Crowd regressions assert zero drops and no guard events for admitted shapes. A separate guard regression checks observable failures. Representative host coverage remains part of #881.",
+            "citations": [
+              {
+                "filePath": "test/cause-scoped-follow-up.test.ts",
+                "diffSnippet": "+    expect(crowd.drops, `${count} enemies`).toBe(0);\n+    expect(crowd.guards, `${count} enemies`).toEqual([]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/sim/follow-up-ledger.ts",
+                "diffSnippet": "+  ctx.telemetry?.record({ type: 'execution_guard', guard, stageId, ...causal, ...(cause === undefined ? {} : { cause }) });",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Profile repeated real Dungeon and Sandbox/practice workloads on browser Worker and authoritative server, including walls, sustained effects, dense multigeneration follow-ups, and concurrent casters. Record tick percentiles, active attacks, scheduled work, peak RSS, and GC.",
+          "Ratify whole-cast and host-wide policy from that evidence, replace provisional admission, and verify guard behavior under representative gameplay."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The diff addresses two Phase 1B budget-accounting defects within the wider skill validation program.",
+        "requirements": [
+          {
+            "requirementQuote": "두 곳 모두 `stage.motion?.kind === 'ORBIT'`로 수정 + `DASH` 후속 이벤트 스테이지 회귀 테스트.",
+            "status": "partially_met",
+            "rationale": "The fact builder now distinguishes ORBIT from DASH, and the old second calculation is removed. The changed dash tests update existing pricing calls without adding a focused admission and emission regression for this misclassification.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+    ...applicationFacts(stage.application, stage.motion?.kind === 'ORBIT'),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-event-bound.ts",
+                "diffSnippet": "-  const perUnit = reference.motion !== undefined ? Number.POSITIVE_INFINITY : maxContactsPerUnit(reference.application);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`EVERY_N` 분기를 `per` 분기보다 우선 처리해 `floor(contacts / n)` 반영 + 양/음성 회귀 테스트.",
+            "status": "partially_met",
+            "rationale": "Whole-cast counting applies the contact threshold and covers cast-scoped execution and a threshold that never fires. Product pricing support for per-unit and per-target counters remains a separate decision under #791.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+      } else if (timing.event === 'EVERY_N') result = Math.floor(own * (reference === undefined ? 1 : reach(reference)) / timing.n!);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+  it('every n-th contact of the cast', () => {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+      : { ...stage, timing: { ...stage.timing, event: 'EVERY_N', n: 99, per: 'CAST' } }) };",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "전술 경로도 공통 `loadCanonicalSkill`·수치 제약·기술 안전성 검증을 통과.",
+            "status": "out_of_scope",
+            "rationale": "The diff updates final technical legality and leaves the tactical-only shortcut untouched.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const castWide = castWideReleases(skill, attackLimit, HOST_MAX_ACTIVE_ENEMIES);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify the DASH follow-up reproduction through admission and whole-cast emission analysis.",
+          "Resolve and verify scoped EVERY_N with #791.",
+          "Verify tactical-only entry points and complete the wider V2/V3, fixture, and canonical admission audit against the relevant PRs."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "This PR aligns follow-up and held-pulse inputs to pricing with execution and removes a pricing-only cap. The broader valuation, legality, UI, and storage work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "일반/held/open/fixed/tactical-only/explicit mana·cooldown constraint/무기 교체/#9·#11 성장/저장 재가격을 포함.",
+            "status": "partially_met",
+            "rationale": "Held pricing now uses the shared pulse-limit function, and a regression relates charged pulses to the follow-ups execution earns. The other paths in the acceptance matrix need separate evidence.",
+            "citations": [
+              {
+                "filePath": "src/generation/sustained-beam.ts",
+                "diffSnippet": "+  const pulses = heldPulseLimit(plan.canonicalSkill, stage.runtimePlan.canonicalSkill.application, timeline.pulseTicks.length, intervalTicks, castUnitCap(DEFAULT_EXECUTION_LIMITS.maxSpawnedAttacks));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/beam-contact-threshold.test.ts",
+                "diffSnippet": "+it('charges every pulse it fires and no other, and settles every follow-up those pulses earned, however the hold ends', async () => {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "구형 cadence/pricing/rarity formula에 독립 사용 목적이 없다면 소비자와 함께 삭제.",
+            "status": "partially_met",
+            "rationale": "The obsolete release-count truncation is removed from valuation. The PR does not settle the broader legacy cadence, pricing, and rarity inventory.",
+            "citations": [
+              {
+                "filePath": "src/eval/stage-event-hits.ts",
+                "diffSnippet": "-      releases = wholeReleaseBudgetAdmitted ? count.releases : Math.min(count.releases, Math.floor(unitLimit / Math.max(1, unitsPerRelease)));\n+      releases = count.releases;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the caller and authority audit across crafting, final legality, timing and cost realization, UI expectations, and stored pricing.",
+          "Verify the full acceptance matrix and remove remaining legacy formulas where the caller audit confirms they have no independent purpose."
+        ]
+      },
+      {
+        "backlogId": "issue:795",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.88,
+        "summary": "A new runtime regression covers a returning bolt in whole-cast accounting. It uses a per-target listener, which does not isolate repeat contacts on the return leg.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 왕복 투사체가 사용할 수 있는 접촉 수와 수명의 보수적인 상한을 실행·이벤트 스케줄에 근거해 계산하고, 왕복 경로와 적중 후속 단계가 시전 한도를 초과할 수 있는 사례를 회귀로 확인하는 것입니다.",
+            "status": "partially_met",
+            "rationale": "Whole-cast reach uses distinct targets per projectile or the host crowd ceiling. The new returning-bolt test verifies a bound with per-target follow-ups and provides no isolated lifetime assertion or return-leg per-hit overrun regression.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+    return units === 0 ? 0 : Math.min(hostEnemies, units * targetsPerUnit.get(fact.stageId)!);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+    expectBoundsRuntime([root(returning), follow('b', on('a', 'target'))], line);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "단방향·추적 투사체의 기존 상한은 그대로 검증합니다.",
+            "status": "partially_met",
+            "rationale": "The added suite checks a one-way piercing bolt. The supplied changes add no corresponding homing-bound assertion.",
+            "citations": [
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+    expectBoundsRuntime([root(piercing), follow('b', on('a', 'target'))], line);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Confirm the cumulative evidence from #865 and #879 for runtime-aligned return lifetime, both legs contributing to a per-hit follow-up overrun, and unchanged one-way and homing bounds."
+        ]
+      },
+      {
+        "backlogId": "issue:821",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "The PR updates the conservative event contribution to peak-release diagnostics. The fixed-tick aggregation is existing code in the diff context.",
+        "requirements": [
+          {
+            "requirementQuote": "정적으로 시점이 정해지는 단계는 절대 틱별로 합산합니다. 같은 틱에 두 개, 서로 다른 틱에 한 개씩 방출하는 사례를 각각 테스트합니다.",
+            "status": "uncertain",
+            "rationale": "The hunk retains calls to the existing fixed-peak helper. This PR does not supply the two absolute-tick regressions needed to verify that part of the requirement.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "   const peakConcurrentAttackUnits = fixedPeak(() => true);\n   const peakConcurrentAreaInstances = fixedPeak((tally) => tally.spawnsArea);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "이벤트나 상태 훅 때문에 시점이 정해지지 않는 단계는 계산 가능한 피크와 보수적인 한도 추정을 구분해 내보냅니다.",
+            "status": "met",
+            "rationale": "The fixed peak stays separate from the conservative peak, which now includes whole-cast event release counts.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const peakConcurrentAttackUnitsBound = peakConcurrentAttackUnits + unplacedUnits + eventReleasedUnits;\n+  const peakConcurrentAreaInstancesBound = peakConcurrentAreaInstances + unplacedAreas + eventReleasedAreas;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "피크는 동시 방출 수를 가리킵니다. 지속 중인 개체 수를 추적한다면 별도의 값을 사용합니다.",
+            "status": "met",
+            "rationale": "The fixed peak is documented as releases on one tick, and the conservative calculation combines release counts.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "   /** Attack units released on one tick by the stages whose release tick is fixed by the cast. */",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Confirm the same-tick and different-tick regressions in #865 against the current calculation."
+        ]
+      },
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR helps separate structural attack allowances from whole-cast technical analysis. Its custom-host regression exercises maxSpawnedAttacks, while this issue specifically tracks maxExecutionEvents and maxEvents.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다. 두 입력이 필요하면 우선순위를 일관되게 적용합니다.",
+            "status": "not_met",
+            "rationale": "Replacing the stage-unit cap calculation does not establish authority or precedence for the public execution-event settings.",
+            "citations": [
+              {
+                "filePath": "src/eval/stage-event-hits.ts",
+                "diffSnippet": "-export function castEventUnitCap(profile: BalanceProfile): number {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 이벤트 수에 영향을 주는 발동 조건과 패시브를 포함해, 정적 검사와 호스트 집행의 책임을 구분합니다.",
+            "status": "partially_met",
+            "rationale": "The PR separates follow-up attack demand from runtime guard enforcement and covers stage triggers and status hooks. The broader execution-event contract, including passive contributions, remains unverified.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const castWide = castWideReleases(skill, attackLimit, HOST_MAX_ACTIVE_ENEMIES);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/stage-event-rule-matrix.test.ts",
+                "diffSnippet": "+    it('under a host cap below the admitted structure, each stage is held to its own allowance from that one cap', () => {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다. 사용되지 않는 공개 설정은 기존 데이터 호환 방법과 함께 정리합니다.",
+            "status": "not_met",
+            "rationale": "The runtime case sets the attack-count limit. It supplies no coverage of the three event-budget configurations or compatibility handling for the public event setting.",
+            "citations": [
+              {
+                "filePath": "test/stage-event-rule-matrix.test.ts",
+                "diffSnippet": "+      const outcome = withoutCastBudgetPreflight(() => castGraph(stages, { unit: ZONE, evt: INSTANT }, ZONE, false, { ctx: { executionLimits: { maxSpawnedAttacks } } }));",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Establish authority and precedence for maxExecutionEvents and maxEvents, including conditional and passive event contributions.",
+          "Verify custom, default, and explicit-host event budgets in the real execution path and handle existing data if the unused setting is retired."
+        ]
+      },
+      {
+        "backlogId": "issue:791",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.96,
+        "summary": "The added every-N regression covers a cast-wide counter. The scoped pricing support decision remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 이 형상을 제품에서 계속 닫을지 정하고, 지원한다면 단위·대상별 발동 수를 실제 실행과 비교하는 양성·음성 회귀에 근거해 제작·가격·저장 경계를 함께 여는 것입니다.",
+            "status": "not_met",
+            "rationale": "The test verifies a cast-wide count and the follow-up's target. It supplies no decision or end-to-end evidence for unit- or target-scoped counters.",
+            "citations": [
+              {
+                "filePath": "test/cast-wide-releases.test.ts",
+                "diffSnippet": "+  it('every n-th contact of the cast', () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Decide whether to support unit- and target-scoped EVERY_N. If supported, verify positive and negative runtime parity across crafting, pricing, and storage."
+        ]
+      },
+      {
+        "backlogId": "issue:408",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The PR cites #408 for spatial-query work. Its load samples and release-count changes leave the spatial-query deliverables open.",
+        "requirements": [
+          {
+            "requirementQuote": "query 호출 횟수, 전체 후보 수, LOS 호출·CPU, 정렬 비용, cap 분포를 기록합니다.",
+            "status": "out_of_scope",
+            "rationale": "The cited change records follow-up guard events. Query-level profiling and spatial-index comparisons remain under #408.",
+            "citations": [
+              {
+                "filePath": "src/sim/follow-up-ledger.ts",
+                "diffSnippet": "+  ctx.telemetry?.record({ type: 'execution_guard', guard, stageId, ...causal, ...(cause === undefined ? {} : { cause }) });",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Correct the composite peak-bound field comment",
+        "reason": "The new field comment describes one enemy's follow-ups. The implementation computes the conservative peak using whole-cast event releases. The supplied repository Markdown files have no corresponding stale reference.",
+        "relatedBacklogIds": [
+          "issue:821",
+          "issue:881"
+        ],
+        "citations": [
+          {
+            "filePath": "src/constraints/composite-technical.ts",
+            "diffSnippet": "+  /** The fixed-tick peak plus every unit one enemy's follow-ups release, as if all coincided. */",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "src/constraints/composite-technical.ts",
+            "diffSnippet": "+      const released = castWide.get(stage.stageId)! * tallied.tally.units;",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "src/constraints/composite-technical.ts",
+            "diffSnippet": "+  const peakConcurrentAttackUnitsBound = peakConcurrentAttackUnits + unplacedUnits + eventReleasedUnits;",
+            "kind": "code_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 307627,
+    "uncachedInputTokens": 46891,
+    "cachedInputTokens": 260736,
+    "outputTokens": 6654,
+    "totalTokens": 314281,
+    "toolCalls": 9,
+    "turns": 1,
+    "estimatedCostUsd": 0.277382,
+    "latencyMs": 90323,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

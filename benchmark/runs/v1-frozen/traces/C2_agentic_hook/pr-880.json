@@ -1,0 +1,519 @@
+{
+  "prNumber": 880,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:52:03.481Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #880 removes SOL.2 candidate search from skill crafting. It builds and validates structure directly from compiled stages, then allocates numerics, applies Pricing V2, checks explicit cooldown and mana constraints, and runs final cast safety. Tactical-only crafting now shares that final path. The PR reports a successful Dev CI Gate and parity across 5,426 workshop requests apart from definition IDs. This audit used the PR-time snapshot and checked the truncated patch against the matching local 99-file Git diff. Citations use only the supplied pr.diff. Live GitHub verification was unavailable, and tests were not rerun.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:781",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "The production craft caller no longer invokes the ranked solver. The experiment and unreachable equal-rank outcomes were removed, and the reported workshop comparison supports preserving ordinary crafting behavior.",
+        "requirements": [
+          {
+            "requirementQuote": "실험 외 호출부의 사용 여부를 확인합니다. 사용처가 없으면 실험의 순위 비교를 프로덕션 생성 진입점에서 분리하고, 더 이상 도달할 수 없는 결과를 계약 호환성에 맞춰 정리합니다.",
+            "status": "met",
+            "rationale": "The production path built solver inputs without a priority plan. It now constructs structure directly. The experiment and equal-rank outcome mapping were deleted.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "-  const classified = classifySolverResult(solveSkillForRequest(compiled, context, anchorSnapshotOf));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/experiments/tradeoff-existence/run.ts",
+                "diffSnippet": "--- a/scripts/experiments/tradeoff-existence/run.ts\n+++ /dev/null",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/sol2-violation-classification.ts",
+                "diffSnippet": "-  ['GUIDED_EQUAL_RANK_TRADEOFF_UNRESOLVED', 'EQUAL_RANK_TRADEOFF_UNSUPPORTED'],",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "유지할 사용자 경로가 확인되면 최종 적법성 검사를 통과한 선택지를 반환하는 결과를 그 경로에서 검증합니다.",
+            "status": "out_of_scope",
+            "rationale": "The conditional requirement does not apply. The equal-rank selection path was removed, and the ordinary craft path now validates the compiled request directly.",
+            "citations": [
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "--- a/src/generation/solver.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "일반 제작의 후보 선택, 요구조건과 수치 검증에 회귀가 없음을 확인합니다.",
+            "status": "met",
+            "rationale": "The PR reports matching workshop outcomes, reasons, structure, numerics, prices, and timing across 5,426 requests, with a one-to-one definition ID mapping for that corpus. The shared finalizer explicitly checks cooldown and mana.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const cooldown = resolveCooldown(request, priced.cooldownS, priced.cooldownS, []);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const mana = resolveManaConstraint(priced.manaCost, compiled.pricing.numericConstraints?.find(constraint => constraint.axis === 'manaCost'), []);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The structural-search removal landed. The remaining cost is concentrated in final worst-case burst and cold pricing probes, and the issue still requires memory and broader performance evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "모든 실제 제작/저장/CLI/테스트 소비자를 조사:",
+            "status": "partially_met",
+            "rationale": "The PR removes the production solver call and census golden path. The snapshot does not establish a complete consumer and external contract census.",
+            "citations": [
+              {
+                "filePath": "scripts/pricing-census/census.ts",
+                "diffSnippet": "-  const result = solveSkill(golden.inputs);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "명시적인 hard 구성요소/geometry/targeting/timing은 공통 컴파일·검증에서 보존하고 임의 누락/변형하지 않는다.",
+            "status": "met",
+            "rationale": "Structure starts from compiled stages and requested components. The PR reports equivalent workshop structure and timing.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "   const { stages, pricing, structuralIntent, sourceRequirement } = compiled;\n-  const stageOrder = stages.map(({ stageId }) => stageId);\n-  const classified = classifySolverResult(solveSkillForRequest(compiled, context, anchorSnapshotOf));\n-  if (classified.status !== 'SOLVED') return { schemaVersion: COMPOSITE_STRUCTURAL_SOLVE_OUTCOME_SCHEMA_VERSION, ...classified };\n+  const components = structuralIntent.semantic.components ?? [];",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "공통 CastPlan, source/constraint legality, 기술적 emission/peak/proc/recursion limits, 명시 수치 제약과 가격 결정의 권위를 분리.",
+            "status": "partially_met",
+            "rationale": "Crafting separates Pricing V2, explicit constraints, and final cast safety. Broader book and shared authority work remains.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-v3-assembly.ts",
+                "diffSnippet": "+  const legality = assessCompositeCastSafety(compiledPlan, legalityContext.evalContext ?? BOOTSTRAP_CONTEXT, {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "peak RSS/GC/alloc/cache hit-key-retained bytes, p50/p95 및 CI 동일 테스트 비용을 분리한다.",
+            "status": "not_met",
+            "rationale": "The PR reports representative cold and warm stage timings and counts. Memory, GC, cache retention, p95, and comparable CI timing remain unmeasured.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const structural = buildCompositeCreationStructure(compiled, context);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "먼저 필요 없는 경로/중복 생성·검증 제거.",
+            "status": "partially_met",
+            "rationale": "The candidate burst shortlist is gone. The remaining independent final burst measurement and probe costs still need profiling before any reuse decision.",
+            "citations": [
+              {
+                "filePath": "src/generation/burst-shortlist.ts",
+                "diffSnippet": "--- a/src/generation/burst-shortlist.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 탐색이 필요한 수치 문제만 작게 남긴다.",
+            "status": "partially_met",
+            "rationale": "The structural grid was eliminated. The patch does not establish whether the remaining numeric trials need further reduction.",
+            "citations": [
+              {
+                "filePath": "src/generation/component-candidate.ts",
+                "diffSnippet": "--- a/src/generation/component-candidate.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "#749의 신규 가격 정책 변경 자체와 성능만 바꾸는 PR을 분리.",
+            "status": "met",
+            "rationale": "The PR reports unchanged workshop prices, numerics, and timing. It records declaration refusal changes and the tactical validation correction explicitly.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  return finalizePriced(valuateCanonicalSkill(withTactics(base), source, basis, compiled.tempo), basis, { compiled, context, pricingWeaponId, seed, crafterSnapshot: crafter.snapshot });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "호출/소비자 census와 구 탐색의 삭제·축소·유지 근거, 실제 코드/entrypoint/fixture 정리, 공통 권위 이관 완료 여부를 기록.",
+            "status": "partially_met",
+            "rationale": "The PR records the deletion rationale and removes the solver entry point and obsolete fixtures. Full consumer and authority verification remains.",
+            "citations": [
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "--- a/src/generation/solver.ts\n+++ /dev/null",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/ci/test-tiers.mjs",
+                "diffSnippet": "-    'test/sol2-component-structural-solver.test.ts',",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "대표 제품 요청의 실제 before/after latency·probe/후보 횟수·peak heap/RSS·CI relevant timing 측정.",
+            "status": "partially_met",
+            "rationale": "The PR reports latency and probe and candidate counts. It identifies peak heap and RSS as unmeasured and supplies no comparable CI timing.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const structural = buildCompositeCreationStructure(compiled, context);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 craft/price/runtime/save/explicit refusal, seed/digest, 기술 최악조건 및 regression parity;",
+            "status": "partially_met",
+            "rationale": "The patch preserves the final safety invocation. The reported corpus and successful Dev Gate cover substantial regression ground, with broader save, replay digest, and worst-case evidence still open.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  return assemblyOutcome(verifyPricedCompositeCreationPlan(compiledPrice.plan, pricingWeaponId, context, crafterSnapshot));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "구 탐색 제거와 공통 가격 이관이 완료되면 실제 잔여 병목만 추적하거나 #377에 이관 후 종료.",
+            "status": "partially_met",
+            "rationale": "The old search is removed and the PR identifies the dominant residual costs. It explicitly leaves the transfer decision open.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "+export function buildCompositeCreationStructure(",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Profile final worst-case burst and cold and warm Pricing V2 probes, including cache costs, p95, peak heap and RSS, GC, and comparable CI timing.",
+          "Complete consumer, authority, and saved-skill and replay parity evidence, including the documented refusal and ID changes.",
+          "Decide which measured residual bottlenecks to keep in #409 and which to transfer to #377."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The tactical-only bypass identified in the issue is addressed for shared repricing, numeric constraints, recompilation, and final safety.",
+        "requirements": [
+          {
+            "requirementQuote": "전술 경로도 공통 `loadCanonicalSkill`·수치 제약·기술 안전성 검증을 통과.",
+            "status": "partially_met",
+            "rationale": "Tactical-only now calls the common finalizer and reaches final cast safety. This path recompiles directly, so the patch does not establish passage through the specifically named loadCanonicalSkill entry point.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    return finalizePriced(valuateCanonicalSkill(base, source, basis, compiled.tempo), basis, { compiled, context, pricingWeaponId, seed, crafterSnapshot: crafter.snapshot });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/composite-v3-assembly.ts",
+                "diffSnippet": "+  const legality = assessCompositeCastSafety(compiledPlan, legalityContext.evalContext ?? BOOTSTRAP_CONTEXT, {",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify load and capability equivalence on the tactical path and assess the remaining validator, lifecycle, measurement fixture, DASH, and EVERY_N requirements at the PR snapshot."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "Craft finalization now clearly uses Pricing V2 and final cast safety. The issue also covers other pricing, timing, storage, and UI surfaces.",
+        "requirements": [
+          {
+            "requirementQuote": "최종 가격과 일치하는 기준으로 요청 제약을 검사하며 사전 계산의 부당한 거절 및 legacy floor 유출 방지.",
+            "status": "partially_met",
+            "rationale": "The common finalizer checks tactical and standard requests against priced cooldown and mana. The diff does not establish parity across saved repricing, appraisal, UI expectations, or all timing consumers.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "-  const priceWithProbes = true;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const cooldown = resolveCooldown(request, priced.cooldownS, priced.cooldownS, []);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete appraisal, saved repricing, timing realization, and UI expectation authority work, with cross-surface value, error, and storage parity."
+        ]
+      },
+      {
+        "backlogId": "issue:751",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The workshop Infinity override is gone. Craft structure still consumes book and grammar policy.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 기술적 안전 한도·의미 있는 경제 제약을 명시적으로 이관하고, Infinity override 및 불필요한 희귀도별 생성 context/registry/래퍼/API를 제거한다.",
+            "status": "partially_met",
+            "rationale": "The override was deleted. Structural validation still uses the book's effect cap and book and grammar mechanics.",
+            "citations": [
+              {
+                "filePath": "src/game/skill-crafting.ts",
+                "diffSnippet": "-    context: { ...envelope.context, book: { ...envelope.context.book, powerBudget: WORKSHOP_BOOK_POWER_BUDGET } },",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "+  const mechanics = effectiveAllowedMechanics(context.book, context.grammar);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Separate craft policy from acquisition rarity, model catalog and provenance independently, and verify rarity-independent pricing, legality, and execution alongside acquisition and authoring permissions."
+        ]
+      },
+      {
+        "backlogId": "issue:377",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR delivers a TypeScript algorithm simplification and measured craft speedup that inform the broader bottleneck investigation.",
+        "requirements": [
+          {
+            "requirementQuote": "#409 반복 probe/solve, tick-scoped snapshot/배열 재사용 및 불필요한 serialization 등 TS 알고리즘·자료구조 개선 우선.",
+            "status": "partially_met",
+            "rationale": "Direct structure construction removes candidate search. The reported representative probe counts remain unchanged, and wider engine profiling remains open.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const structural = buildCompositeCreationStructure(compiled, context);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Measure current representative workloads across relevant hosts, identify the residual cost shares after TypeScript improvements, and assess acceleration only for a justified remaining kernel."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Solver API removal and elimination of the workshop-only power-budget override narrow two of the boundaries identified in the issue.",
+        "requirements": [
+          {
+            "requirementQuote": "사용하지 않는 중복 export/별칭/legacy root 진입점 정리.",
+            "status": "partially_met",
+            "rationale": "The solver implementation is deleted and the matching local patch verifies removal of associated root exports. The broader API census and public contract work remain.",
+            "citations": [
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "--- a/src/generation/solver.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "유한 `book.powerBudget` 적용(공방은 `Infinity`)",
+            "status": "met",
+            "rationale": "This specific source of divergence disappears with the workshop override and the candidate feasibility path it served.",
+            "citations": [
+              {
+                "filePath": "src/game/skill-crafting.ts",
+                "diffSnippet": "-    context: { ...envelope.context, book: { ...envelope.context.book, powerBudget: WORKSHOP_BOOK_POWER_BUDGET } },",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Finish the API census and verify appraisal and execution boundaries, remaining Combat Lab authoring differences, and weapon binding for fresh Lab players."
+        ]
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "Direct construction from compiled requests advances the shared deterministic backend for NL authoring.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 compiler/directSolve/숫자 할당 및 #409의 SOL.2 축소와 중복 구현하지 않는다.",
+            "status": "met",
+            "rationale": "The replacement is implemented inside the shared direct solve path and consumes compiled intent and stages.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+  const structural = buildCompositeCreationStructure(compiled, context);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete intent provenance, delegated numeric defaults, and preview and confirm behavior, then verify holdout, dialogue revision, and explicit constraint parity."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.86,
+        "summary": "Combat Lab's result adapter drops a legacy search status as the shared crafting path removes SOL.2.",
+        "requirements": [
+          {
+            "requirementQuote": "구형 authoring config/DeclaredSolverRequest/book/grammar/price context가 #409/#749/#751의 제거 대상이면 공통 canonical AST/공방 제작 진입점으로 이관.",
+            "status": "partially_met",
+            "rationale": "The Lab adapter drops the now-unreachable search result. The PR does not complete CLI input migration or prove product and experimental authoring parity.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/skill-adapter.ts",
+                "diffSnippet": "-    case 'SEARCH_INCOMPLETE':\n-      return rejected('CREATION_DEFERRED', `creation deferred at STRUCTURAL: ${result.code}`);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify CLI compatibility and the product versus experimental authoring boundary. Complete the remaining public sandbox, host, and headless acceptance criteria."
+        ]
+      },
+      {
+        "backlogId": "doc:README.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.99,
+        "summary": "The root README still depicts a structural solver as a stage of the current generation pipeline.",
+        "requirements": [
+          {
+            "requirementQuote": "structural solver",
+            "status": "not_met",
+            "rationale": "The documented stage now builds and validates structure directly from compiled input.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "+export function buildCompositeCreationStructure(",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solver.ts",
+                "diffSnippet": "--- a/src/generation/solver.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Update the generation diagram and code map to describe compiled structure validation and the pricing and final safety steps."
+        ]
+      },
+      {
+        "backlogId": "doc:docs/product/dungeon-pivot-v0.1.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.87,
+        "summary": "The v0.1 architecture table describes retaining the structural solver. The current implementation retains structural validation and numeric realization.",
+        "requirements": [
+          {
+            "requirementQuote": "| 구조적 Solver 및 수치 실현 | 유지 |",
+            "status": "not_met",
+            "rationale": "The solver in the original plan was replaced with direct structure construction.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-structural-solve.ts",
+                "diffSnippet": "-  const classified = classifySolverResult(solveSkillForRequest(compiled, context, anchorSnapshotOf));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Annotate the original design decision with the current implementation while preserving the v0.1 record."
+        ]
+      },
+      {
+        "backlogId": "doc:docs/testing-policy.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.87,
+        "summary": "The Core Regression description still names the retired solver suite. The direct structural vertical slice specifically moved to Fast.",
+        "requirements": [
+          {
+            "requirementQuote": "`npm run test:core-regression` (solver, burst, simulation, crafting/pricing core)",
+            "status": "partially_met",
+            "rationale": "Core still includes final solve and runtime coverage. The tier map removed the SOL.2 suites and the structural vertical slice from Core.",
+            "citations": [
+              {
+                "filePath": "scripts/ci/test-tiers.mjs",
+                "diffSnippet": "-    'test/sol2-component-structural-solver.test.ts',\n-    'test/sol2-component-structural-solver-candidates.test.ts',\n-    'test/struct1-structural-outcome-classifier.test.ts',\n-    'test/skill-creation-structural-vertical-slice.test.ts',",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Update the tier description to distinguish Fast structural coverage from Core final crafting, burst, and runtime coverage."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Verify turret-only damage accounting in final cast burst safety",
+        "reason": "The PR reports that a tactical-only arcane turret still passes with a zero-headroom burst cap after moving to the shared safety path. Establish whether turret damage should count toward that cap and add a regression for the confirmed contract.",
+        "relatedBacklogIds": [
+          "issue:409",
+          "issue:748"
+        ],
+        "citations": [
+          {
+            "filePath": "src/generation/solve/direct-solve.ts",
+            "diffSnippet": "+    return finalizePriced(valuateCanonicalSkill(base, source, basis, compiled.tempo), basis, { compiled, context, pricingWeaponId, seed, crafterSnapshot: crafter.snapshot });",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "src/generation/solve/composite-v3-assembly.ts",
+            "diffSnippet": "+  const legality = assessCompositeCastSafety(compiledPlan, legalityContext.evalContext ?? BOOTSTRAP_CONTEXT, {",
+            "kind": "code_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 385368,
+    "uncachedInputTokens": 51032,
+    "cachedInputTokens": 334336,
+    "outputTokens": 7002,
+    "totalTokens": 392370,
+    "toolCalls": 16,
+    "turns": 1,
+    "estimatedCostUsd": 0.325248,
+    "latencyMs": 95323,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

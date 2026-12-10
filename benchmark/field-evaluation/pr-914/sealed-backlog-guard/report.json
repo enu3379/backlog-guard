@@ -1,0 +1,319 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-10T14:17:16.895Z",
+  "repo": "enu3379/rpg",
+  "prNumber": 914,
+  "prTitle": "[Research] 오프라인 연구 러너와 6-arm 짝 비교 E2E",
+  "phase": "post-merge",
+  "condition": "C3b_hybrid_gate_on",
+  "gateEnabled": true,
+  "prIntentSummary": "PR #914 adds an offline Combat Lab runner for unpriced canonical V3 skill arms, with paired seeds, rejection classification, versioned run records, replay artifacts, and paired analysis. The six-arm E2E reproduced all 520 rows across two runs. Dev CI Gate passed. The CRN diagnostic measured 29 basic-attack critical-hit mismatches across 353 comparisons.",
+  "prMetrics": {
+    "changedFiles": 13,
+    "additions": 2657,
+    "deletions": 8,
+    "commentOnlyRatio": 0.082,
+    "hasTestChanges": true,
+    "ciStatus": "GREEN",
+    "totalOpenIssuesConsidered": 77,
+    "candidatesRetrieved": 14,
+    "retrievedCandidateIds": [
+      "issue:146",
+      "issue:913",
+      "issue:143",
+      "issue:410",
+      "issue:805",
+      "issue:685",
+      "issue:421",
+      "issue:773",
+      "issue:823",
+      "issue:725",
+      "doc:docs/operations/agent-coordination.md",
+      "doc:docs/testing-policy.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:AGENTS.md"
+    ],
+    "promptChars": 72679,
+    "deterministicDocDrifts": 0
+  },
+  "decisions": [
+    {
+      "backlogId": "issue:146",
+      "source": "github_issue",
+      "issueNumber": 146,
+      "title": "[Refactor][Eval] 던전 비교 실험의 최소 재현성 및 구형 사냥 CI 제거",
+      "retrievalChannel": "explicit_ref",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.99,
+      "summary": "PRs #911 and #912 supply Combat Lab provenance, replay verification, HERO skill operation, and selectable monster attacks. PR #914 uses those capabilities for a reproducible, same-condition comparison with preserved evidence and death outcomes. The experiment uses unpriced V3 arms, and the legacy tooling cleanup remains outstanding.",
+      "requirements": [
+        {
+          "requirementQuote": "공정한 동일 조건 비교, 재현 가능성, 실패/사망 포함, 근거 보존",
+          "status": "met",
+          "rationale": "Within each pilot, the E2E paired eligible runs by seed and reported zero non-treatment hash mismatches. It retained 220 deaths and 80 rejected rows, reproduced all 520 rows, and matched the replay digest. The CLI persists row, scenario, and manifest evidence.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/run.ts",
+              "diffSnippet": "+  | { readonly outcome: 'win' | 'death' | 'timeout'; readonly reason: string }",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/run.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/run.ts",
+              "diffSnippet": "+  readonly nonTreatmentHash: string;",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/run.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/cli.ts",
+              "diffSnippet": "+  writeFileSync(resolve(outDir, 'rows.jsonl'), result.rows.map((row) => JSON.stringify(row)).join('\\n') + '\\n');",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/cli.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/cli.ts",
+              "diffSnippet": "+    writeFileSync(resolve(dir, 'manifest.json'), json(group.manifest));",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/cli.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "같은 질문 내 동일 revision, 실제 정식 제작 스킬/가격 기준, 같은 비처리 입력(던전/seed/초기 성장·장비·숙련·자원·플레이 정책)으로 A/B 비교.",
+          "status": "partially_met",
+          "rationale": "The runner captures source revision and uses a shared scenario, character, and seed list for its arms. The reported E2E deliberately bypasses production crafting and pricing and does not establish the comparison in a representative dungeon.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/cli.ts",
+              "diffSnippet": "+    const result = runResearchExperiment(spec, captureSourceRevision());",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/cli.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/spec.ts",
+              "diffSnippet": "+  readonly scenario: ResearchEnvironmentV0;\n+  readonly character: ResearchCharacterV0;\n+  readonly pilots: readonly ResearchPilotId[];\n+  readonly seeds: readonly number[];\n+  readonly arms: readonly ResearchArmV0[];",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/spec.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "유효한 무결성/paired 비교 계약과 사냥 전용 스키마를 분리한다.",
+          "status": "partially_met",
+          "rationale": "The new runner provides paired evidence under a separate research schema. The changed-file list contains no removal of the old class-dominance scripts or production promotion dependencies. The supplied #685 comment reports earlier dev-side workflow removal in #852 and describes the remaining promotion dependency.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/run.ts",
+              "diffSnippet": "+export const RESEARCH_RUN_RECORD_SCHEMA = 'research-run-v0' as const;",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/run.ts'."
+            },
+            {
+              "filePath": "package.json",
+              "diffSnippet": "+    \"research:runner\": \"tsx scripts/research/runner/main.ts\"",
+              "kind": "config_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'package.json'."
+            }
+          ],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Run and preserve a same-condition comparison in a representative dungeon using actual production-crafted skills and the production price basis.",
+        "Complete the legacy class-dominance CLI and verifier cleanup after the promotion dependency is cleared, preserving applicable integrity checks and aligning gate wiring, tests, and docs with the retired path."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 146 --repo enu3379/rpg --body \"PR #914 partially addressed this issue. Remaining: Run and preserve a same-condition comparison in a representative dungeon using actual production-crafted skills and the production price basis.; Complete the legacy class-dominance\""
+      ]
+    },
+    {
+      "backlogId": "issue:913",
+      "source": "github_issue",
+      "issueNumber": 913,
+      "title": "[Eval][Sim] 월드 RNG 단일 스트림이라 같은 seed 짝 비교에 공통 난수가 성립하지 않는다",
+      "retrievalChannel": "explicit_ref",
+      "proposedAction": "NO_ACTION",
+      "finalAction": "NO_ACTION",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 1,
+      "summary": "The runner adds CRN diagnostics and measures the existing divergence. The world RNG behavior that causes the defect is unchanged.",
+      "requirements": [
+        {
+          "requirementQuote": "목적별 스트림을 분리합니다(치명타, 조준, 타깃, WIL, 체인, 반응). 또는 sigma가 0이면 gaussian을 소비하지 않는 등, 처치가 무관한 추첨 순서를 바꾸지 않는 계약을 정합니다.",
+          "status": "not_met",
+          "rationale": "The analysis records mismatches between arms. The reported dummy-arm result still shows 29 mismatches across 353 basic-attack hit comparisons.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/analyze.ts",
+              "diffSnippet": "+  readonly critMismatches: number;",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/analyze.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "위 재현 1에서 통제와 처치의 기본공격 치명타 패턴이 같아짐을 테스트로 고정합니다.",
+          "status": "not_met",
+          "rationale": "The E2E config compares a zero-effect arm and a shield arm against the control. The evidence demonstrates divergence and does not establish the required equality regression for reproduction 1.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/specs/e2e-six-arms.analysis.json",
+              "diffSnippet": "+  \"crnArmIds\": [\"dummy-zero\", \"defence-shield\"],",
+              "kind": "config_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/specs/e2e-six-arms.analysis.json'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "결정성 digest와 골든 테스트를 갱신하는 범위를 명시합니다.",
+          "status": "not_met",
+          "rationale": "The replay digest result verifies repeatability with the current RNG behavior. The supplied evidence contains no digest or golden-test migration scope for an RNG contract change.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Choose and implement a world RNG contract that preserves unrelated draws across arms.",
+        "Add the basic-attack critical-hit pattern equality regression for reproduction 1 and specify the digest and golden-test update scope."
+      ],
+      "suggestedCommands": []
+    },
+    {
+      "backlogId": "issue:421",
+      "source": "github_issue",
+      "issueNumber": 421,
+      "title": "[Product][Sandbox] 공개 스킬 제작·전투 체험판 및 로컬 Headless 실험 경로",
+      "retrievalChannel": "implicit_retrieval",
+      "proposedAction": "KEEP_OPEN_PARTIAL",
+      "finalAction": "KEEP_OPEN_PARTIAL",
+      "downgradedByGate": false,
+      "gateViolations": [],
+      "confidence": 0.97,
+      "summary": "The new CLI advances the local headless experiment path with canonical skill execution, metrics and reproducibility artifacts. It accepts authored definitions and leaves the public sandbox flow and shared production crafting and pricing contract outstanding.",
+      "requirements": [
+        {
+          "requirementQuote": "개발자·AI 에이전트가 브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+          "status": "partially_met",
+          "rationale": "The CLI exposes local run, analyze, and compare commands and accepts canonical V3 definitions. This PR verifies execution, measurement, and repeatability, while the new runner starts after skill creation.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/cli.ts",
+              "diffSnippet": "+  'usage: research:runner run <spec.json> --out <dir>',\n+  '       research:runner analyze <runDir> --plan <analysis.json>',\n+  '       research:runner compare <runDir> <otherRunDir>',",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/cli.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/spec.ts",
+              "diffSnippet": "+  readonly definition: CanonicalSkillV3Input;",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/spec.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "세 환경은 같은 canonical 제작/가격/검증/전투 의미를 공유하며 UI·실험 편의를 위해 두 번째 엔진을 만들지 않는다.",
+          "status": "partially_met",
+          "rationale": "The runner reuses the Combat Lab batch engine and canonical skill adapter. Its E2E bypasses production pricing, so cross-environment crafting and pricing parity remains unverified.",
+          "citations": [
+            {
+              "filePath": "scripts/research/runner/run.ts",
+              "diffSnippet": "+import { combatLabOwnedSkillFromCanonical } from '../../../src/combat-lab/skill-adapter.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/run.ts'."
+            },
+            {
+              "filePath": "scripts/research/runner/run.ts",
+              "diffSnippet": "+import { runCombatLabBatchSerial, type CombatLabBatchJob, type CombatLabWorkerFailure } from '../../../src/combat-lab/batch.js';",
+              "kind": "code_change",
+              "verified": true,
+              "verificationNote": "Verified exact hunk match in 'scripts/research/runner/run.ts'."
+            }
+          ],
+          "quoteVerified": true
+        },
+        {
+          "requirementQuote": "기존 sandbox 모드에서 첫 화면→빠른 스킬 제작(직접 입력/폼 및 자연어)→읽어볼 수 있는 스킬 설명·위력/쿨/마나→장착→직접 전투의 짧은 흐름.",
+          "status": "not_met",
+          "rationale": "The PR changes the offline research path and Lab internals. The public sandbox flow and multi-user isolation are outside the changed files.",
+          "citations": [],
+          "quoteVerified": true
+        }
+      ],
+      "remainingWork": [
+        "Verify that the local headless authoring-to-combat flow uses the same canonical crafting, pricing, and validation semantics as the product paths.",
+        "Complete and verify the public sandbox craft-to-equip-to-combat flow, including session and visitor data isolation before public access."
+      ],
+      "suggestedCommands": [
+        "gh issue comment 421 --repo enu3379/rpg --body \"PR #914 partially addressed this issue. Remaining: Verify that the local headless authoring-to-combat flow uses the same canonical crafting, pricing, and validation semantics as the product paths.; Complete and verify the public sa\""
+      ]
+    }
+  ],
+  "newFollowUps": [
+    {
+      "title": "Make the CAST_NEAREST cooldown variant observable in the six-arm E2E",
+      "reason": "The analysis plan includes a cooldown variant, but the reported CAST_NEAREST run never cast it a second time. Use a scenario and variant that produce repeated casts, then verify the realized cast interval and the one-parameter check.",
+      "relatedBacklogIds": [
+        "issue:146"
+      ],
+      "citations": [
+        {
+          "filePath": "scripts/research/runner/specs/e2e-six-arms.analysis.json",
+          "diffSnippet": "+    \"area-burst.cooldown\": { \"base\": \"area-burst\", \"parameter\": \"cooldown\" },",
+          "kind": "config_change",
+          "verified": true,
+          "verificationNote": "Verified exact hunk match in 'scripts/research/runner/specs/e2e-six-arms.analysis.json'."
+        },
+        {
+          "filePath": "scripts/research/runner/analyze.ts",
+          "diffSnippet": "+  readonly cooldownTicksBySeed: readonly (number | null)[];",
+          "kind": "code_change",
+          "verified": true,
+          "verificationNote": "Verified exact hunk match in 'scripts/research/runner/analyze.ts'."
+        }
+      ]
+    }
+  ],
+  "verificationSummary": {
+    "totalCitations": 16,
+    "verifiedCitations": 16,
+    "unverifiedCitations": 0,
+    "totalRequirements": 9,
+    "verifiedQuotes": 9,
+    "downgradedCloseProposals": 0
+  },
+  "tokenUsage": {
+    "inputTokens": 42424,
+    "uncachedInputTokens": 42424,
+    "cachedInputTokens": 0,
+    "outputTokens": 2710,
+    "totalTokens": 45134,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.106528,
+    "latencyMs": 35250,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,1384 @@
+{
+  "generatedAt": "2026-12-09T04:18:03.978Z",
+  "limitationNote": "GitHub issue API exposes only the latest issue.body revision, not historical edit diffs. Identifiable dated post-PR update banners were stripped; residual post-PR body edits are logged below for transparency. PR diffs, git trees, markdown docs, issue open/close membership, and issue comments are reconstructed strictly at each PR merge timestamp with zero temporal leakage.",
+  "prsWithBodyEditOverlap": 20,
+  "entries": [
+    {
+      "prNumber": 871,
+      "prMergedAt": "2026-12-07T08:35:02Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 867,
+      "prMergedAt": "2026-12-07T06:31:23Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 863,
+      "prMergedAt": "2026-12-07T04:33:28Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 855,
+      "prMergedAt": "2026-12-07T03:08:16Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 848,
+      "prMergedAt": "2026-12-06T20:36:35Z",
+      "affectedIssuesCount": 3,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 820,
+          "issueUpdatedAt": "2026-12-07T07:45:17Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 865,
+      "prMergedAt": "2026-12-07T05:44:23Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 851,
+      "prMergedAt": "2026-12-07T05:01:34Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 858,
+      "prMergedAt": "2026-12-07T03:30:31Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 854,
+      "prMergedAt": "2026-12-07T04:52:27Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 873,
+      "prMergedAt": "2026-12-07T10:04:34Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 874,
+      "prMergedAt": "2026-12-07T10:32:55Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 758,
+      "prMergedAt": "2026-12-04T19:55:39Z",
+      "affectedIssuesCount": 14,
+      "notes": [
+        {
+          "issueNumber": 751,
+          "issueUpdatedAt": "2026-12-07T07:45:59Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 749,
+          "issueUpdatedAt": "2026-12-07T08:11:18Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 748,
+          "issueUpdatedAt": "2026-12-07T09:57:18Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 725,
+          "issueUpdatedAt": "2026-12-06T20:25:35Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 715,
+          "issueUpdatedAt": "2026-12-04T21:46:51Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 488,
+          "issueUpdatedAt": "2026-12-06T18:09:02Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            770
+          ]
+        },
+        {
+          "issueNumber": 421,
+          "issueUpdatedAt": "2026-12-06T18:14:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 410,
+          "issueUpdatedAt": "2026-12-07T07:45:01Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 409,
+          "issueUpdatedAt": "2026-12-07T08:11:33Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 408,
+          "issueUpdatedAt": "2026-12-07T16:00:09Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 407,
+          "issueUpdatedAt": "2026-12-05T02:56:29Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 146,
+          "issueUpdatedAt": "2026-12-06T18:45:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 14,
+          "issueUpdatedAt": "2026-12-06T18:06:44Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 771,
+      "prMergedAt": "2026-12-06T18:02:25Z",
+      "affectedIssuesCount": 4,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 837,
+          "issueUpdatedAt": "2026-12-07T08:11:40Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            824
+          ]
+        },
+        {
+          "issueNumber": 820,
+          "issueUpdatedAt": "2026-12-07T07:45:17Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 846,
+      "prMergedAt": "2026-12-06T19:49:47Z",
+      "affectedIssuesCount": 3,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 820,
+          "issueUpdatedAt": "2026-12-07T07:45:17Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-07"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 856,
+      "prMergedAt": "2026-12-07T05:13:16Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 742,
+      "prMergedAt": "2026-12-04T13:26:37Z",
+      "affectedIssuesCount": 52,
+      "notes": [
+        {
+          "issueNumber": 726,
+          "issueUpdatedAt": "2026-12-04T16:48:21Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 725,
+          "issueUpdatedAt": "2026-12-06T20:25:35Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 716,
+          "issueUpdatedAt": "2026-12-04T16:48:12Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 715,
+          "issueUpdatedAt": "2026-12-04T21:46:51Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 674,
+          "issueUpdatedAt": "2026-12-04T16:47:23Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 673,
+          "issueUpdatedAt": "2026-12-04T16:47:29Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 672,
+          "issueUpdatedAt": "2026-12-04T16:47:26Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 671,
+          "issueUpdatedAt": "2026-12-04T16:47:20Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 670,
+          "issueUpdatedAt": "2026-12-04T16:47:18Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 669,
+          "issueUpdatedAt": "2026-12-04T16:47:04Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 668,
+          "issueUpdatedAt": "2026-12-04T16:46:57Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 667,
+          "issueUpdatedAt": "2026-12-04T16:47:02Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 666,
+          "issueUpdatedAt": "2026-12-04T16:46:59Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 665,
+          "issueUpdatedAt": "2026-12-04T16:46:51Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 664,
+          "issueUpdatedAt": "2026-12-04T16:46:54Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 663,
+          "issueUpdatedAt": "2026-12-04T16:46:46Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 662,
+          "issueUpdatedAt": "2026-12-04T16:46:48Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 572,
+          "issueUpdatedAt": "2026-12-04T17:52:09Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 521,
+          "issueUpdatedAt": "2026-12-04T16:49:36Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 488,
+          "issueUpdatedAt": "2026-12-06T18:09:02Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            770
+          ]
+        },
+        {
+          "issueNumber": 469,
+          "issueUpdatedAt": "2026-12-04T19:19:04Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 421,
+          "issueUpdatedAt": "2026-12-06T18:14:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 410,
+          "issueUpdatedAt": "2026-12-07T07:45:01Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 409,
+          "issueUpdatedAt": "2026-12-07T08:11:33Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 408,
+          "issueUpdatedAt": "2026-12-07T16:00:09Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 407,
+          "issueUpdatedAt": "2026-12-05T02:56:29Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 405,
+          "issueUpdatedAt": "2026-12-04T18:55:17Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 399,
+          "issueUpdatedAt": "2026-12-04T18:48:39Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 393,
+          "issueUpdatedAt": "2026-12-04T19:19:01Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 387,
+          "issueUpdatedAt": "2026-12-04T18:48:34Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 377,
+          "issueUpdatedAt": "2026-12-04T18:37:26Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 356,
+          "issueUpdatedAt": "2026-12-04T18:34:29Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 147,
+          "issueUpdatedAt": "2026-12-04T18:30:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 146,
+          "issueUpdatedAt": "2026-12-06T18:45:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 144,
+          "issueUpdatedAt": "2026-12-04T18:24:06Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 143,
+          "issueUpdatedAt": "2026-12-04T18:22:27Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 133,
+          "issueUpdatedAt": "2026-12-04T18:19:46Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 132,
+          "issueUpdatedAt": "2026-12-04T18:16:42Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 113,
+          "issueUpdatedAt": "2026-12-04T18:24:03Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 105,
+          "issueUpdatedAt": "2026-12-04T18:11:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 98,
+          "issueUpdatedAt": "2026-12-04T18:08:26Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 89,
+          "issueUpdatedAt": "2026-12-04T18:01:50Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 85,
+          "issueUpdatedAt": "2026-12-04T17:59:47Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 41,
+          "issueUpdatedAt": "2026-12-04T17:51:33Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 19,
+          "issueUpdatedAt": "2026-12-04T17:42:36Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 14,
+          "issueUpdatedAt": "2026-12-06T18:06:44Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 11,
+          "issueUpdatedAt": "2026-12-04T17:42:25Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 9,
+          "issueUpdatedAt": "2026-12-04T17:30:24Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 5,
+          "issueUpdatedAt": "2026-12-04T17:26:21Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 4,
+          "issueUpdatedAt": "2026-12-04T17:24:45Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 2,
+          "issueUpdatedAt": "2026-12-04T17:20:56Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 677,
+      "prMergedAt": "2026-12-01T07:26:40Z",
+      "affectedIssuesCount": 48,
+      "notes": [
+        {
+          "issueNumber": 674,
+          "issueUpdatedAt": "2026-12-04T16:47:23Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 673,
+          "issueUpdatedAt": "2026-12-04T16:47:29Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 672,
+          "issueUpdatedAt": "2026-12-04T16:47:26Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 671,
+          "issueUpdatedAt": "2026-12-04T16:47:20Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 670,
+          "issueUpdatedAt": "2026-12-04T16:47:18Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 669,
+          "issueUpdatedAt": "2026-12-04T16:47:04Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 668,
+          "issueUpdatedAt": "2026-12-04T16:46:57Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 667,
+          "issueUpdatedAt": "2026-12-04T16:47:02Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 666,
+          "issueUpdatedAt": "2026-12-04T16:46:59Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 665,
+          "issueUpdatedAt": "2026-12-04T16:46:51Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 664,
+          "issueUpdatedAt": "2026-12-04T16:46:54Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 663,
+          "issueUpdatedAt": "2026-12-04T16:46:46Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 662,
+          "issueUpdatedAt": "2026-12-04T16:46:48Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 572,
+          "issueUpdatedAt": "2026-12-04T17:52:09Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            701
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 521,
+          "issueUpdatedAt": "2026-12-04T16:49:36Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 488,
+          "issueUpdatedAt": "2026-12-06T18:09:02Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            770
+          ]
+        },
+        {
+          "issueNumber": 469,
+          "issueUpdatedAt": "2026-12-04T19:19:04Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 421,
+          "issueUpdatedAt": "2026-12-06T18:14:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 410,
+          "issueUpdatedAt": "2026-12-07T07:45:01Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            688,
+            695,
+            697,
+            698,
+            696,
+            740,
+            741
+          ]
+        },
+        {
+          "issueNumber": 409,
+          "issueUpdatedAt": "2026-12-07T08:11:33Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 408,
+          "issueUpdatedAt": "2026-12-07T16:00:09Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 407,
+          "issueUpdatedAt": "2026-12-05T02:56:29Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 405,
+          "issueUpdatedAt": "2026-12-04T18:55:17Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 399,
+          "issueUpdatedAt": "2026-12-04T18:48:39Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 393,
+          "issueUpdatedAt": "2026-12-04T19:19:01Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 387,
+          "issueUpdatedAt": "2026-12-04T18:48:34Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 377,
+          "issueUpdatedAt": "2026-12-04T18:37:26Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 356,
+          "issueUpdatedAt": "2026-12-04T18:34:29Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 147,
+          "issueUpdatedAt": "2026-12-04T18:30:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 146,
+          "issueUpdatedAt": "2026-12-06T18:45:49Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 144,
+          "issueUpdatedAt": "2026-12-04T18:24:06Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 143,
+          "issueUpdatedAt": "2026-12-04T18:22:27Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            696,
+            697
+          ]
+        },
+        {
+          "issueNumber": 133,
+          "issueUpdatedAt": "2026-12-04T18:19:46Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 132,
+          "issueUpdatedAt": "2026-12-04T18:16:42Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 113,
+          "issueUpdatedAt": "2026-12-04T18:24:03Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            696,
+            703
+          ]
+        },
+        {
+          "issueNumber": 105,
+          "issueUpdatedAt": "2026-12-04T18:11:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            699
+          ]
+        },
+        {
+          "issueNumber": 98,
+          "issueUpdatedAt": "2026-12-04T18:08:26Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 89,
+          "issueUpdatedAt": "2026-12-04T18:01:50Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            696
+          ]
+        },
+        {
+          "issueNumber": 85,
+          "issueUpdatedAt": "2026-12-04T17:59:47Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 41,
+          "issueUpdatedAt": "2026-12-04T17:51:33Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            701
+          ]
+        },
+        {
+          "issueNumber": 19,
+          "issueUpdatedAt": "2026-12-04T17:42:36Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 14,
+          "issueUpdatedAt": "2026-12-06T18:06:44Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 11,
+          "issueUpdatedAt": "2026-12-04T17:42:25Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 9,
+          "issueUpdatedAt": "2026-12-04T17:30:24Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 5,
+          "issueUpdatedAt": "2026-12-04T17:26:21Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        },
+        {
+          "issueNumber": 4,
+          "issueUpdatedAt": "2026-12-04T17:24:45Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": [
+            701
+          ]
+        },
+        {
+          "issueNumber": 2,
+          "issueUpdatedAt": "2026-12-04T17:20:56Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [
+            "2026-12-05"
+          ],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 853,
+      "prMergedAt": "2026-12-07T03:35:35Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 866,
+      "prMergedAt": "2026-12-07T05:54:17Z",
+      "affectedIssuesCount": 1,
+      "notes": [
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    },
+    {
+      "prNumber": 861,
+      "prMergedAt": "2026-12-07T05:09:06Z",
+      "affectedIssuesCount": 2,
+      "notes": [
+        {
+          "issueNumber": 842,
+          "issueUpdatedAt": "2026-12-07T17:05:51Z",
+          "sanitizedBlocks": 0,
+          "residualLaterDates": [],
+          "residualHigherPrs": [
+            862
+          ]
+        },
+        {
+          "issueNumber": 555,
+          "issueUpdatedAt": "2026-12-07T10:37:08Z",
+          "sanitizedBlocks": 1,
+          "residualLaterDates": [],
+          "residualHigherPrs": []
+        }
+      ]
+    }
+  ]
+}

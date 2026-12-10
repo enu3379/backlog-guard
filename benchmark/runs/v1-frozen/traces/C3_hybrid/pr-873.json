@@ -1,0 +1,316 @@
+{
+  "prNumber": 873,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T04:58:51.981Z",
+  "promptChars": 83767,
+  "proposal": {
+    "prIntentSummary": "PR #873 removes legacy dungeon replay, saved-skill migration, and automatic repricing paths. New crafts record the pricing model used at creation, and the v4 account library preserves that record. Dev CI Gate passed. The approved production-data census and the decision on remaining v4 compatibility branches are still pending.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes the targeted replay and automatic repricing paths and adds pricing provenance. The production census and remaining v4 loader decisions are concrete completion gaps.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "not_met",
+            "rationale": "The PR identifies the production v4 store and reports that approval to count records by format is still pending.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "Dungeon resume now requires boundary rules, v3 rejects older store versions, and saved effect trees are quarantined with their definitions intact. The v4 reader still accepts canonical-skill-v2, and the PR identifies additional loader compatibility branches awaiting the census.",
+            "citations": [
+              {
+                "filePath": "src/dungeon/host.ts",
+                "diffSnippet": "+      if (saved && (!['active', 'completed'].includes(saved.status) || saved.mapVersion !== this.mapVersion() || saved.rulesVersion !== BOUNDARY_RULES))",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "+  if (!isRecord(value) || value.version !== STORE_VERSION || !Array.isArray(value.accounts)) throw new Error('invalid game store schema');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "     || !['canonical-skill-v2', 'canonical-skill-v3'].includes(String(definition.schemaVersion))) return invalid('invalid canonical definition');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/game-account-store-skill-quarantine.test.ts",
+                "diffSnippet": "+test('quarantines stored retired effect trees verbatim instead of rewriting them, and a reopen writes nothing', async () => {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "필요 데이터는 일회성 offline migration 및 백업/검증 후 runtime 호환을 제거하는 방안 우선.",
+            "status": "uncertain",
+            "rationale": "The census must establish whether any records depend on the remaining v4 compatibility branches before a one-time migration can be scoped.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "데이터 삭제·자동 재가격·호환 포기 자체를 이 이슈로 승인하지 않는다.",
+            "status": "met",
+            "rationale": "The PR records a separate owner decision, removes boot-time repricing, and verifies preservation of retired definitions in quarantine.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "-    const reconciled = reconcilePricing(repriceSupersededSkills(booted.character), at);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/game-account-store-skill-quarantine.test.ts",
+                "diffSnippet": "+      source, skill: expect.objectContaining({ id, definition }), reason: expect.stringContaining('LEGACY_EFFECT_TREE_REQUIRES_MIGRATION'),",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 pricing stamp 및 미래 버전 거절은 유효하면 보존.",
+            "status": "met",
+            "rationale": "Crafting records the pricing model, v4 saves the supplied stamp alongside the crafting weapon, and v3 retains explicit future-version refusal. The PR reports regression coverage for stamp preservation and store-version rejection.",
+            "citations": [
+              {
+                "filePath": "src/game/skill-crafting.ts",
+                "diffSnippet": "+      pricingModel: PRICING_MODEL_ID,",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-store.ts",
+                "diffSnippet": "+      skills: [...library.skills, { id: skill.id, name: skill.name, definition: skill.definition, craftWeaponId, ...(skill.pricingModel === undefined ? {} : { pricingModel: skill.pricingModel }) }],",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "+  if (isRecord(value) && typeof value.version === 'number' && value.version > STORE_VERSION) throw new Error(`game store version ${value.version} was written by a newer build than this one (store version ${STORE_VERSION})`);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "stage boundary 재진입, 보상 원자성, 계정 격리, 저장/로드/회귀 및 rollback 검증.",
+            "status": "partially_met",
+            "rationale": "The supplied evidence includes account isolation around crafting, a byte-stable quarantine reopen, and reported disk-failure and run-resume regressions. Dev CI Gate passed. The scoped evidence does not establish rollback for a future v4 format removal.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "     expect((await request('/api/library', { cookie: b.cookie })).body).toMatchObject({ value: { revision: 0, skills: [] } });",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/game-account-store-skill-quarantine.test.ts",
+                "diffSnippet": "   expect(await readFile(file, 'utf8')).toBe(persisted);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "map-v1은 실제 맵에서 쓰이므로 이 작업에서 삭제하지 않는다.",
+            "status": "met",
+            "rationale": "The supplied resume change removes the legacy rules option while retaining the existing map-version check. The changed-file list includes no map data removal.",
+            "citations": [
+              {
+                "filePath": "src/dungeon/host.ts",
+                "diffSnippet": "+      if (saved && (!['active', 'completed'].includes(saved.status) || saved.mapVersion !== this.mapVersion() || saved.rulesVersion !== BOUNDARY_RULES))",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Obtain owner approval and count production and sandbox records and backups by schema without collecting sensitive data.",
+          "Use the census to resolve the remaining v4 compatibility branches for optional run fields, offer next.state, legacy character names, username-to-account-ID rewrites, canonical-skill-v2, and absent pricingModel. If records still depend on a branch, validate an approved offline migration and its backup and rollback before removal."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "Removing production effect-tree rewrites advances the single-validation effort. The v4 reader still admits both schema versions, and the broader CastPlan audit remains open after PRs #871 and #872.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 진입점/브랜치/소비자 기준으로 V2와 V3 표현, adapter, 검증·측정·캐스팅의 호출 그래프와 각각 필요한 의미 차이를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The PR identifies the production storage entry point and changes its handling of retired definitions. Validation, measurement, and casting across all consumers remain to be mapped.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "-      const inspected = inspectStoredSkill(skill.definition);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "The production store stops rewriting retired effect trees. Its reader still admits both canonical schema versions, and authoring slope fallback and tree-shaped fixtures are explicitly deferred.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "     || !['canonical-skill-v2', 'canonical-skill-v3'].includes(String(definition.schemaVersion))) return invalid('invalid canonical definition');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/game-account-store-skill-quarantine.test.ts",
+                "diffSnippet": "+test('quarantines stored retired effect trees verbatim instead of rewriting them, and a reopen writes nothing', async () => {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고, 테스트 fixture의 의미 오류와 제품 validator 오류를 분리하여 고친다.",
+            "status": "not_met",
+            "rationale": "The supplied changes and prior PR summaries contain no classification of the reported validation cases.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현행 dev에서 재현 및 분류, 타입/런타임 경계 테스트, 올바른 플랜과 거절 플랜 양방향 회귀, 저장/로드/craft/가격/실행 parity, 동일 시드 deterministic 결과.",
+            "status": "partially_met",
+            "rationale": "The updated quarantine regression covers refusal at the persistence boundary. The supplied evidence does not cover the full validation, parity, and determinism matrix.",
+            "citations": [
+              {
+                "filePath": "test/game-account-store-skill-quarantine.test.ts",
+                "diffSnippet": "+      source, skill: expect.objectContaining({ id, definition }), reason: expect.stringContaining('LEGACY_EFFECT_TREE_REQUIRES_MIGRATION'),",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Map V2/V3 consumers and classify the reported 242 validation cases. Verify that evaluation and pricing refuse unvalidated plans.",
+          "Resolve the legacy authoring slope fallback, tree-authored fixtures, and remaining V2 and lifecycle consumers, then verify boundary cases, save-to-execution parity, and same-seed determinism."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "Deleting automatic repricing removes one legacy pricing consumer. PRs #871 and #872 address shared combat rules and runtime pricing inputs, while the remaining pricing and appraisal authority work stays open.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 craft/held beam/open magnitude/reprice/appraisal/legality/summary의 실제 호출 그래프와 산출물 단위를 비교한다.",
+            "status": "partially_met",
+            "rationale": "The PR removes the boot-time repricing caller and changes the summary basis import. The remaining pricing and appraisal paths still require comparison.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "-    const reconciled = reconcilePricing(repriceSupersededSkills(booted.character), at);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/pricing-surfaces-agree.test.ts",
+                "diffSnippet": "+import { authoredPricingBasis } from '../src/game/skill-summary.js';",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "M3 모델을 권위로 삼되 합법성/burst/정확한 고정 power 제약을 약화시키지 않는다.",
+            "status": "not_met",
+            "rationale": "PR #873 stamps the existing pricing model and leaves the formula and model promotion outside its scope. The prior PR summaries describe targeted runtime and pricing fixes and leave authority consolidation open.",
+            "citations": [
+              {
+                "filePath": "src/game/skill-crafting.ts",
+                "diffSnippet": "+      pricingModel: PRICING_MODEL_ID,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측, typecheck/lint/deadcode/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "Typecheck, lint, dead-code checks, and Dev CI Gate passed. The HTTP regression checks persisted pricing provenance. Full parity, fail-closed coverage across the required craft modes, and cost measurements remain to be established.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+      skills: skills.map(skill => ({ id: skill.id, name: input.name, definition: skill.definition, craftWeaponId: 'SWORD', pricingModel: PRICING_MODEL_ID })),",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Trace the remaining craft, held-beam, open-magnitude, appraisal, legality, and summary consumers. Consolidate redundant pricing paths under the M3 authority and keep intentional diagnostic metrics separate.",
+          "Verify parity, fail-closed behavior, and cost across held, open, and normal craft cases while preserving legality, burst, and exact-power constraints."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.95,
+        "summary": "The reference concerns a possible future retirement of GameStore and its consumers. The shipped change keeps GameStore v3 and narrows the formats it can load.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업",
+            "status": "out_of_scope",
+            "rationale": "The store format change leaves the public API and export cleanup for the referenced architecture work.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "+  if (!isRecord(value) || value.version !== STORE_VERSION || !Array.isArray(value.accounts)) throw new Error('invalid game store schema');",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The reference concerns possible ChatService retirement. The advanced crafting regression checks saved pricing provenance through the existing confirmation path.",
+        "requirements": [
+          {
+            "requirementQuote": "가격·게임 규칙이 바뀔 때마다 자연어 프롬프트/레시피를 손으로 동기화해야 하는 구조를 개선한다.",
+            "status": "out_of_scope",
+            "rationale": "The supplied advanced crafting change verifies library metadata. Prompt and recipe synchronization and intent preservation remain outside this persistence change.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "+    expect(library).toEqual({ revision: 1, skills: [{ id: done.skillId, name: '내 마법탄', definition: ready.definition, craftWeaponId: 'ARCANE_CATALYST', pricingModel: PRICING_MODEL_ID }], mastery: [{ skillId: done.skillId, level: 1, xp: 0 }] });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Retire GameStore v3 and migrate its remaining callers and tests",
+        "reason": "The PR identifies v4 AccountStore as the live main-site and dungeon store while retaining GameStore v3. Retiring the legacy layer requires migrating the remaining CharacterService and ChatService test callers, reviewing the GameAuth password branch, and coordinating any public export changes.",
+        "relatedBacklogIds": [
+          "issue:750",
+          "issue:410",
+          "issue:820"
+        ],
+        "citations": [
+          {
+            "filePath": "src/game/store.ts",
+            "diffSnippet": " const STORE_VERSION = 3 as const;",
+            "kind": "code_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 47080,
+    "uncachedInputTokens": 29288,
+    "cachedInputTokens": 17792,
+    "outputTokens": 3967,
+    "totalTokens": 51047,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.099208,
+    "latencyMs": 49242,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

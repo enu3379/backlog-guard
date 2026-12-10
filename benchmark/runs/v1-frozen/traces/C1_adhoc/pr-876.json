@@ -1,0 +1,113 @@
+{
+  "prNumber": 876,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:29:11.793Z",
+  "promptChars": 87822,
+  "proposal": {
+    "prIntentSummary": "PR #876 removes the sandbox's legacy HTTPS cookie-name fallback and automatic renewal. HTTPS uses only the canonical __Host- names for session, access-code, and CSRF challenge cookies. Local HTTP continues to use bare names. The review uses the supplied diff and PR context.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The PR completes the sandbox cookie cleanup identified as a #750 follow-up. The supplied context identifies #873 and #874 as related persistence changes but does not establish that all of #750's audit and removal requirements are complete.",
+        "requirements": [
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "This follow-up removes the legacy cookie read, renewal, and expiration paths. Regression tests verify that valid values sent under bare HTTPS cookie names are rejected without renewal and still work under canonical names. The requirement also covers legacy dungeon and saved-skill persistence.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/auth.ts",
+                "diffSnippet": "read: (request: IncomingMessage): string | undefined => cookies(request).get(name),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/access.ts",
+                "diffSnippet": "if (granted(request)) return false;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "expect(me.status).toBe(401);\nexpect(me.cookies).toEqual([]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-access.test.ts",
+                "diffSnippet": "expect(seen.status).toBe(401);\nexpect(seen.appended).toEqual([]);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "out_of_scope",
+            "rationale": "The PR body reports no active users. The supplied context contains no schema counts for legacy active runs, saved skills, or backups.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Confirm the owner-authorized schema inventory and any retention or migration decisions.",
+          "Check the combined results of #873 and #874 against the dungeon replay, checkpoint, and saved-skill compatibility paths listed in #750 before closing it."
+        ]
+      },
+      {
+        "backlogId": "issue:686",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The regression tests establish the expected session transition after deployment. Users with only the old HTTPS session cookie must sign in again. The production-domain verification remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 세션 쿠키를 가진 사용자가 다시 로그인하지 않아도 되는지(쿠키 이전) 또는 한 번 다시 로그인하는지 확인.",
+            "status": "partially_met",
+            "rationale": "The test rejects a valid token sent only under the bare session cookie name, sends no renewal cookie, and accepts the same token under the canonical name. The behavior still needs confirmation on the deployed origin.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-auth.test.ts",
+                "diffSnippet": "expect(me.status).toBe(401);\nexpect(me.cookies).toEqual([]);\nexpect((await request('/api/me', { cookie })).body).toMatchObject({ ok: true, value: { loggedIn: true } });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "운영 도메인에서 \"Google로 로그인\" → 로그인 완료, 새로고침 뒤 세션 유지(`__Host-` 쿠키).",
+            "status": "out_of_scope",
+            "rationale": "The supplied tests cover sandbox authentication behavior and provide no production browser sign-in or refresh evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "브라우저 콘솔 CSP 위반 없음.",
+            "status": "out_of_scope",
+            "rationale": "The PR provides no production browser console evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "응답 헤더에 HSTS 포함.",
+            "status": "out_of_scope",
+            "rationale": "The PR provides no deployed response headers.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "On the deployed HTTPS origin, confirm that a browser with only the old session cookie must sign in again and that Google sign-in persists across refresh with the canonical cookie.",
+          "Check the production browser console for CSP violations and verify the HSTS response header."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 55601,
+    "uncachedInputTokens": 37809,
+    "cachedInputTokens": 17792,
+    "outputTokens": 1239,
+    "totalTokens": 56840,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.094426,
+    "latencyMs": 18552,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

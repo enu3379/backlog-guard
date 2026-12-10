@@ -1,0 +1,213 @@
+{
+  "prNumber": 867,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:27:19.156Z",
+  "promptChars": 106855,
+  "proposal": {
+    "prIntentSummary": "훈련장과 던전의 전투 조작을 방향키 이동·조준, Space 대시, Shift 대상 선택, 자동 기본공격으로 통일했다. 기본공격 명령을 AUTO와 WITHHOLD로 줄이고 마우스 전투 조준을 제거했다. 일반 UI 클릭과 개발자 실험용 지점·몬스터 지정은 유지했다.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:842",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "키보드 조준을 유지하고 훈련장에도 적용했으며 마우스 전투 조준을 제거했다. 12m 제한과 실제 스킬 사거리의 정합화는 PR B로 남아 있다.",
+        "requirements": [
+          {
+            "requirementQuote": "키보드 조준, 방향 기반 조준, 대상 선택, 자동 타기팅을 유지한다.",
+            "status": "met",
+            "rationale": "이동 방향을 보존하고 훈련장과 던전에서 공통 대상 선택을 거쳐 keyboardAim을 보낸다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+    if (x || y) keyboardFacing = { x: x / divisor, y: y / divisor };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "마우스 기반 전투 조준이 제거 검토 대상이다. 일반 UI 클릭과 개발용 실험 좌표 입력은 무조건 제거하지 않는다.",
+            "status": "met",
+            "rationale": "포인터 이동과 지정 클릭이 조준각을 바꾸던 경로를 제거했다. 개발자 도구가 꺼져 있으면 자동 시전 경로를 사용한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "-      if (point && player) aimAngle = Math.atan2(point.y - player.y, point.x - player.x);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+          if (!developerTools() || el<HTMLSelectElement>(`slotTargetMode${slot}`).value === 'AUTO') {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "12m 자동 대상 탐색 제한은 조준 방식의 존폐와 별개로 검토한다.",
+            "status": "not_met",
+            "rationale": "훈련장과 던전의 클라이언트 후보 목록에 공통 12m 필터를 적용한다. PR 본문도 사거리 정책 결정을 후속으로 명시한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+    targets = player ? targets.filter(target => Math.hypot(target.pos.x - player.x, target.pos.y - player.y) <= 12) : [];",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "12m 제한의 의도를 확정하고 실제 스킬 사거리와 클라이언트·서버 대상 선택의 경계를 검증한다.",
+          "훈련장의 대상 잠금 표시를 던전식 표시 및 서버 선택과 맞춘다."
+        ]
+      },
+      {
+        "backlogId": "issue:555",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "방향키 이동, Space 대시, 양쪽 Shift 대상 선택을 훈련장과 던전에 통일했다. 전체 키 배치의 완료를 뒷받침할 근거는 부족하다.",
+        "requirements": [
+          {
+            "requirementQuote": "방향키만 기본 이동 입력으로 사용; 대각선 이동/정규화 유지",
+            "status": "met",
+            "rationale": "훈련장 이동 키 목록은 방향키 네 개이며 입력 벡터 정규화를 유지한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+const YARD_GAMEPLAY_KEYS: readonly string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스킬 슬롯과 독립적인 대시",
+            "status": "met",
+            "rationale": "Space가 공통 대시 입력을 생성한다. Chrome 스모크는 이동, 쿨다운, 키 반복 억제와 기록 재생을 검사하도록 갱신됐다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+          if (event.code === 'Space') { dashInput.setKey(event.code, true); return true; }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/chrome-smoke.mjs",
+                "diffSnippet": "+  console.log('E-17 PASS: Space dash, cooldown/movement, one dash over 10 ticks, repeat, menu/typing/buffer clear, record/replay digest');",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "보이는 적 가운데 대상을 고정하고, 다시 누르면 다음 대상, 끝에서 해제",
+            "status": "met",
+            "rationale": "양쪽 Shift를 공통 순환 헬퍼에 연결하고 키 반복과 양쪽 키 동시 입력의 중복 순환을 억제한다. 던전 후보에는 시야 필터가 적용된다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+          if (!event.repeat && !alreadyHeld && player) lockedTargetId = cycleKeyboardTarget(combatTargets(), player, lockedTargetId)?.id;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "총 8개 스킬 단축키(순서대로 1~8번 대응 제안)",
+            "status": "partially_met",
+            "rationale": "Q/W/E/R 네 개의 물리 슬롯 시전을 문서화했다. A/S/D/F는 예약 상태로 안내한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/README.md",
+                "diffSnippet": "Q/W/E/R cast physical hotbar slots (A/S/D/F are reserved, as in the game)",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "상호작용 | `G`",
+            "status": "uncertain",
+            "rationale": "제공된 변경에서는 G 상호작용의 구현이나 검증을 확인할 수 없다.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "`K`와 `I`는 스킬 **시전**이 아니라 메뉴 단축키다. Esc로 열린 메뉴를 닫는 동작도 적용한다.",
+            "status": "partially_met",
+            "rationale": "대시 스모크는 K로 메뉴를 열고 Escape로 닫는 흐름을 사용한다. 제공된 변경에는 I 메뉴 동작에 대한 대응 검증이 없다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/chrome-smoke.mjs",
+                "diffSnippet": "if (mode !== 'typing') await key('KeyK');\n+    await key('Space'); await key('Space', 'keyup');\n     if (mode !== 'typing') await key('Escape');",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "A/S/D/F의 시전 키 채택과 동시 장착 슬롯 수를 확정한다.",
+          "G 상호작용, I 메뉴와 각 메뉴의 Escape 동작을 실제 진입점에서 확인한다."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "공개 체험판에서 개발용 타기팅을 차단하고 훈련장 전투 조작을 던전에 맞췄다. 공개 체험판과 로컬 실험 경로 전체를 다루는 추적 이슈는 계속 열어 둔다.",
+        "requirements": [
+          {
+            "requirementQuote": "스킬 제작과 전투만 제공하는 사용자 테스트/홍보용 체험판",
+            "status": "partially_met",
+            "rationale": "공개 조작 안내를 갱신하고 개발자 도구가 꺼진 상태에서는 슬롯별 지점·몬스터 지정 대신 자동 시전을 사용한다.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+          if (!developerTools() || el<HTMLSelectElement>(`slotTargetMode${slot}`).value === 'AUTO') {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/index.html",
+                "diffSnippet": "+      <div><dt>공격</dt><dd>자동</dd></div>\n+      <div><dt>대시</dt><dd><kbd>Space</kbd></dd></div>",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+            "status": "partially_met",
+            "rationale": "PR 본문은 실험 입력을 새 기본공격 명령에 맞추고 동일 시드 실험 결과를 비교했다고 보고한다. 로컬 제작부터 실행·계측·재현까지의 전체 흐름은 이 PR의 검증 범위를 넘는다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "공개 체험판과 로컬 headless 경로의 남은 수용 조건을 각각 검증한다.",
+          "공개 액세스와 배포 정책은 이슈에 명시된 별도 결정으로 남긴다."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "공방 형태 설명의 마우스 조준 문구와 NL 기록 동기화",
+        "reason": "PR 본문은 src/game/craft-shapes.ts의 형태 설명 네 곳에 이전 조작 안내가 남아 있다고 명시한다. 설명을 현재 키보드 조준에 맞추고 해당 문구가 들어간 testdata/nl-element-pick/recorded-v7.json을 함께 갱신한다.",
+        "relatedBacklogIds": [
+          "issue:842",
+          "issue:421"
+        ],
+        "citations": [
+          {
+            "filePath": "demo/combat-sandbox/README.md",
+            "diffSnippet": "Manual controls are keyboard only, as in the dungeon: arrow keys move and aim, the basic attack is automatic, Space dashes, Shift locks and cycles the auto target",
+            "kind": "doc_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 60550,
+    "uncachedInputTokens": 60550,
+    "cachedInputTokens": 0,
+    "outputTokens": 2688,
+    "totalTokens": 63238,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.142604,
+    "latencyMs": 34423,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

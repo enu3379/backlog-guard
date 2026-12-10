@@ -1,0 +1,124 @@
+{
+  "prNumber": 876,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:05:23.330Z",
+  "promptChars": 45578,
+  "proposal": {
+    "prIntentSummary": "PR #876 removes legacy sandbox cookie acceptance and renewal on HTTPS. It retains bare cookie names for local HTTP. Regression tests verify that HTTPS rejects valid session and access-code values sent under bare names and accepts them under canonical names. Dev CI Gate passed.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Prior PRs #873 and #874 advance the persistence cleanup by removing legacy save migrations, decoupling saved skills from the pricing model, and making AccountStore v4 the sole persistent store. PR #876 removes a separate sandbox cookie compatibility path. The supplied record leaves the owner-approved legacy-data inventory and persistence rollback verification outstanding.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "uncertain",
+            "rationale": "The supplied PR summaries contain neither owner approval for the inventory nor schema counts for active runs, saved skills, or backups.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "The #873 and #874 titles establish progress on legacy save migrations and store consolidation. The supplied summaries leave individual dungeon replay and boundary migration paths unverified. The cited #876 change is limited to cookie lookup.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/auth.ts",
+                "diffSnippet": "+    read: (request: IncomingMessage): string | undefined => cookies(request).get(name),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "필요 데이터는 일회성 offline migration 및 백업/검증 후 runtime 호환을 제거하는 방안 우선.",
+            "status": "uncertain",
+            "rationale": "This step applies if the inventory identifies records that must be retained. The supplied summaries do not establish whether such records exist.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현행 pricing stamp 및 미래 버전 거절은 유효하면 보존.",
+            "status": "uncertain",
+            "rationale": "The #873 title reports decoupling saved skills from the pricing model. The supplied summary does not establish the disposition of pricing stamps or behavior for future save versions.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "stage boundary 재진입, 보상 원자성, 계정 격리, 저장/로드/회귀 및 rollback 검증.",
+            "status": "uncertain",
+            "rationale": "PR #876 passed Dev CI Gate and adds cookie regressions. The supplied record does not map persistence tests to the issue's acceptance criteria or document a rollback check.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "map-v1은 실제 맵에서 쓰이므로 이 작업에서 삭제하지 않는다.",
+            "status": "out_of_scope",
+            "rationale": "PR #876 changes sandbox cookie handling, its tests, and the lint baseline. The supplied prior PR summaries contain no map changes.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Record the owner-approved schema counts for legacy active runs, saved skills, and backups. If records need to be retained, document and verify their backup and offline migration.",
+          "Verify that the named legacy dungeon and saved-skill paths are gone, confirm the disposition of pricing stamps and future-version rejection, and record the required persistence regression and rollback checks."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "PR #876 preserves access-code enforcement while narrowing the HTTPS cookie name it accepts. The change leaves #421's public trial, visitor isolation, and local headless work outstanding.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 access code를 단순 제거하지 않는다.",
+            "status": "met",
+            "rationale": "The access-code gate still rejects requests without a valid canonical cookie. The updated HTTPS regression verifies that the same access value is accepted under the canonical name and rejected under the bare name.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/access.ts",
+                "diffSnippet": "+    if (granted(request)) return false;\n     json(response, 401, { error: 'ACCESS_CODE_REQUIRED' });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-access.test.ts",
+                "diffSnippet": "+    expect(handle.granted(request('/main.js', { cookie: `sandbox_access=${value}` }))).toBe(false);\n+    expect(handle.granted(request('/main.js', { cookie: `__Host-sandbox_access=${value}` }))).toBe(true);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "공개/초대 다중 사용자에 대해 session·identity·draft/confirm/equip·quota·collection 격리와 동시성 검증이 선행되어야 한다.",
+            "status": "out_of_scope",
+            "rationale": "Cookie lookup changes do not implement visitor isolation or exercise concurrent visitor sessions.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+            "status": "out_of_scope",
+            "rationale": "The changes apply to the HTTP sandbox. The local headless creation and combat paths are outside the diff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 sandbox 모드에서 첫 화면→빠른 스킬 제작(직접 입력/폼 및 자연어)→읽어볼 수 있는 스킬 설명·위력/쿨/마나→장착→직접 전투의 짧은 흐름.",
+            "status": "out_of_scope",
+            "rationale": "The PR changes cookie handling and leaves the trial's skill creation and combat flow outside its scope.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 34082,
+    "uncachedInputTokens": 16290,
+    "cachedInputTokens": 17792,
+    "outputTokens": 1600,
+    "totalTokens": 35682,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.054276,
+    "latencyMs": 22878,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

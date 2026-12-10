@@ -1,0 +1,492 @@
+{
+  "prNumber": 677,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:53:23.891Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #677 implements Stage M1 by removing unused generation and evaluation paths, replacing the NL B0 byte snapshot with contract checks, simplifying Core CI, and moving exhaustive crafting and statistical suites to nightly CI. The review uses the PR-time issue index. The supplied issue bodies for #662–#674 contain only `undefined`, some other issue files contain later updates, and pr.diff ends before the generation, routing-script, and test hunks. The PR context describes those changes, and the citations below use only visible diff lines.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:674",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Stage M1 advances the explicitly linked review tracker.",
+        "requirements": [
+          {
+            "requirementQuote": "[Review 00] Executive Summary & Tracking Index — RPG 스킬 및 가치 평가 시스템 독립 감사 최종 보고서",
+            "status": "partially_met",
+            "rationale": "The PR implements one stage of the linked review program. The issue snapshot supplies only the title for assessment.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"gen:golden\": \"tsx scripts/generation-golden/cli.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+name: Nightly Exhaustive & Statistical Validation",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Reconcile the remaining review stages and their acceptance evidence against the complete tracker body."
+        ]
+      },
+      {
+        "backlogId": "issue:662",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.86,
+        "summary": "The explicitly linked first-principles review receives an M1 implementation contribution.",
+        "requirements": [
+          {
+            "requirementQuote": "[Review 01] First-Principles Design — 기존 구현 독립적 요구사항 및 초기 설계 가설",
+            "status": "uncertain",
+            "rationale": "The PR replaces legacy entry points and validation machinery. The issue snapshot provides no design requirements beyond the title.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"demo:skill-creation\": \"tsx demo/skill-creation/server.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Check outstanding design hypotheses and acceptance requirements against the complete issue body."
+        ]
+      },
+      {
+        "backlogId": "issue:665",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.85,
+        "summary": "M1 removes legacy Intent3 and skill-agent entry points and updates NL regression coverage.",
+        "requirements": [
+          {
+            "requirementQuote": "[Review 04] AI, LLM & JEV Integration Review — 자연어 해석 적합성 및 파이프라인 재설계",
+            "status": "partially_met",
+            "rationale": "The CLI removal shows progress on pipeline cleanup. The review's full redesign and validation criteria are unavailable in the supplied body.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"eval:intent3\": \"tsx scripts/skill-agent/intent3/run.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify the remaining NL and JEV pipeline criteria against the complete review."
+        ]
+      },
+      {
+        "backlogId": "issue:669",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "M1 directly changes the testing and CI architecture tracked by Review 08.",
+        "requirements": [
+          {
+            "requirementQuote": "[Review 08] Verification, Testing & CI Architecture Review — 검증 타당성 및 CI 재설계",
+            "status": "partially_met",
+            "rationale": "The simplified gate and nightly matrices are implemented. The full review criteria and a successful nightly execution are absent from the supplied evidence.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "+    needs: [scope, docs, quick, core-regression, integration, balance]",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+          - craft-sweep-1",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify remaining review criteria and obtain execution evidence for the relocated nightly suites."
+        ]
+      },
+      {
+        "backlogId": "issue:672",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Stage M1 is one step in the migration roadmap.",
+        "requirements": [
+          {
+            "requirementQuote": "[Review 11] Step-by-Step Migration Roadmap — 독립 실행 및 검증 가능한 단계별 전환 계획",
+            "status": "partially_met",
+            "rationale": "The workflow and entry-point changes implement M1. The supplied roadmap body does not enumerate the other stages or their gates.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+  workflow_dispatch:",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "knip.jsonc",
+                "diffSnippet": "-    \"demo/skill-creation/server.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Track and independently verify subsequent stages using the complete roadmap."
+        ]
+      },
+      {
+        "backlogId": "issue:89",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "M1 removes legacy generation consumers. The issue's later note attributes removal of the duplicate canonicalization paths to M1 and M2 together.",
+        "requirements": [
+          {
+            "requirementQuote": "의미가 같은 쌍만 병합한다.",
+            "status": "partially_met",
+            "rationale": "The visible deletion removes an old interpretation/orchestration consumer. PR_CONTEXT.md also lists removal of the ORCH.1 executor. The supplied diff does not show consolidation or removal of the named canonicalizer pairs.",
+            "citations": [
+              {
+                "filePath": "demo/skill-creation/server.ts",
+                "diffSnippet": "-import { createLegacyExperimentServer } from './legacy-experiment/server.js';",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "출력이 같은지(canonical JSON 동일, 오류 코드·순서 동일) 확인한다.",
+            "status": "uncertain",
+            "rationale": "The PR validation summary does not give canonical JSON and error-order parity evidence for the surviving validators.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the named duplicate paths and shared primitives after M2 and account for surviving validator overlap and output parity."
+        ]
+      },
+      {
+        "backlogId": "issue:407",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "M1 removes obsolete Ollama-related demo and evaluation consumers. PR_CONTEXT.md records that the Ollama Cloud adapter and its tests move to llm-adapter.",
+        "requirements": [
+          {
+            "requirementQuote": "Ollama adapter, 계정 풀, 인증키 로더, endpoint, 옵션/환경변수/설정 예시, live CLI 분기, 미사용 프롬프트 및 활성 문서 제거.",
+            "status": "partially_met",
+            "rationale": "Legacy model and agent commands disappear while shared adapters are retained.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"model:test:probe\": \"tsx scripts/model-test/probe.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"agent:run\": \"tsx scripts/skill-agent/run-cli.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit active provider, credentials, CLI and trace consumers. Remove remaining Ollama execution paths, preserve provider-neutral and JEV/Gemini contracts, and verify reference cleanup and regression coverage."
+        ]
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "M1 prunes legacy solver consumers and golden entry points while retaining component-native SOL.2.",
+        "requirements": [
+          {
+            "requirementQuote": "호출/소비자 census와 구 탐색의 삭제·축소·유지 근거, 실제 코드/entrypoint/fixture 정리, 공통 권위 이관 완료 여부를 기록.",
+            "status": "partially_met",
+            "rationale": "Legacy entry-point pruning is visible. PR_CONTEXT.md attributes generation removal to SOL.1 and lists a modified SOL.2 test.",
+            "citations": [
+              {
+                "filePath": "knip.jsonc",
+                "diffSnippet": "-    \"scripts/generation-golden/cli.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "knip.jsonc",
+                "diffSnippet": "-    \"demo/skill-creation/server.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Inventory active crafting consumers, profile and reduce remaining SOL.2 search, coordinate shared authorities, and verify before/after cost and product parity."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "The legacy demo entry point is removed, narrowing the entry-point surface.",
+        "requirements": [
+          {
+            "requirementQuote": "사용하지 않는 중복 export/별칭/legacy root 진입점 정리.",
+            "status": "partially_met",
+            "rationale": "The legacy server alias is removed. PR_CONTEXT.md lists an additional root barrel change, whose hunk is outside the supplied diff.",
+            "citations": [
+              {
+                "filePath": "demo/skill-creation/server.ts",
+                "diffSnippet": "-export const createDemoServer = createLegacyExperimentServer;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the public and host consumer census, settle execution and appraisal ownership, and verify the remaining boundaries and product parity."
+        ]
+      },
+      {
+        "backlogId": "issue:405",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "M1 changes the progressive validation policy and preserves required-job failure handling. The snapshot's later tracker consolidation follows separate work.",
+        "requirements": [
+          {
+            "requirementQuote": "aggregate gate 판정(성공/실패/scope 실패)",
+            "status": "met",
+            "rationale": "The replacement gate explicitly checks scope and selected job outcomes.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "+          if [ \"${{ needs.scope.result }}\" != \"success\" ]; then",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "+              if [ \"$result\" != \"success\" ]; then",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 운영/승격 및 전체 비용 측정",
+            "status": "not_met",
+            "rationale": "The force-full route and nightly split change runner workload. The supplied evidence has no measured savings or promotion validation.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "+            node scripts/ci/change-scope.mjs --force-full --github-output \"$GITHUB_OUTPUT\"",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Validate operating and promotion behavior and measure runner cost under the successor trackers named in the issue."
+        ]
+      },
+      {
+        "backlogId": "issue:113",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.87,
+        "summary": "M1 changes offline NL coverage and retires old evaluation commands.",
+        "requirements": [
+          {
+            "requirementQuote": "offline deterministic pipeline regression, recorded model replay, 실제 live model generalization을 명확히 분리해 보고한다.",
+            "status": "partially_met",
+            "rationale": "PR_CONTEXT.md describes current-prompt and semantic invariance checks replacing snapshot reconstruction. The visible diff confirms retirement of the legacy evaluator command.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"agent:evaluate\": \"tsx scripts/skill-agent/evaluate-cli.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify holdout independence, recorded replay and live multi-turn generalization, critical failures, reproducibility metadata, and current release-gate evidence."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.99,
+        "summary": "Repository instructions prescribe removed test commands and describe retired post-merge evidence reuse.",
+        "requirements": [
+          {
+            "requirementQuote": "`npm run test:golden-regression` for generation-golden Vitest contract/regression coverage;",
+            "status": "not_met",
+            "rationale": "The command and its tier were removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:golden-regression\": \"node scripts/ci/run-tier.mjs golden\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`npm run test:full` additionally runs `test:external`.",
+            "status": "not_met",
+            "rationale": "Both commands were removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:full\": \"npm run test:mandatory && npm run test:external\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "When the merged tree equals a PR head that passed a broad Core CI run, the post-merge `master` run skips its tiers.",
+            "status": "not_met",
+            "rationale": "Pushes now take the force-full classifier path.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "+          if [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ] || [ \"${{ github.event_name }}\" = \"push\" ]; then\n+            node scripts/ci/change-scope.mjs --force-full --github-output \"$GITHUB_OUTPUT\"",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Remove retired Golden, External, Full, skill-agent and model-test instructions and update post-merge guidance."
+        ]
+      },
+      {
+        "backlogId": "doc:docs/testing-policy.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.99,
+        "summary": "The visible testing policy still lists deleted tiers and obsolete Expensive CI routing.",
+        "requirements": [
+          {
+            "requirementQuote": "`test/generation-golden/**` Vitest contract/regression coverage",
+            "status": "not_met",
+            "rationale": "The Golden tier command was removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:golden-regression\": \"node scripts/ci/run-tier.mjs golden\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Only the few `test/skill-agent/**` files that load the untracked semantic-corpus package",
+            "status": "not_met",
+            "rationale": "The External tier command was removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:external\": \"npm run test:external:preflight && node scripts/ci/run-tier.mjs external\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "The Core Regression and Expensive CI matrices take their shards from the scope job",
+            "status": "partially_met",
+            "rationale": "The nightly workflow explicitly lists the sampled-field matrix and owns the Expensive base job.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+          - sampled-field-1",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+        run: npm run test:expensive:base",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Refresh tier membership, mandatory-suite composition, phase commands, deleted test references, and CI routing. Inspect the portion of the policy omitted from the snapshot."
+        ]
+      },
+      {
+        "backlogId": "doc:README.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.92,
+        "summary": "The root README still presents Golden and model/corpus validation as current repository categories.",
+        "requirements": [
+          {
+            "requirementQuote": "solver, simulation, integration, golden, model/corpus, Monte-Carlo 변경은 각각 추가 tier 또는 phase-specific validator가 필요하다.",
+            "status": "partially_met",
+            "rationale": "The Golden and external corpus commands cited by the governing policy are removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"gen:golden\": \"tsx scripts/generation-golden/cli.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"agent:corpus:validate\": \"tsx scripts/skill-agent/corpus-validate-cli.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Align the README's validation examples with the surviving tiers and phase commands."
+        ]
+      },
+      {
+        "backlogId": "doc:docs/operations/macos-lima-self-hosted-runner.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.99,
+        "summary": "The runner guide describes a same-repository PR restriction that Core CI removes.",
+        "requirements": [
+          {
+            "requirementQuote": "Workflow jobs reject pull requests whose head repository is not `enu3379/rpg`.",
+            "status": "not_met",
+            "rationale": "The scope predicate drops the head-repository condition while retaining configurable runner labels.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'labeled' || github.event.label.name == 'ci:run') && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ci:run')))",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify and document the enforced PR trust boundary for persistent runners and include the nightly workflow's runner selection."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Verify the trusted-branch restriction for persistent Core CI runners",
+        "reason": "Core CI removes its explicit same-repository predicate while keeping configurable runner labels. Verify that the repository's enforced runner policy matches the documented isolation boundary and restore an explicit guard if needed.",
+        "relatedBacklogIds": [
+          "doc:docs/operations/macos-lima-self-hosted-runner.md"
+        ],
+        "citations": [
+          {
+            "filePath": ".github/workflows/core-ci.yml",
+            "diffSnippet": "-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'labeled' || github.event.label.name == 'ci:run') && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ci:run')))",
+            "kind": "config_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 382515,
+    "uncachedInputTokens": 51251,
+    "cachedInputTokens": 331264,
+    "outputTokens": 5848,
+    "totalTokens": 388363,
+    "toolCalls": 7,
+    "turns": 1,
+    "estimatedCostUsd": 0.314918,
+    "latencyMs": 80369,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "pr": 914,
+  "mergeSha": "31e733798e747ca3c2bcd46ec9a92c831d080c09",
+  "mergedAt": "2026-12-10T09:38:56Z",
+  "condition": "TOBE_C3b_hybrid_gate_on",
+  "timing": "retrospective (머지 4.6시간 뒤 생성, F01 AS-IS와 동일 스냅샷)",
+  "system": {
+    "captureAt": "2026-12-10T14:16:24Z",
+    "c3bStartedAt": "2026-12-10T14:16:41Z",
+    "c3bEndedAt": "2026-12-10T14:17:16Z",
+    "reportGeneratedAt": "2026-12-10T14:17:16.895Z",
+    "tokens": {
+      "inputTokens": 42424,
+      "uncachedInputTokens": 42424,
+      "cachedInputTokens": 0,
+      "outputTokens": 2710,
+      "totalTokens": 45134,
+      "toolCalls": 0,
+      "turns": 1,
+      "estimatedCostUsd": 0.106528,
+      "latencyMs": 35250,
+      "provider": "codex2-cli",
+      "model": "gpt-6.2-sol"
+    },
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "low"
+  },
+  "frozenVersionCheck": {
+    "gitHead": "dc1c098026b0c39e6a4809b7cea190e478f29e54",
+    "freezeManifestFilesVerified": 48,
+    "sha256Mismatches": 0,
+    "verifiedAt": "2026-12-10T14:30:55Z"
+  },
+  "retrieval": {
+    "openIssues": 77,
+    "candidatesRetrieved": 14,
+    "decisionsEmitted": 3
+  },
+  "perCandidate": [
+    {
+      "target": "issue:146",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:913",
+      "systemDecision": "NO_ACTION",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:143",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:410",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:805",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:685",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:421",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:773",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:823",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:725",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/agent-coordination.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/testing-policy.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/development-workflow.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:AGENTS.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    }
+  ],
+  "newFollowUps": [
+    {
+      "title": "Make the CAST_NEAREST cooldown variant observable in the six-arm E2E",
+      "reason": "The analysis plan includes a cooldown variant, but the reported CAST_NEAREST run never cast it a second time. Use a scenario and variant that produce repeated casts, then verify the realized cast interval and the one-parameter check.",
+      "relatedBacklogIds": [
+        "issue:146"
+      ],
+      "citations": [
+        {
+          "filePath": "scripts/research/runner/specs/e2e-six-arms.analysis.json",
+          "diffSnippet": "+    \"area-burst.cooldown\": { \"base\": \"area-burst\", \"parameter\": \"cooldown\" },",
+          "kind": "config_change",
+          "verified": true,
+          "verificationNote": "Verified exact hunk match in 'scripts/research/runner/specs/e2e-six-arms.analysis.json'."
+        },
+        {
+          "filePath": "scripts/research/runner/analyze.ts",
+          "diffSnippet": "+  readonly cooldownTicksBySeed: readonly (number | null)[];",
+          "kind": "code_change",
+          "verified": true,
+          "verificationNote": "Verified exact hunk match in 'scripts/research/runner/analyze.ts'."
+        }
+      ]
+    }
+  ],
+  "userReview": {
+    "presentedAt": "2026-12-10T14:30:55Z",
+    "responseReceivedAt": "2026-12-10T14:34:18Z",
+    "responseReceivedAtNote": "사용자 메시지를 Claude가 처리 시작한 시각. 실제 전송 시각보다 약간 늦을 수 있음",
+    "elapsedToApprovalSeconds": 203,
+    "interventions": 1,
+    "items": [
+      {
+        "target": "#146",
+        "kind": "judgment",
+        "system": "KEEP_OPEN_PARTIAL",
+        "judgmentApproved": true,
+        "userCorrectionNeeded": false
+      },
+      {
+        "target": "#421",
+        "kind": "judgment",
+        "system": "KEEP_OPEN_PARTIAL",
+        "judgmentApproved": true,
+        "userCorrectionNeeded": false
+      },
+      {
+        "target": "#913",
+        "kind": "judgment",
+        "system": "NO_ACTION",
+        "judgmentApproved": true,
+        "userCorrectionNeeded": false,
+        "condition": "기존 이슈를 열린 상태로 유지한다는 전제"
+      },
+      {
+        "target": "new follow-up: CAST_NEAREST cooldown variant observable",
+        "kind": "followUpProposal",
+        "approvedAsCandidate": true,
+        "creationApproved": false,
+        "reason": "기존 이슈와의 중복 여부 미검증, 실제 생성 보류"
+      },
+      {
+        "target": "gh issue comment 146",
+        "kind": "actionPlan",
+        "actionPlanApproved": false,
+        "actuallyExecutable": false,
+        "reason": "본문 문장 절단"
+      },
+      {
+        "target": "gh issue comment 421",
+        "kind": "actionPlan",
+        "actionPlanApproved": false,
+        "actuallyExecutable": false,
+        "reason": "본문 문장 절단"
+      }
+    ],
+    "decisionMissingCandidatesRecordedAsIs": 11
+  },
+  "actualGithubChanges": 0,
+  "approvedActionsRecorded": []
+}

@@ -1,0 +1,91 @@
+{
+  "prNumber": 853,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:40:12.364Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #853 changes the micro-probe pricing regression test from elapsed wall time to per-call process CPU time. It preserves the 500 fixed-seed samples, functional assertions, and strict p95 < 25 ms limit. The supplied snapshot records a successful Dev CI Gate and same-revision local measurements. CI runner CPU p95 values were not collected.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.97,
+        "summary": "The revised test keeps the original coverage and threshold. The PR's recorded experiments distinguish runner contention from an injected increase in pricing work.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "The diff preserves RNG seed 3801, the 500-iteration loop, and all functional assertions. Only the timing collection and its final assertion change.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   const rng = new Rng(3801);\n   const { contexts, peakRisk } = BalanceTableV2;\n-  const latencies: number[] = [];\n+  const cpuMs: number[] = [];\n   let observedOcclusion = false;\n \n   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "met",
+            "rationale": "The diff measures the process CPU delta around each pricing call, combines user and system time in milliseconds, and applies the same p95 cutoff. The PR body defines the Vitest forks environment, includes cold calls without a separate warmup, and reports repeated same-revision measurements in isolation and under load from 24 busy processes.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    const start = performance.now();\n+    const before = process.cpuUsage();\n     const price = valuateCanonicalSkill(skill, { intrinsicMagicSource: {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    latencies.push(performance.now() - start);\n+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-  latencies.sort((a, b) => a - b);\n-  expect(latencies[Math.ceil(latencies.length * 0.95) - 1]).toBeLessThan(25);\n+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "met",
+            "rationale": "Under contention, the PR reports wall p95 of 28.73–33.55 ms and CPU p95 of 7.60–7.83 ms. Injecting 30 ms of work per call raised CPU p95 to 38.235 ms and failed the assertion. The diff retains the 500 samples and strict 25 ms threshold and adds no retries.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    latencies.push(performance.now() - start);\n+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-  latencies.sort((a, b) => a - b);\n-  expect(latencies[Math.ceil(latencies.length * 0.95) - 1]).toBeLessThan(25);\n+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 197703,
+    "uncachedInputTokens": 22343,
+    "cachedInputTokens": 175360,
+    "outputTokens": 1804,
+    "totalTokens": 199507,
+    "toolCalls": 7,
+    "turns": 1,
+    "estimatedCostUsd": 0.146798,
+    "latencyMs": 33861,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

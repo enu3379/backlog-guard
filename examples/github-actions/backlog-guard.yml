@@ -1,0 +1,59 @@
+name: Backlog Guard (Read-Only Analysis)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+jobs:
+  analyze-backlog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Backlog Guard dependencies
+        run: npm ci
+
+      - name: Determine phase (pre-merge vs post-merge)
+        id: phase
+        run: |
+          if [ "${{ github.event.action }}" = "closed" ] && [ "${{ github.event.pull_request.merged }}" = "true" ]; then
+            echo "phase=post-merge" >> "$GITHUB_OUTPUT"
+          else
+            echo "phase=pre-merge" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Backlog Guard (strictly read-only analysis)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          npx tsx src/cli.ts analyze-pr \
+            --pr "${{ github.event.pull_request.number }}" \
+            --phase "${{ steps.phase.outputs.phase }}" \
+            --provider "${{ env.OPENAI_API_KEY != '' && 'openai' || 'deterministic-only' }}" \
+            --out-json backlog-guard-report.json \
+            --out-md backlog-guard-report.md
+
+      - name: Publish job summary
+        run: cat backlog-guard-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload structured report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backlog-guard-pr-${{ github.event.pull_request.number }}-${{ steps.phase.outputs.phase }}
+          path: |
+            backlog-guard-report.json
+            backlog-guard-report.md

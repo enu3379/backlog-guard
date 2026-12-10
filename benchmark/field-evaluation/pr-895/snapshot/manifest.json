@@ -1,0 +1,21 @@
+{
+  "count": 1,
+  "items": [
+    {
+      "number": 895,
+      "category": "field_eval",
+      "title": "Unify final skill validation and prevent unspent share refunds",
+      "mergedAt": "2026-12-10T15:05:12Z",
+      "baseRefName": "dev",
+      "changedFiles": 14,
+      "diffChars": 35173,
+      "openIssuesAtTime": 77,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        749,
+        748
+      ],
+      "file": "snapshots/pr-895.json"
+    }
+  ]
+}

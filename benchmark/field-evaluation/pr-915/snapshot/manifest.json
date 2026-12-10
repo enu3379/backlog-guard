@@ -1,0 +1,20 @@
+{
+  "count": 1,
+  "items": [
+    {
+      "number": 915,
+      "category": "field_eval",
+      "title": "[Research] 구조 Family 해시와 누수 방지 코퍼스 분할",
+      "mergedAt": "2026-12-10T14:23:27Z",
+      "baseRefName": "dev",
+      "changedFiles": 8,
+      "diffChars": 57906,
+      "openIssuesAtTime": 77,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        146
+      ],
+      "file": "snapshots/pr-915.json"
+    }
+  ]
+}

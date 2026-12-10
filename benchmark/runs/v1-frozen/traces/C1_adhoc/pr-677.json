@@ -1,0 +1,360 @@
+{
+  "prNumber": 677,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:31:16.209Z",
+  "promptChars": 77136,
+  "proposal": {
+    "prIntentSummary": "PR #677 implements Stage M1 by removing unwired generation and agent tooling, replacing the B0 byte snapshot with contract tests, and simplifying Core CI while moving exhaustive sweeps to a nightly workflow. The supplied record reports successful Core CI and focused validation. Review issue bodies are unavailable, the unified diff is truncated, and nightly execution is unverified.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:674",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR delivers the M1 cleanup stage of the linked audit program.",
+        "requirements": [
+          {
+            "requirementQuote": "Executive Summary & Tracking Index",
+            "status": "partially_met",
+            "rationale": "The PR explicitly links this tracker to Stage M1. The changes substantiate progress on that stage. The tracker body is unavailable, so its full completion criteria cannot be verified.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "Replaces PR budget and predecessor-evidence routing with change-scope.mjs.",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "Adds a separate workflow for exhaustive sweeps.",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Retain the tracker for the broader audit program and confirm its remaining milestones from the tracking index."
+        ]
+      },
+      {
+        "backlogId": "issue:662",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.91,
+        "summary": "The explicit reference links the cleanup to the design review. The supplied changes establish no disposition for the design requirements.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 구현 독립적 요구사항 및 초기 설계 가설",
+            "status": "uncertain",
+            "rationale": "The issue body is unavailable. Removing unwired generation code demonstrates cleanup, and the title alone does not identify a design requirement fulfilled by that cleanup.",
+            "citations": [
+              {
+                "filePath": "src/generation/candidate.ts",
+                "diffSnippet": "Removes the unwired SOL.1 candidate path, as described in the PR summary.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:672",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.88,
+        "summary": "M1 provides implementation and focused validation evidence for one migration stage.",
+        "requirements": [
+          {
+            "requirementQuote": "독립 실행 및 검증 가능한 단계별 전환 계획",
+            "status": "partially_met",
+            "rationale": "The legacy removals and CI changes form a discrete migration stage with reported successful Core CI and focused tests. The supplied title does not establish completion criteria for the full roadmap.",
+            "citations": [
+              {
+                "filePath": "scripts/ci/pr-budget-scope.mjs",
+                "diffSnippet": "Deletes the legacy PR budget scope classifier.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/nl-chat/b0-equivalence.test.ts",
+                "diffSnippet": "Replaces prompt-hash reconstruction with current-prompt contract, craftability, and semantic invariance checks, as described in the PR summary.",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Track the other migration stages and their verification evidence in the roadmap."
+        ]
+      },
+      {
+        "backlogId": "issue:669",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "M1 implements concrete test and CI redesign changes.",
+        "requirements": [
+          {
+            "requirementQuote": "검증 타당성 및 CI 재설계",
+            "status": "partially_met",
+            "rationale": "The PR simplifies PR scope selection, forces full Core CI scope on master pushes and manual dispatch, moves exhaustive shards to nightly, and replaces B0 snapshot reconstruction with contract checks. Core CI succeeded, and the supplied record contains no nightly run or complete review criteria.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "node scripts/ci/change-scope.mjs --force-full --github-output \"$GITHUB_OUTPUT\"",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "Adds a workflow for craft-sweep-* and sampled-field-* shards, as described in the PR summary.",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "test/nl-chat/b0-equivalence.test.ts",
+                "diffSnippet": "Replaces byte-snapshot surgery with current-prompt contract and semantic checks, as described in the PR summary.",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify a nightly exhaustive run and assess any remaining acceptance criteria against the full review issue."
+        ]
+      },
+      {
+        "backlogId": "issue:665",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.83,
+        "summary": "The PR removes an obsolete LLM generation pipeline while preserving shared adapters used by other callers.",
+        "requirements": [
+          {
+            "requirementQuote": "자연어 해석 적합성 및 파이프라인 재설계",
+            "status": "partially_met",
+            "rationale": "Removing the skill-agent and model-test paths simplifies the pipeline surface. Adapter moves and caller import updates preserve shared infrastructure. The focused tests provide contract evidence, with no live model accuracy evidence in the supplied record.",
+            "citations": [
+              {
+                "filePath": "scripts/model-test/probe.ts",
+                "diffSnippet": "Deletes the legacy model-test probe.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/llm-adapter/ollama-cloud.ts",
+                "diffSnippet": "Moves the shared adapter from scripts/skill-agent/adapter/ without content changes.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/nl-chat/run.ts",
+                "diffSnippet": "Updates adapter imports after the move.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Keep the review open for active-pipeline design and natural-language interpretation assessment."
+        ]
+      },
+      {
+        "backlogId": "issue:405",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "M1 retires major parts of the original W0–W5 routing machinery. The supplied December 5 note attributes tracker consolidation to the later dev/Candidate Gate arrangement.",
+        "requirements": [
+          {
+            "requirementQuote": "Contract-Oriented Testing & Progressive Validation",
+            "status": "partially_met",
+            "rationale": "The PR replaces the heuristic PR selector and removes shadow gates and previous-run evidence reuse. The supplied record does not establish Candidate Gate promotion coverage or measured cost savings.",
+            "citations": [
+              {
+                "filePath": "scripts/ci/shadow-gate.mjs",
+                "diffSnippet": "Deletes the shadow gate implementation.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "Removes the merged-PR and previous-head Core CI evidence lookup steps.",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Attribute promotion and cost measurement to the successor trackers named in the December 5 note."
+        ]
+      },
+      {
+        "backlogId": "issue:89",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "M1 removes legacy interpretation and orchestration entry points. The supplied closure note credits M1 and M2 jointly.",
+        "requirements": [
+          {
+            "requirementQuote": "generation 계층 canonicalize/validate primitive 중복 (interpretation ↔ orchestration, burst ↔ reference ↔ scaling-hook-policy)",
+            "status": "partially_met",
+            "rationale": "Deleting the unwired producer and executor contributes to retiring the old canonicalization paths. The supplied PR evidence does not establish removal of every duplicated primitive or the later shared validation state.",
+            "citations": [
+              {
+                "filePath": "src/generation/interpretation/producer.ts",
+                "diffSnippet": "Removes the unwired interpretation producer, as described in the PR summary.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/orchestration/execute.ts",
+                "diffSnippet": "Removes the unwired ORCH.1 executor, as described in the PR summary.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Credit the legacy-path retirement jointly with M2 #696 and track current validator authority under #748, as recorded in the December 5 note."
+        ]
+      },
+      {
+        "backlogId": "issue:407",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "M1 removes obsolete agent and model-test consumers while keeping the shared Ollama implementation.",
+        "requirements": [
+          {
+            "requirementQuote": "Ollama 잔여 제품/실험 코드 제거",
+            "status": "partially_met",
+            "rationale": "The deleted tooling reduces the legacy experiment surface. The shared Ollama adapter and environment loader explicitly survive the PR as unchanged moves.",
+            "citations": [
+              {
+                "filePath": "scripts/model-test/candidates.ts",
+                "diffSnippet": "Deletes the legacy model candidate catalog.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/llm-adapter/ollama-cloud.ts",
+                "diffSnippet": "Renamed from scripts/skill-agent/adapter/ollama-cloud.ts with +0/-0.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/llm-adapter/env.ts",
+                "diffSnippet": "Renamed from scripts/skill-agent/adapter/env.ts with +0/-0.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit and remove remaining Ollama consumers, configuration, and provider metadata under the December 5 Gemini scope."
+        ]
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.95,
+        "summary": "The deleted SOL.1 candidate path is adjacent to the issue. The active SOL.2 structural search and its cost remain separate work.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 제작 경로의 불필요한 구조 탐색 제거 및 비용 최적화",
+            "status": "not_met",
+            "rationale": "The PR describes the deleted SOL.1 code as unwired. The issue identifies active SOL.2 subset search and ranking in the general crafting path, with no corresponding solver change or performance evidence in the supplied PR context.",
+            "citations": [
+              {
+                "filePath": "src/generation/candidate.ts",
+                "diffSnippet": "Removes the unwired SOL.1 candidate path, as described in the PR summary.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit and measure the active structural search path under #409."
+        ]
+      },
+      {
+        "backlogId": "issue:113",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.82,
+        "summary": "The B0 rewrite improves deterministic evaluation coverage for the current prompt contract and craftability.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 모델 의미 정확성, 조합 일반화, multi-turn 및 실패 안전성 평가",
+            "status": "partially_met",
+            "rationale": "Current-prompt, example craftability, and semantic invariance checks provide deterministic regression evidence. The reported focused run supplies no live JEV or Gemini evaluation results.",
+            "citations": [
+              {
+                "filePath": "test/nl-chat/b0-equivalence.test.ts",
+                "diffSnippet": "Adds current-prompt contract, recipe/example craftability, and semantic invariance checks, as described in the PR summary.",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Evaluate live JEV and Gemini semantic accuracy, combination generalization, multi-turn behavior, and failure safety."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.98,
+        "summary": "The testing-policy read instruction still names three retired subsystems.",
+        "requirements": [
+          {
+            "requirementQuote": "Read `docs/testing-policy.md` before changing engine code, tests, CI, demo orchestration, generation-golden behavior, model-test behavior, or skill-agent behavior.",
+            "status": "partially_met",
+            "rationale": "The policy reference remains applicable to active engine, test, CI, and demo work. The named generation-golden, model-test, and skill-agent surfaces were removed, with shared adapter utilities moved separately.",
+            "citations": [
+              {
+                "filePath": "scripts/generation-golden/cli.ts",
+                "diffSnippet": "Deletes the generation-golden CLI.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/model-test/probe.ts",
+                "diffSnippet": "Deletes the model-test probe.",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/skill-agent/cli-args.ts",
+                "diffSnippet": "Deletes the skill-agent CLI arguments module.",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Remove the retired subsystem names from the policy-read instruction."
+        ],
+        "suggestedFollowUpTitle": "Update repository work instructions after M1 tooling removal",
+        "suggestedFollowUpReason": "The visible AGENTS.md instruction still lists the three removed validation and evaluation surfaces."
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Confirm which PRs can use the opt-in self-hosted Core CI runner",
+        "reason": "The new scope condition drops the same-repository head check. With self-hosted runner labels configured, fork PRs that GitHub permits to run can reach jobs that check out repository code and run npm ci. Confirm that the resulting eligibility matches the Lima runner's intended trust boundary.",
+        "relatedBacklogIds": [
+          "issue:669",
+          "doc:docs/operations/macos-lima-self-hosted-runner.md"
+        ],
+        "citations": [
+          {
+            "filePath": ".github/workflows/core-ci.yml",
+            "diffSnippet": "Removes github.event.pull_request.head.repo.full_name == github.repository and retains the RPG_CI_RUNNER_LABELS runner selection.",
+            "kind": "config_change"
+          },
+          {
+            "filePath": ".github/workflows/core-ci.yml",
+            "diffSnippet": "The scope job checks out the repository and runs npm ci.",
+            "kind": "config_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 45616,
+    "uncachedInputTokens": 27824,
+    "cachedInputTokens": 17792,
+    "outputTokens": 3711,
+    "totalTokens": 49327,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.094232,
+    "latencyMs": 45509,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

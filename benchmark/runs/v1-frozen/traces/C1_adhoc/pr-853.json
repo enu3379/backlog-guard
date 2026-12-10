@@ -1,0 +1,69 @@
+{
+  "prNumber": 853,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:26:08.682Z",
+  "promptChars": 101934,
+  "proposal": {
+    "prIntentSummary": "PR #853 changes the micro-probe regression test to measure process CPU time during pricing. It preserves the 500 fixed-seed samples, functional assertions, and strict p95 < 25 ms check. The Dev CI Gate passed. The supplied issue excerpt truncates its completion criteria, and the PR reports numeric CPU p95 results from local runs.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "The test now measures CPU consumed during pricing, excluding time spent waiting to be scheduled. Under local contention, wall-time p95 exceeded 25 ms while CPU p95 stayed below 8 ms. Injecting 30 ms of work per call raised CPU p95 to 38.2 ms and failed the assertion.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개",
+            "status": "met",
+            "rationale": "The test retains RNG seed 3801, the 500-iteration loop, and its functional assertions.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "const rng = new Rng(3801);\n  const { contexts, peakRisk } = BalanceTableV2;\n+  const cpuMs: number[] = [];\n   let observedOcclusion = false;\n\n   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "마이크로 프로브 시간 기준을 검증하는 재현 가능한 실행 경로를 마련한다",
+            "status": "met",
+            "rationale": "The test uses the delta in process user and system CPU time and retains the strict p95 < 25 ms threshold. The PR documents the focused Vitest command, forked execution environment, cold sampling, and local contention and regression-injection results.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const before = process.cpuUsage();",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 63602,
+    "uncachedInputTokens": 45810,
+    "cachedInputTokens": 17792,
+    "outputTokens": 712,
+    "totalTokens": 64314,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.106212,
+    "latencyMs": 12061,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

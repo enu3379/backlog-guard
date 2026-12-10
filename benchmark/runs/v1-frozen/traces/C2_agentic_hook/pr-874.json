@@ -1,0 +1,346 @@
+{
+  "prNumber": 874,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:47:54.050Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #874 completes the code cutover to AccountStore v4 for persistent game data. It deletes GameStore v3, moves shared advanced-workshop crafts into memory, rejects legacy v4 records at load, and normalizes displacement origins on new v4 writes. The supplied diff truncates after 260,000 characters. I cross-checked the local PR branch against the reported 87-file change and used only verbatim snippets from the supplied diff for citations. The PR reports a successful Dev CI Gate. The production-store copy and rollback were not exercised in this review.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The code removes the second persistent game store and several remaining v4 compatibility branches. The reported inventory covers production v4 counts and field checks, with production-copy compatibility and rollback still unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "partially_met",
+            "rationale": "The PR reports a read-only production v4 inventory. It does not establish complete coverage of sandbox, v3 and backup records. The diff identifies the retired v3 filename.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "-const STORE_FILE = 'store.json';",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "The v3 store and named v4 fallback branches are removed. The data prerequisite remains open for any sandbox or backup records outside the reported inventory.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "-export class GameStore {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "-  const acquiredItems = v.acquiredItems === undefined ? [] : list(v.acquiredItems, parseWeapon);\n+    const acquiredItems = list(v.acquiredItems, parseWeapon);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "필요 데이터는 일회성 offline migration 및 백업/검증 후 runtime 호환을 제거하는 방안 우선.",
+            "status": "uncertain",
+            "rationale": "The PR proposes archiving v3 files. The need for any offline migration depends on the remaining inventory and owner decision.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "-      const store = await GameStore.open(join(options.directory, 'skills'), { initialize: true });\n-      const path = join(options.directory, 'identity.json');",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 pricing stamp 및 미래 버전 거절은 유효하면 보존.",
+            "status": "met",
+            "rationale": "The current v4 contract requires the craft's own pricing stamp and retains the future-version guard.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+  const s = record(raw, ['id', 'name', 'definition', 'craftWeaponId', 'pricingModel']);\n+  if (!isPricingModelId(s.pricingModel)) invalid('invalid pricing model');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-store.ts",
+                "diffSnippet": "     if (typeof v.version === 'number' && v.version > VERSION) throw new Error('newer account store version');",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "stage boundary 재진입, 보상 원자성, 계정 격리, 저장/로드/회귀 및 rollback 검증.",
+            "status": "partially_met",
+            "rationale": "The changes cover the current checkpoint path and update store and isolation regressions. The reported suite results do not supply a cutover and rollback rehearsal with a representative production copy.",
+            "citations": [
+              {
+                "filePath": "src/game/account-run-domain.ts",
+                "diffSnippet": "+  run.position = copyAccountData(next.position); run.state = copyAccountData(run.offer!.state);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/demo/game-google-store.test.ts",
+                "diffSnippet": "+    await expect(AccountStore.open(directory)).rejects.toThrow(/duplicate account identity/);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "기존 저장 데이터의 자동 변경은 승인되지 않았습니다.",
+            "status": "partially_met",
+            "rationale": "The PR removes legacy field and username rewrites and introduces no automatic repricing. The v4 loader still persists when skill reconciliation changes the store, so that existing behavior needs to be reconciled with the wording of the owner policy.",
+            "citations": [
+              {
+                "filePath": "src/game/account-store.ts",
+                "diffSnippet": "-      if (changed) await store.persist(accounts);\n+      if (reconciled) await store.persist(accounts);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`AccountStore`(v4)와 `GameStore`(v3)가 동일한 저장 스킬 마이그레이션·가격 스탬프·`reconcilePricing` 경로를 공유(단, 기존 저장 데이터 정책은 소유자 승인 원칙 유지).",
+            "status": "out_of_scope",
+            "rationale": "The two-store requirement loses its premise when v3 is deleted. The earlier reconcilePricing success and outcome tests concern the repricing mechanism retired in #873. The applicable owner constraint on automatic changes remains open above.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "--- a/src/game/store.ts\n+++ /dev/null",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "map-v1은 실제 맵에서 쓰이므로 이 작업에서 삭제하지 않는다.",
+            "status": "met",
+            "rationale": "The changed-file list shows no map removal, and the strict run schema continues to require mapVersion.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+    const v = record(raw, ['id', 'characterId', 'revision', 'status', 'phase', 'seed', 'mapVersion', 'rulesVersion', 'entry', 'library', 'position', 'floorAttemptId', 'stageAttemptId', 'state', 'growth', 'mastery', 'characterXpRemainderUnits', 'settlementLevel', 'rewards', 'offer', 'selections', 'acquiredItems', ...(raw !== null && typeof raw === 'object' && 'build' in raw ? ['build'] : [])]);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the owner-approved schema inventory for legacy sandbox stores and backups. Decide whether any retained data needs offline migration or archival.",
+          "Open a representative production copy and verify stage re-entry, reward atomicity, account isolation and backup restoration or rollback.",
+          "Confirm whether existing v4 skill reconciliation writes are permitted under the owner's automatic-change policy.",
+          "Record the #748 handoff for the legacy effect-tree helper, authoring slope fallback and obsolete migration diagnostic."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes V2 from persisted library envelopes. The broader CastPlan authority audit and the three explicitly handed-off legacy cleanups remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "AccountStore now accepts only V3 library definitions. This narrows the persistence boundary without establishing a single authority for authoring, measurement and execution.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+    || definition.schemaVersion !== 'canonical-skill-v3') return invalid('invalid canonical definition');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/composite-cutover.test.ts",
+                "diffSnippet": "+    await expect(roundTrip([v2()])).rejects.toThrow(/invalid canonical definition/);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 dev에서 재현 및 분류, 타입/런타임 경계 테스트, 올바른 플랜과 거절 플랜 양방향 회귀, 저장/로드/craft/가격/실행 parity, 동일 시드 deterministic 결과.",
+            "status": "partially_met",
+            "rationale": "The V3 round-trip and V1/V2 refusal tests cover a persistence boundary. They do not classify the 242 reported cases or establish the requested cross-path parity and determinism.",
+            "citations": [
+              {
+                "filePath": "test/composite-cutover.test.ts",
+                "diffSnippet": "     expect(restored[0]).toEqual(degenerate);\n     expect(restored[1]).toEqual(composite);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Map the validation, measurement and cast call graphs, classify the reported cases, and verify fail-closed behavior and same-seed parity.",
+          "Resolve the lifecycle and event authority audit, EVERY_N bounds, DASH classification and tactical-only validation.",
+          "Convert fixtures off legacy-effect-tree, remove LEGACY_AUTHORING_DAMAGE_SLOPE and update the retired migration diagnostic and quarantine assertion."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Shared-mode advanced crafts stop writing persistent game data, and the advanced equip route is removed. Shared-mode workshop state still uses a common owner key.",
+        "requirements": [
+          {
+            "requirementQuote": "sandbox에서 던전 진행·보상 정산·성장/숙련 파밍·실제 계정 스킬 저장 및 운영 기능을 필수 사용자 흐름에서 제외.",
+            "status": "partially_met",
+            "rationale": "The advanced-workshop write now uses an in-memory collection in shared mode and the account library in account mode. The wider route, WebSocket, growth and settlement checks remain.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "+      if (store) await store.saveCraftedSkill(id, skill, current.weaponId);\n+      else sessionSkills.set(id, [...ownedSkills(id), structuredClone(skill)]);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현재 shared advanced workshop identity를 그대로 공개하지 않는다.",
+            "status": "not_met",
+            "rationale": "The persisted shared identity is gone, but the host passes its common anonymous owner key to the workshop. Moving that collection into memory does not provide visitor isolation.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "+          const accountId = owner;\n+          const character = () => workshop.character(accountId);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify visitor-specific identity, drafts, confirms, collections, quotas and concurrent use.",
+          "Finish sandbox route and WebSocket mutation checks, browser smoke, headless workflow validation, and release and cost decisions."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Both duplicate root exports of GameStore are removed. The rest of the public and internal API boundary work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "사용하지 않는 중복 export/별칭/legacy root 진입점 정리.",
+            "status": "partially_met",
+            "rationale": "Both root GameStore exports are removed. The same hunks retain game/model and game/auth exports, and the wider aliases and exposed internals remain for review.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": " export * from './game/model.js';\n-export * from './game/store.js';\n export * from './game/auth.js';",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit the remaining root exports, aliases and actual consumers, and verify the public create/load/appraise/execute boundary.",
+          "Verify appraisal authority, live-character weapon binding, and production-entrypoint parity."
+        ]
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The NL confirmation flow replaces its legacy CharacterService dependency with a workshop acquisition interface. The intent and numerical construction redesign remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "중복/레거시 경로는 실제 호출자 이관 후 제거.",
+            "status": "partially_met",
+            "rationale": "Confirmation is migrated to the workshop interface and the old service is deleted. This completes one persistence dependency cutover within the broader NL pipeline.",
+            "citations": [
+              {
+                "filePath": "src/nl/chat-service.ts",
+                "diffSnippet": "-    const saved = await service.acquireSkill(accountId, revision, crafted.outcome.skill);\n+    const saved = await workshop.acquireSkill(accountId, revision, crafted.outcome.skill);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Map the NL input-to-save pipeline and implement deterministic intent and constraint handling.",
+          "Validate preview, confirm and revision flows across representative skills, holdouts, and latency and outcome measurements."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "V4 storage now requires and carries the craft's pricing-model identifier. Pricing, legality, UI expectations and runtime authority remain separate open work.",
+        "requirements": [
+          {
+            "requirementQuote": "held/비probe 및 legacy 비용이 동일 stamp로 기록/갱신되는지 저장·정산 경로 전수 확인.",
+            "status": "partially_met",
+            "rationale": "The v4 write requires the supplied craft stamp, and the read path rejects unrecognized stamp values. That establishes the storage contract but does not prove that every pricing producer supplies the correct identifier.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+  const s = record(raw, ['id', 'name', 'definition', 'craftWeaponId', 'pricingModel']);\n+  if (!isPricingModelId(s.pricingModel)) invalid('invalid pricing model');",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify stamp provenance across held, non-probe and other live craft paths.",
+          "Complete pricing, timing, legality, UI and execution parity and measure the remaining cost."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "Composite tests move off GameStore v3. The generated two-stage room test still exercises execution after restoration, but its changed setup does not itself exercise a real v4 disk round-trip.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The generated two-stage case retains restored loadout and execution assertions after migrating to a memory room. The complete mixed-stage production-host path still needs to be mapped or demonstrated.",
+            "citations": [
+              {
+                "filePath": "test/composite-generation-runtime-vertical-slice.test.ts",
+                "diffSnippet": "-    const reopened = await GameStore.open(directory);\n-    const restored = reopened.character(account.id);\n+    const revived = await reopenedRoom(service, account.id);\n+    const restored = revived.character(account.id);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Locate or verify a real v4 mixed-stage craft, disk round-trip and authoritative dungeon execution case.",
+          "Verify delayed origin and target behavior, sibling proc and budget boundaries, and stage attribution in replay and telemetry."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Restore a collection limit for shared advanced-workshop crafts",
+        "reason": "The retired CharacterService enforced MAX_SAVED_SKILLS. The replacement appends every successful anonymous craft to a process-lifetime collection with no collection limit or eviction. Repeated successful crafts can grow memory use and the returned collection over the lifetime of the server.",
+        "relatedBacklogIds": [
+          "issue:421",
+          "issue:750"
+        ],
+        "citations": [
+          {
+            "filePath": "src/game/character-service.ts",
+            "diffSnippet": "-      if (current.skills.length + current.quarantinedSkills.length >= MAX_SAVED_SKILLS) throw new Error('skill storage is full');",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "demo/combat-sandbox/advanced-host.ts",
+            "diffSnippet": "+      else sessionSkills.set(id, [...ownedSkills(id), structuredClone(skill)]);",
+            "kind": "code_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 632665,
+    "uncachedInputTokens": 58585,
+    "cachedInputTokens": 574080,
+    "outputTokens": 6127,
+    "totalTokens": 638792,
+    "toolCalls": 11,
+    "turns": 1,
+    "estimatedCostUsd": 0.453226,
+    "latencyMs": 86121,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

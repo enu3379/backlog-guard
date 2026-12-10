@@ -1,0 +1,106 @@
+{
+  "prNumber": 853,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:00:46.330Z",
+  "promptChars": 30751,
+  "proposal": {
+    "prIntentSummary": "PR #853 changes the micro-probe pricing test to measure per-call process CPU time. It preserves the 500 fixed-seed cases, functional assertions, and strict p95 limit of 25 ms. The Dev CI Gate passed.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "The revised timing test passed under CPU contention and failed when deliberate per-call work was injected. The merged PR passed the Dev CI Gate.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "The timing change preserves the fixed RNG seed, the 500-iteration loop, and the existing functional assertions.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   const rng = new Rng(3801);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "     expect(Number.isFinite(price.pricedValueH)).toBe(true);\n     expect(price.pricedValueH).toBeGreaterThan(0);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "     expect(peakRatio, `seed ${seed}`).toBeLessThan(2.28);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "met",
+            "rationale": "The PR specifies Vitest's default forks pool, the role of shard and runner contention, and a strict per-call process CPU p95 below 25 ms. Cold calls remain in the sample. The PR reports repeated runs on the same revision under isolated and contended conditions, and the Dev CI Gate passed. CI runner CPU p95 values were not recorded.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const before = process.cpuUsage();\n     const price = valuateCanonicalSkill(skill, { intrinsicMagicSource: {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  cpuMs.sort((a, b) => a - b);\n+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "met",
+            "rationale": "Local contention pushed wall-time p95 to 28.73–33.55 ms while CPU p95 stayed at 7.60–7.83 ms. The deliberate per-call workload raised CPU p95 to 38.2 ms and failed the unchanged 25 ms assertion. The sample count stayed at 500.",
+            "citations": [
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "   for (let seed = 0; seed < 500; seed++) {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "-    latencies.push(performance.now() - start);\n+    const spent = process.cpuUsage(before);\n+    cpuMs.push((spent.user + spent.system) / 1000);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/micro-probe-adversarial.test.ts",
+                "diffSnippet": "+  expect(cpuMs[Math.ceil(cpuMs.length * 0.95) - 1]).toBeLessThan(25);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 29558,
+    "uncachedInputTokens": 11766,
+    "cachedInputTokens": 17792,
+    "outputTokens": 1163,
+    "totalTokens": 30721,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.041732,
+    "latencyMs": 17775,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

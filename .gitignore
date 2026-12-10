@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+!benchmark/field-evaluation/pr-*/sealed-backlog-guard/*.log
+!benchmark/field-evaluation/pr-915/backlog-guard/*.log
+.env
+.env.*
+benchmark/raw-runs/
+benchmark/traces/
+coverage/

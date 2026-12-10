@@ -1,0 +1,159 @@
+{
+  "pr": 915,
+  "mergeSha": "6ff3a6f14c49c3890e8ef204adc5366203104ab9",
+  "mergedAt": "2026-12-10T14:23:27Z",
+  "condition": "TOBE_C3b_hybrid_gate_on",
+  "timing": "prospective",
+  "system": {
+    "captureStartedAt": "2026-12-10T14:27:24Z",
+    "snapshotDoneAt": "2026-12-10T14:28:13Z",
+    "c3bStartedAt": "2026-12-10T14:28:17Z",
+    "c3bEndedAt": "2026-12-10T14:28:41Z",
+    "llmLatencyMs": 24101,
+    "tokens": {
+      "inputTokens": 40981,
+      "uncachedInputTokens": 40981,
+      "cachedInputTokens": 0,
+      "outputTokens": 1068,
+      "totalTokens": 42049,
+      "toolCalls": 0,
+      "turns": 1,
+      "estimatedCostUsd": 0.090506,
+      "latencyMs": 24101,
+      "provider": "codex2-cli",
+      "model": "gpt-6.2-sol"
+    },
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "low"
+  },
+  "retrieval": {
+    "openIssues": 77,
+    "candidatesRetrieved": 13,
+    "retrievedCandidateIds": [
+      "issue:146",
+      "issue:488",
+      "issue:143",
+      "issue:820",
+      "issue:780",
+      "issue:14",
+      "issue:410",
+      "issue:5",
+      "issue:823",
+      "doc:docs/operations/agent-coordination.md",
+      "doc:docs/operations/development-workflow.md",
+      "doc:docs/testing-policy.md",
+      "doc:AGENTS.md"
+    ],
+    "decisionsEmitted": 1,
+    "candidatesWithoutDecision": 12
+  },
+  "systemDecisions": [
+    {
+      "target": "#146",
+      "action": "KEEP_OPEN_PARTIAL",
+      "confidence": 0.99,
+      "suggestedCommands": [
+        "gh issue comment 146 --repo enu3379/rpg --body \"PR #915 partially addressed this issue. Remaining: Replace the legacy hunt-specific CI checks with the applicable dungeon comparison checks, then remove the legacy workflow and reconcile candidate promotion selection, path matching\""
+      ]
+    }
+  ],
+  "observedLimitations": [
+    "후보 13건 중 1건만 판정 출력. 나머지 12건은 리포트에 판정 없음(명시적 NO_ACTION도 아님)",
+    "제안 gh comment 본문이 remainingWork 180자에서 잘림 (src/verifier/deterministic-gate.ts:91)",
+    "신규 문서 초안 생성·이슈 본문 갱신 초안 생성 기능 없음 (출력은 판정과 gh 명령 제안뿐)"
+  ],
+  "userReview": {
+    "presentedAt": "2026-12-10T14:29:03Z",
+    "responseReceivedAt": "2026-12-10T14:30:35Z",
+    "responseReceivedAtNote": "사용자 메시지를 Claude가 처리 시작한 시각(date 출력). 실제 전송 시각보다 약간 늦을 수 있음",
+    "elapsedToApprovalSeconds": 92,
+    "interventions": 1,
+    "items": [
+      {
+        "target": "#146",
+        "judgmentApproved": true,
+        "userCorrectionNeeded": false,
+        "actionPlanApproved": false,
+        "actionPlanRejectReason": "제안 코멘트 본문이 잘림",
+        "actuallyExecutable": false,
+        "executableNote": "명령은 문법상 실행 가능하나 본문이 문장 중간에 끊겨 게시 부적합"
+      }
+    ]
+  },
+  "actualGithubChanges": 0,
+  "frozenVersionCheck": {
+    "gitHead": "dc1c098026b0c39e6a4809b7cea190e478f29e54",
+    "freezeManifestFilesVerified": 48,
+    "sha256Mismatches": 0,
+    "verifiedAt": "2026-12-10T14:30:55Z"
+  },
+  "perCandidate": [
+    {
+      "target": "issue:146",
+      "systemDecision": "KEEP_OPEN_PARTIAL",
+      "decisionMissing": false
+    },
+    {
+      "target": "issue:488",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:143",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:820",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:780",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:14",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:410",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:5",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "issue:823",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/agent-coordination.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/operations/development-workflow.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:docs/testing-policy.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    },
+    {
+      "target": "doc:AGENTS.md",
+      "systemDecision": null,
+      "decisionMissing": true
+    }
+  ],
+  "approvedActionsRecorded": []
+}

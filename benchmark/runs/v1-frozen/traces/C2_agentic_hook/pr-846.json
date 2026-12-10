@@ -1,0 +1,491 @@
+{
+  "prNumber": 846,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:50:28.116Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #846 continues the TypeScript comment audit after #771 and lowers the comment cap from 7,739 to 6,377. It also includes targeted fixes to Combat Lab, valuation, calibration, saved skills, and the shared chat UI. The Dev CI Gate passed according to the PR snapshot. The supplied pr.diff ends partway through src/combat-lab/input-program.ts. I checked the remaining changes against the local merge commit, but citations quote only the supplied pr.diff. Issue #838 is absent from the supplied open-issue snapshot. The nine supplied repository docs had no drift attributable to this PR.",
+    "isAuditOrCommentOnlyPr": true,
+    "proposals": [
+      {
+        "backlogId": "issue:785",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The shared chat UI discards stale turns and requests cancellation for a first turn that completes after a restart. The Sandbox cancellation endpoint and host wiring are still open.",
+        "requirements": [
+          {
+            "requirementQuote": "샌드박스 UI에서 새 대화를 열면 확인 전 대화를 닫고, 같은 계정의 이전 세션은 이후 요청에서 `CHAT_SESSION_GONE`이 됩니다.",
+            "status": "partially_met",
+            "rationale": "The UI attempts cancellation. The changed paths do not implement Sandbox server-side session invalidation.",
+            "citations": [
+              {
+                "filePath": "src/browser/skill-chat-ui.ts",
+                "diffSnippet": "+        if (first) void this.host.api.cancel({ sessionId: turn.sessionId }).catch(() => undefined);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "취소를 반복해도 안전하고 이미 확정해 저장된 스킬을 유지합니다.",
+            "status": "not_met",
+            "rationale": "The client call does not establish repeated-cancel or saved-skill behavior in the Sandbox handler.",
+            "citations": [
+              {
+                "filePath": "src/browser/skill-chat-ui.ts",
+                "diffSnippet": "+        if (first) void this.host.api.cancel({ sessionId: turn.sessionId }).catch(() => undefined);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "새 대화와 취소 요청이 가까이 들어와도 취소는 대상 세션에만 적용되며, 이 순서를 실제 샌드박스 핸들러 테스트에서 검증합니다.",
+            "status": "partially_met",
+            "rationale": "The UI guards against a stale response and passes the old session ID to cancel. The required Sandbox handler race test remains open.",
+            "citations": [
+              {
+                "filePath": "src/browser/skill-chat-ui.ts",
+                "diffSnippet": "+      if (conversation !== this.conversationVersion) {\n+        if (first) void this.host.api.cancel({ sessionId: turn.sessionId }).catch(() => undefined);\n+        return;\n+      }",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Wire Sandbox cancellation to the chat service. Test CHAT_SESSION_GONE, repeated cancellation, preservation of confirmed skills, and a restart racing with cancellation in the actual Sandbox handler."
+        ]
+      },
+      {
+        "backlogId": "issue:844",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Failed batch placement preserves scheduled spawns. The narrow-arena search gap remains.",
+        "requirements": [
+          {
+            "requirementQuote": "위 입력에서 적이 합법 좌표에 배치되고 기존에 합법인 좌표는 그대로 유지됩니다.",
+            "status": "not_met",
+            "rationale": "The local merge diff retains the search strategy that misses the legal 3.35–3.40 m interval. The placement hunk is beyond the supplied truncation.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "다수 적은 같은 이동 벡터를 공유해 대형을 유지합니다. 각 피격 반경으로 실제 플레이어 거리와 경기장 경계를 검증합니다.",
+            "status": "partially_met",
+            "rationale": "The cohort translation and per-enemy checks are retained. Candidate generation still limits the positions those checks can consider.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "합법 좌표가 없는 사례는 기존 오류를 유지하며 예약 큐나 월드 상태를 변경하지 않습니다.",
+            "status": "partially_met",
+            "rationale": "The local merge diff defers consuming scheduled spawns until placement succeeds. The supplied diff omits the corresponding session and regression hunks.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 입력은 동일한 위치를 반환합니다. 좌표 원점, 경기장 가장자리와 비대칭 그룹을 회귀에 포함합니다.",
+            "status": "not_met",
+            "rationale": "The required placement regression set is still open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Fix candidate generation for the documented narrow arena. Test unchanged valid positions, shared cohort translation, per-enemy clearance, deterministic selection, asymmetric groups, and failure atomicity."
+        ]
+      },
+      {
+        "backlogId": "issue:845",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The Slow audit changes pair validation, reporting, and binomial edge cases. The conflicting-metric precedence remains.",
+        "requirements": [
+          {
+            "requirementQuote": "유의한 결과 차이와 공동 승리 TTK가 서로 다른 진영을 지지할 때 적용할 분류를 명시하고 코드와 테스트에 반영합니다.",
+            "status": "not_met",
+            "rationale": "The binomial edge-case fix changes probability calculation and leaves the conflict policy in classifyTrade in place.",
+            "citations": [
+              {
+                "filePath": "scripts/calibration/off-cal1-slow-outcome-stability.ts",
+                "diffSnippet": "+  if (p === 0 || n === 0) return k === 0 ? 1 : 0;\n+  if (p === 1) return k === n ? 1 : 0;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "위 두 입력은 진영 교환에 대응하는 결과를 반환합니다. 우세 판정을 쓰면 반대 진영의 우세로 바뀌고 중립 또는 별도 상충 판정을 쓰면 양쪽에서 같습니다.",
+            "status": "not_met",
+            "rationale": "The side-swap regression remains open.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "두 지표가 같은 진영을 지지하는 경우와 공동 승리 시드가 없는 경우의 기존 판정을 검증합니다. 보정 보고서에 영향이 있으면 기존 trial 자료로 재집계해 차이를 기록합니다.",
+            "status": "not_met",
+            "rationale": "The reported verification of existing outputs covers the audit changes. A report comparison for a new conflict policy remains open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Define a side-symmetric classification and test both swapped cases, agreement, and the absence of joint wins. Reaggregate existing trials if the policy changes reports."
+        ]
+      },
+      {
+        "backlogId": "issue:840",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "Excluding inapplicable statuses from valuation leaves the shared-power allocation failure open.",
+        "requirements": [
+          {
+            "requirementQuote": "0 적중과 0 감수성의 속박·기절·둔화 공유 요청이 유효한 수치 또는 명시적 불가 결과를 반환한다. 성공 결과의 모든 authored 수치와 가치, 피해 배율은 유한해야 한다.",
+            "status": "not_met",
+            "rationale": "The local merge diff does not add a zero-contact or zero-susceptibility guard to the shared CC inversion. The allocator hunk is beyond the supplied truncation.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "불가능한 배분에 대해 피해 몫이 있는 요청과 CC만 있는 요청을 구분하고, 기존의 미사용 위력 반환 또는 `NON_DAMAGE_SHARE_UNPAYABLE_WITHIN_LIMITS` 정책으로 일관되게 처리한다.",
+            "status": "not_met",
+            "rationale": "The allocator still needs to route these impossible requests through the refund or explicit failure policy.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "1틱을 살 수 있는 정상 요청, stated 수치, 서로 중첩되는 CC, 0에서 조금 벗어난 적중/감수성의 회귀를 검증한다.",
+            "status": "not_met",
+            "rationale": "The required allocator boundary regression set remains open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Handle all six zero-input cases at the allocator boundary and verify finite successful outputs, refund or refusal behavior, and the listed regressions."
+        ]
+      },
+      {
+        "backlogId": "issue:839",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The keyed timeline changes leave the cross-target shock-delay issue open.",
+        "requirements": [
+          {
+            "requirementQuote": "An action lock on the same explicit target removes only the pulses it covers.",
+            "status": "uncertain",
+            "rationale": "The relevant pricing hunk is beyond the supplied truncation. The local merge diff does not add a target-scoped regression.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "An action lock on a different target never changes that target's shock delay valuation.",
+            "status": "not_met",
+            "rationale": "The local merge diff does not carry target identity through the action-lock export consumed by shock pricing.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A multi-target fixture with locks on a strict subset of targets charges delay for the others.",
+            "status": "not_met",
+            "rationale": "The local merge diff does not add the subset regression.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "Preserve expiry-tick ordering, explicit shared-roll correlation and the established single-target valuation.",
+            "status": "uncertain",
+            "rationale": "Those are compatibility checks for the outstanding target-scoping fix.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Scope action-lock windows by target and verify single-target, cross-target, subset, expiry-tick, and shared-roll behavior."
+        ]
+      },
+      {
+        "backlogId": "issue:146",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The class-study comparison rejects more non-treatment input changes. The dungeon reproducibility and legacy CI work remains.",
+        "requirements": [
+          {
+            "requirementQuote": "같은 질문 내 동일 revision, 실제 정식 제작 스킬/가격 기준, 같은 비처리 입력(던전/seed/초기 성장·장비·숙련·자원·플레이 정책)으로 A/B 비교.",
+            "status": "partially_met",
+            "rationale": "The verifier now checks mismatched non-treatment inputs more strictly in the existing class-study comparison. The full dungeon A/B contract remains open.",
+            "citations": [
+              {
+                "filePath": "scripts/ci/verify-class-dominance-evidence.ts",
+                "diffSnippet": "+assert.throws(()=>verifyPairedInputs({profile:'baseline',seedBase:101,trials:2,cells:[base]},\n+ {profile:'candidate',seedBase:101,trials:2,cells:[changedAllocationArm]}),/non-treatment input mismatch/i);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "legacy 사냥 CLI 전용 검증이 더 이상 제품에 필요하지 않으면 전용 workflow/승격 gate를 제거하고, 남길 공통 입력/paired/replay 계약은 기존 적절한 Fast/Core/Integration 테스트의 작은 사례에 이관한다.",
+            "status": "not_met",
+            "rationale": "The PR strengthens the existing verifier while leaving the workflow and promotion gate in place.",
+            "citations": [
+              {
+                "filePath": "scripts/ci/verify-class-dominance-evidence.ts",
+                "diffSnippet": "+assert.throws(()=>verifyPairedInputs({profile:'baseline',seedBase:101,trials:2,cells:[base]},\n+ {profile:'candidate',seedBase:101,trials:2,cells:[changedAllocationArm]}),/non-treatment input mismatch/i);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit legacy hunt consumers and CI cost. Establish a small representative dungeon replay and paired comparison, migrate the reusable checks, and verify promotion behavior and before/after runner cost."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The shared chat UI and local authoring path improve. The full public Sandbox and local experiment acceptance work remains.",
+        "requirements": [
+          {
+            "requirementQuote": "사용자 격리: 게스트 세션/기존 auth 등 최소 방식을 비교하여 방문자별 skill/draft/session/confirm/collection 격리, 다른 사람 ID/토큰/링크/재요청 및 동시성 공격 테스트.",
+            "status": "partially_met",
+            "rationale": "The UI discards responses superseded by a session or conversation change. Server-side ownership, cancellation, and scenario expiry coverage remain open.",
+            "citations": [
+              {
+                "filePath": "src/browser/skill-chat-ui.ts",
+                "diffSnippet": "+      if (version !== this.host.sessionVersion() || conversation !== this.conversationVersion) return;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "기존 combat:lab run/replay/author/evaluate/stress 및 author-skill의 실제 동작과 현재 제품 스킬 작성 입력 호환 확인.",
+            "status": "partially_met",
+            "rationale": "The authoring command gains output-name validation. Product-authoring compatibility across the CLI suite remains to be established.",
+            "citations": [
+              {
+                "filePath": "scripts/skill-authoring-lab/request.ts",
+                "diffSnippet": "+    throw new UnsupportedAuthoringConfigError('config.name must be a single output filename stem');",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete visitor isolation and scenario expiry verification, public browser smoke and product-route boundary checks, and local CLI compatibility, parity, fixtures, and runbook."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "Valuation and saved-price fixes improve individual cases. The full pricing authority contract and orbit contact comparison remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "하나의 스킬 저작 타이밍 계약과 현재 원천 snapshot에 대한 resolved timing 계약.",
+            "status": "partially_met",
+            "rationale": "The local merge diff corrects delayed projectile valuation and saved zero-mana comparison. Neither hunk is present in the supplied pr.diff. The timing and pricing authority audit remains open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify single-authority behavior across pricing, legality, UI, runtime timing, and saved stamps. Resolve the analytic versus runtime orbit contact discrepancy and verify the supported measurement envelope."
+        ]
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The in-scope orbit pricing changes retain the window behavior reported by the issue.",
+        "requirements": [
+          {
+            "requirementQuote": "시간 프로필에 발동 시점이 다른 모든 연속 효과를 기록한다. 겹치는 구간의 합과 떨어진 구간 사이의 공백을 각각 보존한다.",
+            "status": "not_met",
+            "rationale": "The local merge diff does not replace flattened continuous windows with per-application intervals. The orbit pricing hunk is beyond the supplied truncation.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 시나리오의 버스트가 10, 15, 10이고 두 반복 프로필 모두 전체 적분이 20임을 테스트한다.",
+            "status": "not_met",
+            "rationale": "The required burst and integral regression remains open.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 취약 채널을 한 번 적용할 때, 지속형 피해를 반복 적용할 때, 가장 강한 상태만 적용하는 효과의 기존 결과를 검증한다.",
+            "status": "not_met",
+            "rationale": "The requested compatibility checks remain open.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Preserve separate continuous intervals for ordinary, held, and orbit applications. Verify overlap, gaps, integrals, peak windows, and existing single-source and strongest-source behavior."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "VFX regressions improve coverage for existing visual behavior. The poison-only profile gap and broader art acceptance remain.",
+        "requirements": [
+          {
+            "requirementQuote": "독 전용 투사체에서 원소 시각 프로필이 누락되는 재현을 확인했습니다.",
+            "status": "not_met",
+            "rationale": "The cue refactor still looks up a supplied visual profile. It does not generate the missing poison-only projectile profile.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-fact-cues.ts",
+                "diffSnippet": "+          const style = styleForProfileStage(event.visualProfileId, event.stageId);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실험실 테스트와 `npm run typecheck`가 통과한다.",
+            "status": "partially_met",
+            "rationale": "The PR reports passing typecheck and affected tests. The VFX changes do not establish the issue's visual capture and projectile acceptance cases.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "+      if (this.factCues.hasTrapVisualAt(item.profileId, item.stageId, world(item.x, item.y))) continue;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Provide a visual profile for poison-only projectiles and complete the remaining element, trail, and grayscale capture checks."
+        ]
+      },
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The issue records another core-shard timing failure during this PR. A passing final Dev Gate does not establish a repeatable measurement contract.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "The issue comment confirms that the 500-seed functional run reached the timing assertion. The timing test is absent from the changed-file list.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "not_met",
+            "rationale": "The additional core-shard sample records a failure and establishes no controlled measurement environment.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "not_met",
+            "rationale": "The reported sample leaves the cause of timing variation unresolved.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Run repeatable same-revision measurements under specified warmup and concurrency conditions to distinguish runner contention from a regression. Retain the 500 seeds and the 25 ms criterion."
+        ]
+      },
+      {
+        "backlogId": "issue:835",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The Lab telemetry cleanup retains the speed-threshold displacement estimate.",
+        "requirements": [
+          {
+            "requirementQuote": "A confirmed monster charge with zero player displacement contributes zero to this metric.",
+            "status": "not_met",
+            "rationale": "The local merge diff still counts movement above the normal-step threshold. The telemetry hunk is beyond the supplied truncation.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A knockback or pull contributes its actual admitted movement after collision and resistance, including a movement shorter than a normal walking step.",
+            "status": "not_met",
+            "rationale": "The retained estimator still drops movement below the threshold.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "Trials that replay the same authoritative events report the same metric across log levels.",
+            "status": "uncertain",
+            "rationale": "The requested event-based metric is still pending.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "Include both charge-only and inflicted-movement regressions.",
+            "status": "not_met",
+            "rationale": "The local merge diff adds neither requested regression.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Measure actual admitted displacement from authoritative execution and test charge-only, short inflicted movement, and replay across log levels."
+        ]
+      },
+      {
+        "backlogId": "issue:685",
+        "proposedAction": "NO_ACTION",
+        "confidence": 1,
+        "summary": "The affected comparator changes by one comment deletion.",
+        "requirements": [
+          {
+            "requirementQuote": "인자가 없을 때 사용법을 출력하고 종료하도록 입력 경계에서 검사.",
+            "status": "not_met",
+            "rationale": "The comparator diff adds no argument guard or usage handling.",
+            "citations": [
+              {
+                "filePath": "scripts/compare-class-dominance.ts",
+                "diffSnippet": "-/** Compare two complete class-study outputs, never historic exploratory means. */",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "남긴 실행 도구(knip 진입점으로 등록된 `scripts/**`, `demo/pixel-vfx-lab/topdown/*`)가 타입 검사에서 빠지지 않게 할지 결정(지금은 개별 검사로만 확인됨).",
+            "status": "not_met",
+            "rationale": "The PR changes no typecheck configuration for executable tools.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Validate required arguments and decide how to typecheck retained executable tools."
+        ]
+      },
+      {
+        "backlogId": "issue:113",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "Recorded JEV replay gains a request integrity check. Live generalization and multi-turn evaluation remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "offline deterministic pipeline regression, recorded model replay, 실제 live model generalization을 명확히 분리해 보고한다.",
+            "status": "partially_met",
+            "rationale": "Replay checks that the stored request matches its recorded hash. The PR does not provide the requested evaluation results.",
+            "citations": [
+              {
+                "filePath": "scripts/hero-jev/trace.ts",
+                "diffSnippet": "+    if (requestHash(record.request) !== record.requestHash) throw new Error(`Trace decision ${key}: recorded request hash mismatch`);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete held-out evaluation, deterministic and recorded replay reporting, and approved live multi-turn evaluation with the required accuracy, latency, and provenance metrics."
+        ]
+      },
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "Saved-skill compatibility behavior changes for zero-mana skills and conditional poison effects. The compatibility census and removal decision remain.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 pricing stamp 및 미래 버전 거절은 유효하면 보존.",
+            "status": "partially_met",
+            "rationale": "The local merge diff corrects the saved zero-mana equality path within repricing. The saved-skill hunks are beyond the supplied truncation, and the PR does not establish the wider compatibility and rollback contract.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Inventory legacy records and consumers, decide which compatibility branches can be retired, and verify saved-skill and journal migration, persistence boundaries, and rollback."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 605466,
+    "uncachedInputTokens": 60314,
+    "cachedInputTokens": 545152,
+    "outputTokens": 7082,
+    "totalTokens": 612548,
+    "toolCalls": 8,
+    "turns": 1,
+    "estimatedCostUsd": 0.44986,
+    "latencyMs": 99283,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

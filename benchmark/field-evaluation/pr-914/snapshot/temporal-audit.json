@@ -1,0 +1,6 @@
+{
+  "generatedAt": "2026-12-10T14:16:32.983Z",
+  "limitationNote": "GitHub issue API exposes only the latest issue.body revision, not historical edit diffs. Identifiable dated post-PR update banners were stripped; residual post-PR body edits are logged below for transparency. PR diffs, git trees, markdown docs, issue open/close membership, and issue comments are reconstructed strictly at each PR merge timestamp with zero temporal leakage.",
+  "prsWithBodyEditOverlap": 0,
+  "entries": []
+}

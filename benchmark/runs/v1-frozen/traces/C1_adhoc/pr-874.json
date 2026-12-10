@@ -1,0 +1,168 @@
+{
+  "prNumber": 874,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:28:53.227Z",
+  "promptChars": 110522,
+  "proposal": {
+    "prIntentSummary": "PR #874 removes GameStore v3 and makes AccountStore v4 the sole persistent game-state store. Signed-in NL workshop crafts go to the account library, while shared workshop skills stay in memory. The PR tightens v4 validation and preserves the pricing policy from #873. Dev CI Gate passed. Production compatibility was inferred from a read-only inventory, and the supplied diff and several backlog descriptions are truncated.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "The persistence cutover landed across #873 and #874. The production inventory supports the stricter contract, but opening a production copy and checking the full service, sandbox, and backup inventory remain unverified.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "partially_met",
+            "rationale": "The PR reports aggregate production v4 counts and required-field checks. It does not establish sandbox or backup coverage or record owner approval. The production file was not opened with the new loader.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실행 경로, schema union, adapter, migration branch, 전용 테스트 제거",
+            "status": "met",
+            "rationale": "The prior PR is reported to remove legacy save migrations. This PR deletes GameStore v3 and its dedicated tests, removes its workshop callers, and requires current v4 fields. The PR reports rejection tests that check that invalid files remain unchanged.",
+            "citations": [
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "[deleted] src/game/store.ts (+0/-236)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+  const fields = ['id', 'username', 'googleSubject', 'charactersRevision', 'floorRecord', 'skillLibrary', 'book', 'characters', 'runs'];",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/game-store-format.test.ts",
+                "diffSnippet": "[deleted] test/game-store-format.test.ts (+0/-124)",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Confirm the sandbox and backup inventory and any owner-approved retention decision for legacy data.",
+          "Verify that the strict loader opens a protected copy of the production v4 file before retiring the legacy files. The PR reports that archival and removal were proposed and have yet to be performed."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The v4 storage boundary now accepts only canonical-skill-v3. The broader CastPlan validation audit and legacy representation cleanup remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "AccountStore v4 rejects v2 library definitions. This establishes one persisted format at that boundary. The PR explicitly leaves legacy effect-tree and authoring cleanup to #748.",
+            "citations": [
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+    || definition.schemaVersion !== 'canonical-skill-v3') return invalid('invalid canonical definition');",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격/평가 경로가 무검증 플랜을 실행하지 않도록 명시적 경계를 둔다.",
+            "status": "not_met",
+            "rationale": "The change enforces the persisted schema version. The supplied changes do not establish validated-plan enforcement in pricing or measurement.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Remove legacy-effect-tree and LEGACY_AUTHORING_DAMAGE_SLOPE and update the migration wording in contract.ts, as assigned by the PR.",
+          "Trace validation, measurement, and casting entry points, classify the reported fixture failures, and verify validated-plan enforcement."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "The advanced workshop now follows the intended split between disposable sandbox play and account-backed game persistence.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 Dungeon RPG는 성장·보상·저장·던전 진행을 담당하는 별도 제품 모드.",
+            "status": "partially_met",
+            "rationale": "The shared NL workshop holds skills in memory and the signed-in workshop saves to the account library. This implements the persistence split for advanced crafting.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "+      if (store) await store.saveCraftedSkill(id, skill, current.weaponId);\n+      else sessionSkills.set(id, [...ownedSkills(id), structuredClone(skill)]);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Finish the public sandbox and local headless experiment contracts and resolve the separate public-access and deployment decisions."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.89,
+        "summary": "The PR narrows the persistence API by removing the legacy store export and the unused advanced workshop equip route.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업",
+            "status": "partially_met",
+            "rationale": "The package entry point drops the legacy store export, and the workshop host drops equip from its route table. These changes cover specific persistence and workshop boundaries.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "[modified] src/index.ts (+0/-2)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "-            equip: ['revision', 'skillId', 'slot'], 'cast-preview': ['sessionId', 'draftVersion'], trial: ['sessionId', 'draftVersion', 'programHash'],",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit the remaining product entry points and their public and host contracts."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Preserve shared NL workshop skill limits in memory",
+        "reason": "The replacement shared-workshop acquisition branch checks the revision and appends directly to the in-memory array. It has no visible capacity or duplicate-ID checks at that boundary, while the owned panel still displays a 32-skill limit. Verify the normal shared confirm path and enforce the limit and ID uniqueness there if callers do not already guarantee them.",
+        "relatedBacklogIds": [
+          "issue:750",
+          "issue:421"
+        ],
+        "citations": [
+          {
+            "filePath": "demo/combat-sandbox/advanced-host.ts",
+            "diffSnippet": "+      else sessionSkills.set(id, [...ownedSkills(id), structuredClone(skill)]);",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "src/browser/craft-owned-panel.ts",
+            "diffSnippet": "+    this.elements.ownedCount.textContent = `보유 ${skills.length} / 32`;",
+            "kind": "code_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 61578,
+    "uncachedInputTokens": 43786,
+    "cachedInputTokens": 17792,
+    "outputTokens": 1889,
+    "totalTokens": 63467,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.11158,
+    "latencyMs": 25917,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

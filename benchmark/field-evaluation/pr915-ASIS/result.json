@@ -1,0 +1,19 @@
+{
+  "trialId": "F02",
+  "pr": 915,
+  "condition": "ASIS",
+  "source": "user-reported measurement (pasted in chat 2026-12-10)",
+  "startedAtLocal": "2026-12-10T23:31:35+09:00",
+  "endedAtLocal": "2026-12-10T23:35:15+09:00",
+  "elapsedSeconds": 220,
+  "elapsedScope": "first request to final confirmation, includes document writing and human time",
+  "humanActiveTime": null,
+  "userMessages": 3,
+  "userMessagesAfterFirst": 2,
+  "externalAgentDelegations": 0,
+  "implicitRelatedIssueFound": [113],
+  "issueUpdateDrafts": 2,
+  "newDocDrafts": 1,
+  "githubChanges": 0,
+  "notes": "Start 14:31:35Z is after the #915 TO-BE was shown to the user (14:29:03Z). Draft files were saved at 23:35:43/23:35:48 KST, after the reported end."
+}

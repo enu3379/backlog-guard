@@ -1,0 +1,600 @@
+{
+  "prNumber": 855,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T04:45:27.032Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #855 changes sandbox behavior. It aligns pixel pointer selection with the displayed frame, wires workshop session cancellation, reports observed trial layouts, attributes pulse VFX to the originating attack, bounds live trail history, derives five status-film fallback values from crafting, separates debug damage by saved skill, and improves first-round onboarding. The snapshot reports a successful Dev CI Gate. This review used the supplied snapshot and the local merge commit for unchanged code and test context. Tests were not rerun.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:784",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "Pixel point and enemy selection use the rendered frame. The merge tree also retains projection tests for V1, VFX.2, and debug.",
+        "requirements": [
+          {
+            "requirementQuote": "픽셀 모드의 지점 선택과 적 선택이 화면에 사용된 카메라와 표시 관측을 이용합니다. 적에 대해서는 실제 월드 ID만 서버/Worker에 제출하고 생존 및 합법성 검증을 그대로 유지합니다.",
+            "status": "met",
+            "rationale": "Point conversion uses the drawn camera. Enemy selection joins shown positions to living world IDs, and the existing cast validation path remains in place.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+    const player = screenCamera();",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "+      drawnPixel = { camera: backdrop.player,\n+        enemies: drawnLivingEnemies(backdrop.enemies, state.visual.observation.livingEnemies, (id) => renderIdentity.enemy(id)) };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "화면과 최신 상태가 일치하는 경우 및 이동이나 대시로 둘이 어긋나는 경우를 회귀 검증합니다. V1·VFX.2·디버그 모드의 기존 투영을 검증합니다.",
+            "status": "met",
+            "rationale": "New tests cover lagging and caught-up frames plus dead-enemy exclusion. The same suite retains V1, VFX.2, and debug projection assertions. The PR reports 16 of 16 successful browser selections during dashes.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-manual-targeting.test.ts",
+                "diffSnippet": "+  it('picks the enemy drawn under the pointer while the drawn frame trails the newest state', () => {",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-manual-targeting.test.ts",
+                "diffSnippet": "+  it('agrees with the newest state once the clock reaches it', () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:785",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "The sandbox workshop now sends cancellation to a session-scoped handler. Handler tests cover the required lifecycle.",
+        "requirements": [
+          {
+            "requirementQuote": "샌드박스 UI에서 새 대화를 열면 확인 전 대화를 닫고, 같은 계정의 이전 세션은 이후 요청에서 `CHAT_SESSION_GONE`이 됩니다.",
+            "status": "met",
+            "rationale": "The existing start-over flow now calls the sandbox endpoint, which delegates to account- and session-scoped cancellation. A subsequent turn on the cancelled session returns the required error.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/workshop-host.ts",
+                "diffSnippet": "+      cancel: ({ sessionId }) => call('/api/sandbox/advanced/cancel', { sessionId }),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-server.test.ts",
+                "diffSnippet": "+    expect(await turn(first, 'after-cancel')).toMatchObject({ status: 409, body: { error: 'CHAT_SESSION_GONE' } });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "취소를 반복해도 안전하고 이미 확정해 저장된 스킬을 유지합니다.",
+            "status": "met",
+            "rationale": "The handler test repeats cancellation and confirms the saved skill remains in character state.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-server.test.ts",
+                "diffSnippet": "+    expect(await cancel(first)).toMatchObject({ status: 200, body: { ok: true } });\n+    expect(await cancel(first)).toMatchObject({ status: 200, body: { ok: true } });",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/sandbox-server.test.ts",
+                "diffSnippet": "+    expect(state.value.character.skills.map(skill => skill.name)).toContain('확정 스킬');",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "새 대화와 취소 요청이 가까이 들어와도 취소는 대상 세션에만 적용되며, 이 순서를 실제 샌드박스 핸들러 테스트에서 검증합니다.",
+            "status": "met",
+            "rationale": "The actual handler accepts late cancellation for the old ID while the new session successfully reaches READY.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-server.test.ts",
+                "diffSnippet": "+    const second = await start('second-start');\n+    const [late, answer] = await Promise.all([cancel(first), turn(second, 'second-turn')]);\n+    expect(late.status).toBe(200);\n+    expect(answer).toMatchObject({ status: 200, body: { value: { status: 'READY' } } });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:801",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "Trial descriptions derive layout from the recorded spawn positions and omit layout details when those positions are unavailable.",
+        "requirements": [
+          {
+            "requirementQuote": "배치를 아는 시험 경로는 실제로 생성한 배치 또는 그 배치의 단일 정의에서 설명을 가져옵니다.",
+            "status": "met",
+            "rationale": "The simulator supplies the recorder with spawned enemies and caster position. The observation derives caster-relative placement from those recorded positions.",
+            "citations": [
+              {
+                "filePath": "src/nl/simulate.ts",
+                "diffSnippet": "+  const recorder = new CastRecorder(actor.player.id, enemies, world.config.tickRate, actor.player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/nl/explain.ts",
+                "diffSnippet": "+    ...(recording.casterAt === undefined ? {} : { placement: recording.pack.map((target) => ({ x: target.start.x - recording.casterAt!.x, y: target.start.y - recording.casterAt!.y })) }),",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "배치가 전달되지 않은 관찰은 관측된 대상 수와 시간만 보고합니다.",
+            "status": "met",
+            "rationale": "The opening line omits the placement clause when placement is absent.",
+            "citations": [
+              {
+                "filePath": "src/nl/explain.ts",
+                "diffSnippet": "+  const layout = result.placement === undefined || result.placement.length === 0 ? '' : `(${describePlacement(result.placement)})`;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "1개 관찰을 10개 배치로 설명하지 않는 회귀 테스트와 기본 시험이 실제 배치를 정확히 설명하는 테스트를 둡니다.",
+            "status": "met",
+            "rationale": "Tests assert the one-target line without placement and the full description of the default spawned pack.",
+            "citations": [
+              {
+                "filePath": "test/nl-explain.test.ts",
+                "diffSnippet": "+    expect(explainCast(base)[0]).toBe('시험: 움직이지 않는 허수아비 1개에 한 번 시전하고 10초 지켜봄');",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/nl-chat/simulate.test.ts",
+                "diffSnippet": "+    expect(result.placement).toEqual(SIM_PACK.map(({ x, y }) => ({ x, y })));\n+    expect(trialLines(result)[0]).toBe(`시험: 움직이지 않는 허수아비 ${SIM_PACK.length}개(앞 1.5m에 1개, 앞 7–8.5m에 4개, 양옆 4m에 2개, 뒤 2.5m·4m·5.5m에 3개)에 한 번 시전하고 10초 지켜봄`);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:786",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "Pixel pulse bursts use the authoritative area attack ID and deduplicate per target and tick.",
+        "requirements": [
+          {
+            "requirementQuote": "두 시전자와 한 시전자의 복수 펄스가 겹쳐도 실제 피해 이벤트의 공격 단위에만 대상 버스트를 표시합니다.",
+            "status": "met",
+            "rationale": "The world emits the pulse's attack handle and the pixel renderer requires the same projected attack ID on damage.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+            stageId: spawn.stageId ?? PRIMARY_STAGE_ID, center: { ...(instance.area.checkedPoint) }, radiusM: spec.radiusM, shape: { kind: 'CIRCLE', cause: 'PULSE' }, attack: handle });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "+      if (damage.kind !== 'DAMAGE' || damage.startTick !== item.startTick || damage.attackId !== item.attackId) continue;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "정확히 연결할 수 없는 이벤트에는 임의 대상 버스트를 그리지 않습니다. 영역 펄스 자체의 표시와 월드 피해는 그대로 유지합니다.",
+            "status": "met",
+            "rationale": "The renderer creates the area ring before checking identity. Unknown attack IDs skip target bursts, and world hit execution remains unchanged.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "+    if (item.attackId === undefined) { this.note('PULSE_ATTACK_UNKNOWN:' + (item.profileId ?? '?')); return; }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+    expect(areas(unnamed.pixel)).toHaveLength(1);\n+    expect(bursts(unnamed.pixel)).toEqual([]);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "동일 틱 겹침, 하나의 적중에 여러 피해 요소가 있는 경우, 그리고 정확한 대상 스냅샷이 없는 경우를 표시 회귀로 검증합니다.",
+            "status": "met",
+            "rationale": "The new renderer test covers overlap across distinct casters, overlap from one caster, multipart damage, and a missing target snapshot.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+    expect(bursts(overlap.pixel).map(effect => effect.id)).toEqual([`pulse-hit|${ZONE}|${ENEMY}|10`]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+    expect(bursts(own.pixel).map(effect => effect.id)).toEqual([`pulse-hit|${OTHER}|${ENEMY}|10`]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+    expect(bursts(parts.pixel)).toHaveLength(1);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+    expect(bursts(unplaced.pixel)).toEqual([]);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:787",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "Live trails retain active marks. Capture callers opt into complete history with the same seed sequence.",
+        "requirements": [
+          {
+            "requirementQuote": "실시간 렌더링에서 유지하는 입자 상태의 크기가 활성 입자 수에 따라 제한됩니다.",
+            "status": "met",
+            "rationale": "Live trails continue to prune active marks and no longer append them to history.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/catalog-tail.ts",
+                "diffSnippet": "+          this.marks.push(mark);\n+          if (this.cfg.record === true) this.log.push(mark);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "입자의 시드 순서와 기존 프레임의 렌더 결과를 보존합니다. 캡처가 전체 경로 검증에 필요한 경우 그 기록은 해당 호출부에서만 수집합니다.",
+            "status": "met",
+            "rationale": "The emission counter advances in the same order as the old history index. Capture construction explicitly enables recording.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/catalog-tail.ts",
+                "diffSnippet": "+          const mark: Mark = { ox: p.x, oy: p.y, dx, dy, off, s: rel, born: bornAt(d / len), life: spec.life * (this.cfg.lifeMul ?? 1), style, strand: k, seed: hashSeed(this.cfg.seed, k, this.laid++), zig: hashSeed(this.cfg.seed, k, this.run, 99) };",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/catalog-effects.ts",
+                "diffSnippet": "+  const trail = new Trail({ strands: [style], weaveAmpPx: 0, weaveLenPx: 18, lifeMul: 2.2, seed, record: true });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "긴 궤적 및 캡처 기록의 회귀를 검증합니다.",
+            "status": "met",
+            "rationale": "Tests compare live retained counts over ten simulated minutes and compare recorded history and active marks with live mode.",
+            "citations": [
+              {
+                "filePath": "test/pixel-vfx-lab-catalog.test.ts",
+                "diffSnippet": "+    const { tail, sizes } = lay(false, 12_000);\n+    expect(tail.log).toEqual([]);\n+    expect(sizes[1]).toBe(sizes[0]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/pixel-vfx-lab-catalog.test.ts",
+                "diffSnippet": "+    expect(recorded.log.length).toBeGreaterThan(recorded.marks.length);\n+    expect(recorded.marks).toEqual(live.marks);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:788",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "Five fallbacks now use current craft output. The displacement regression does not compare the film's actual movement with that output, and other fallback cases still use fixed values.",
+        "requirements": [
+          {
+            "requirementQuote": "기록이 없을 때도 값과 틱 환산을 현재 엔진에서 얻거나 해당 영상이 가상 값임을 명시합니다. 과거 제작 값을 현재의 실제 지속시간이라고 표시하지 않습니다.",
+            "status": "partially_met",
+            "rationale": "Slow, stun, root, knockback, and pull use current crafting. Burn, poison, conductive, shock, frostbite, and freeze retain numeric templates. The shared fallback description still claims actual duration, and the knockback note still describes a code-constant fallback.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/skill-magic-films.ts",
+                "diffSnippet": "+const CRAFTED_STATUS_CUES = ['slow', 'stun', 'root', 'knockback', 'pull'] as const;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/skill-magic-films.ts",
+                "diffSnippet": "+  if (!isCraftedCue(c.cue)) return c;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "기록이 있는 영상은 기존 엔진 타임라인을 우선합니다.",
+            "status": "met",
+            "rationale": "The unchanged filmsFor branch in the merge tree still selects a recorded timeline when present. The diff changes the fallback case values.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/skill-magic-films.ts",
+                "diffSnippet": "+const STATUS_CASES: readonly StatusCase[] = STATUS_CASE_TEMPLATES.map(fromCraft);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "기본 마법탄 둔화와 다른 상태 사례의 지속시간·이동 거리를 현재 제작 결과에 대조하는 회귀를 추가합니다.",
+            "status": "partially_met",
+            "rationale": "The test compares durations with tick-rounded craft output. For knockback and pull it checks that the old number disappeared from notes and that the craft distance is positive. Both assertions could pass if the film used a different distance.",
+            "citations": [
+              {
+                "filePath": "test/pixel-vfx-lab-magic.test.ts",
+                "diffSnippet": "+      expect(STATUS_DURATIONS[cue], cue).toBeCloseTo(ticks(craftedStatusFigure(cue).durationS), 9);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/pixel-vfx-lab-magic.test.ts",
+                "diffSnippet": "+      expect((film.meta.notesKo ?? []).join(' '), cue).not.toMatch(/1\\.53/);\n+      expect(craftedStatusFigure(cue).displaceM, cue).toBeGreaterThan(0);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Assert that the fallback film's actual knockback and pull displacement equals current craft output.",
+          "Source remaining fallback values and tick conversion from current engine rules or explicitly label illustrative figures. Update the stale knockback fallback note."
+        ]
+      },
+      {
+        "backlogId": "issue:774",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR fixes the separate debug-panel grouping defect and adds evidence from the turret swap sequence. The original player-facing symptom remains unconfirmed.",
+        "requirements": [
+          {
+            "requirementQuote": "같은 세션에서 \"포탑 장착 → 시전 → 다른 스킬로 교체 → 포탑 재장착 → 시전\" 순서를 헤드리스로 재현합니다. 그 경로에서 포탑 공격체의 `damage.visualProfileId`를 직접 검사합니다.",
+            "status": "partially_met",
+            "rationale": "The test checks the turret profile and displayed row before and after the intervening tactic. It constructs a fresh round for each loadout, leaving continuous-session state an open question.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-telemetry.test.ts",
+                "diffSnippet": "+    expect(again.profiles).toEqual(['skill:sandbox-turret']);\n+    expect(again.rows).toEqual(['포탑']);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "재현되면 원인을 고치고 회귀 테스트를 붙입니다.",
+            "status": "out_of_scope",
+            "rationale": "The original symptom did not reproduce. The code change fixes the separately confirmed debug text grouping defect.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "+    const damageBySkill = Object.entries(telemetry.damageByVisualProfileId)",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "재현되지 않으면 이 이슈는 열어 둔 채 근거만 추가합니다.",
+            "status": "met",
+            "rationale": "The PR adds repeatable evidence for the tested swap sequence and explicitly leaves the player-facing issue open.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-telemetry.test.ts",
+                "diffSnippet": "+  it('#774 books a turret by name across the sandbox swap path: turret, then another tactic, then the turret again', async () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Keep the player-facing issue open. Capture the originating cast and damage event IDs if the symptom returns, and exercise any loadout path that preserves world or measurement state."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The first round and workshop feedback improve the public demo flow. The issue's public-access and local headless milestones remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 sandbox 모드에서 첫 화면→빠른 스킬 제작(직접 입력/폼 및 자연어)→읽어볼 수 있는 스킬 설명·위력/쿨/마나→장착→직접 전투의 짧은 흐름.",
+            "status": "partially_met",
+            "rationale": "First gameplay input begins an untouched round, and the yard explains how to start. The reported browser smoke used a preset skill and leaves the complete creation and revision flow unverified.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "+  gameplayKey: startRoundOnFirstInput,",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "+    idle: waiting ? '움직이거나 스킬 키(Q·W·E·R)를 누르면 30초 라운드가 시작돼요.' : '때리면 여기에 쌓입니다.' });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "일반 사용자의 처음 제작→장착→전투→수정/재제작 및 거절/쿼터 안내 실제 브라우저 smoke.",
+            "status": "partially_met",
+            "rationale": "The PR reports browser evidence for preset equip, combat, results, and an origin error. Handler tests cover advanced cancellation. Live advanced conversation and shared Google-login browser flows were unverified.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/workshop-host.ts",
+                "diffSnippet": "+    const code = typeof result.error === 'string' ? result.error : result.error?.code;\n+    throw new SandboxApiError(SANDBOX_API_MESSAGES[code ?? ''] ?? `요청을 처리하지 못했어요 (${code ?? response.status}). 잠시 뒤 다시 시도해 주세요.`);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현재 shared advanced workshop identity를 그대로 공개하지 않는다.",
+            "status": "not_met",
+            "rationale": "Cancellation uses the account identity already resolved by the handler. This PR supplies no visitor-isolation or public access-policy evidence.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "+          else if (action === 'cancel') { await chat.cancel(accountId, string(input, 'sessionId')); result = { cancelled: true }; }",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "로컬 정식 제작 및 headless 1회 전투/replay를 최신 dev에서 명령으로 실행 가능, 필요한 대표 던전/실전 parity 및 실패 검증.",
+            "status": "out_of_scope",
+            "rationale": "The headless swap test exercises a specific telemetry case. The PR has no CLI workflow, fixture, runbook, or parity change.",
+            "citations": [
+              {
+                "filePath": "test/combat-lab/sandbox-telemetry.test.ts",
+                "diffSnippet": "+  it('#774 books a turret by name across the sandbox swap path: turret, then another tactic, then the turret again', async () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Finish browser acceptance for first craft, equip, combat, revision, refusal and quota messaging, and the selected authentication flow.",
+          "Verify public/private feature boundaries, visitor isolation, concurrency, quota and load controls, non-settlement, and owner approval for public access.",
+          "Verify canonical CLI authoring, headless combat and replay parity, failure behavior, and current fixtures and documentation."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Pulse attribution, trail retention, and status-film fallback changes support the VFX track. The art coverage and shared-renderer milestones remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "복합 stage의 서로 다른 원소/형태/발동 위치와 시점, 동시 발사/반복/지연/chain/orbit/return을 실제 stage identity 및 lifecycle로 구별.",
+            "status": "partially_met",
+            "rationale": "The sandbox projection now carries pulse attack identity, supporting one class of overlapping effects.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/production-view.ts",
+                "diffSnippet": "+  if (projected?.type === 'skill_impact' && event.type === 'skill_impact' && event.attack !== undefined) return { ...projected, attackId: ids.attack(event.attack.index, event.attack.generation) };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "정식 제품의 현재 웹 renderer 및 Sandbox에서 함께 사용.",
+            "status": "partially_met",
+            "rationale": "This PR improves the sandbox pixel renderer and trail retention. Shared product rendering and the representative performance and lifecycle verification remain open.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "+      const key = 'pulse-hit|' + item.attackId + '|' + (damage.targetId ?? '') + '|' + damage.startTick;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/catalog-tail.ts",
+                "diffSnippet": "+          if (this.cfg.record === true) this.log.push(mark);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 현재 제작 지원 종류의 coverage matrix 및 디자인 시트 승인, 부족한 그림/애니메이션 제작, 대표 조합의 실제 정식 craft→장착→전투 캡처/영상 확인.",
+            "status": "not_met",
+            "rationale": "The status-film change corrects numerical inputs. The PR leaves the coverage matrix, design approval, and expanded art work outstanding.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/skill-magic-films.ts",
+                "diffSnippet": "+const STATUS_CASES: readonly StatusCase[] = STATUS_CASE_TEMPLATES.map(fromCraft);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the capability coverage matrix, representative capture sheets, and owner art approval, then implement missing element and skill-type motifs.",
+          "Verify shared product and sandbox rendering, mixed-element and composite lifecycle readability, projectile path and grayscale criteria, reset and replay behavior, and representative performance.",
+          "Document how future skill elements gain coverage and representative visual verification."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.87,
+        "summary": "The PR adds attack attribution for one pulse event path relevant to composite-skill diagnostics. Mixed-stage replay and telemetry acceptance remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 replay/telemetry가 mixed-stage 사례의 stage/execution/attack attribution을 필요 범위에서 유지하는지 확인.",
+            "status": "partially_met",
+            "rationale": "The impact event retains its stage ID and now carries the area attack handle into sandbox projection. The regression covers overlapping pulses in the renderer. It supplies no mixed-stage replay or Lab telemetry verification.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "+            stageId: spawn.stageId ?? PRIMARY_STAGE_ID, center: { ...(instance.area.checkedPoint) }, radiusM: spec.radiusM, shape: { kind: 'CIRCLE', cause: 'PULSE' }, attack: handle });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/pixel-vfx.test.ts",
+                "diffSnippet": "+  it('#786 links a pulse burst only to damage from the same area, once per struck target', () => {",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify mixed-stage replay and telemetry attribution across stage, execution, and attack IDs.",
+          "Complete the remaining craft-save-load and host parity, delayed-stage origin and target, sibling proc and crit, and per-projectile contact acceptance checks."
+        ]
+      },
+      {
+        "backlogId": "issue:776",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The snapshot attributes the dash-preview radius fix to earlier commit d7d19f4b. PR #855 changes manual pixel selection and supplies no new dash-preview closure evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "자동 미리보기가 최신 스냅샷의 실제 반지름을 사용합니다. 필드가 없는 이전 스냅샷은 기본 반지름을 사용합니다.",
+            "status": "out_of_scope",
+            "rationale": "This diff's radius use applies to drawn manual targets. The earlier commit owns the automatic dash-preview behavior and tests.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/manual-targeting.ts",
+                "diffSnippet": "+    return shown === undefined ? [] : [{ id: enemy.id, pos: { x: shown.x, y: shown.y }, ...(enemy.radiusM === undefined ? {} : { radiusM: enemy.radiusM }) }];",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:772",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The snapshot attributes the displacement event and sandbox rendering to earlier PR #809. PR #855 changes fallback films and supplies no new displacement-event closure evidence.",
+        "requirements": [
+          {
+            "requirementQuote": "엔진이 실제로 계산한 결과를 사실로 전달합니다.",
+            "status": "out_of_scope",
+            "rationale": "The changed film helper reads crafted displacement distance. The runtime displacement event and projection are owned by the earlier PR.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/skill-magic-films.ts",
+                "diffSnippet": "+  if ('distanceM' in node && typeof node.distanceM === 'number') return { durationS: 0, displaceM: node.distanceM };",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 727690,
+    "uncachedInputTokens": 75018,
+    "cachedInputTokens": 652672,
+    "outputTokens": 10027,
+    "totalTokens": 737717,
+    "toolCalls": 23,
+    "turns": 1,
+    "estimatedCostUsd": 0.556588,
+    "latencyMs": 146595,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "prNumber": 878,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:24:12.718Z",
+  "promptChars": 108635,
+  "proposal": {
+    "prIntentSummary": "Unify execution admission for CanonicalSkillV3 across loading, ownership, equipment, casting, creation, Combat Lab, and burst measurement. Compilation produces a candidate, and execution legality determines whether the loader returns READY. The PR also removes the orbit measurement grant and obsolete single-attack capability exports. The Dev CI Gate passed. The supplied diff and some backlog excerpts are truncated.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR implements the central execution authority and isolates measurement ownership. The supplied record establishes two current measurement exceptions and leaves the requested classification of the historical 242 cases unresolved.",
+        "requirements": [
+          {
+            "requirementQuote": "단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "met",
+            "rationale": "The PR establishes V3 as the canonical definition and routes loading and release through shared admission. The retained V2 application types describe geometry, motion, and lifecycle inside V3 stages.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/scenario-validation.ts",
+                "diffSnippet": "+    const loaded = loadCanonicalSkill(owned.definition);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/composite-cast-admission.ts",
+                "diffSnippet": "+  const legality = assessPlanLegality(plan, context, options.ownedVerdict);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "계획 검증 여부와 평가용 의도적 비정상 fixture를 구별한다.",
+            "status": "met",
+            "rationale": "Formal ownership requires an executable verdict for the same context. Burst measurement requires READY, and the PR reports that element mismatch and DoT refresh-key collisions are confined to measurement projection ownership.",
+            "citations": [
+              {
+                "filePath": "src/sim/skill-runtime.ts",
+                "diffSnippet": "+  if (!isExecutableSkillPlan(plan, context)) throw new Error('cannot own a plan without an executable legality verdict for this context');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고",
+            "status": "not_met",
+            "rationale": "The PR reports reproducing the two current exceptions and the formal ownership boundary. It supplies no case-by-case accounting of the historical run.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Classify the historical cases if the original evidence is recoverable, or record an explicit decision to close that audit requirement using current reproductions."
+        ]
+      },
+      {
+        "backlogId": "issue:798",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.9,
+        "summary": "The measurement grant and its forwarding paths were removed. Orbit measurement now uses the same loader and cast admission as formal execution. The exact assertions for unrelated closed capabilities and caching are outside the visible diff excerpt.",
+        "requirements": [
+          {
+            "requirementQuote": "기능 판정 경계를 공용 레지스트리로 유지하면서 중복 인자와 전달 코드를 제거",
+            "status": "met",
+            "rationale": "Burst measurement loads through the canonical facade, the harness uses ordinary ownership, and composite release calls shared execution legality.",
+            "citations": [
+              {
+                "filePath": "src/sim/telemetry/composite-harness.ts",
+                "diffSnippet": "-  const owned = ownSkill(scenario.compositeSkillInput, grant);\n+  const owned = ownSkill(scenario.compositeSkillInput);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/composite-cast-contract.ts",
+                "diffSnippet": "-  readonly capabilityGrant?: OrbitMeasurementGrant;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  const loaded = loadCanonicalSkill(compositeSkillInput);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "오브 공개 경로, 계측, 관계없는 닫힌 기능의 판정, 그리고 캐시 동작을 함께 확인합니다.",
+            "status": "partially_met",
+            "rationale": "The PR reports passing formal orbit admission, execution, burst, and re-entry tests. The file list shows capability and cache test changes, with their exact assertions omitted from the supplied excerpt.",
+            "citations": [
+              {
+                "filePath": "src/sim/composite-cast-admission.ts",
+                "diffSnippet": "+  const legality = assessPlanLegality(plan, context, options.ownedVerdict);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Before closing, confirm the changed regressions cover unrelated closed capabilities and cache behavior, and record the owner review of the deleted grant-specific tests."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR aligns technical admission for tactical-only creation and burst measurement. Pricing authority, UI expectations, and custom-profile probe constraints remain in scope for #749.",
+        "requirements": [
+          {
+            "requirementQuote": "가격·합법성·UI 기대값의 이중 권위 제거",
+            "status": "partially_met",
+            "rationale": "The tactical shortcut now checks the priced plan with shared execution legality, and burst measurement stops before probing definitions that fail admission. The tactical path still calls the existing valuation routine.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    const legality = assessPlanLegality(result.plan, unlimitedHostContext(context.balanceProfile ?? SVP_0_1, undefined, undefined));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Resolve the remaining pricing path and UI expectation questions, including custom-profile probe constraints."
+        ]
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "The PR strengthens the shared execution decision used by creation. The natural-language intent and constraint contract remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "실행 가능한 수치 구성은 공통 제작 권위에 위임",
+            "status": "partially_met",
+            "rationale": "The PR reports that natural-language and direct creation consume solver feasibility. The visible assembly and tactical diffs separate compiled candidates from final admission, while intent preservation and prompt or recipe coupling remain unaddressed.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-v3-assembly.ts",
+                "diffSnippet": "+  const loaded = compileCompositeSkill(skillInput, compositeCastSeed);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    if (legality.status === 'INVALID') return { status: 'INFEASIBLE', violations: legality.violations };",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the natural-language intent contract and verify that constraint-based numeric resolution preserves user intent through creation."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The PR narrows the skill-engine export surface and removes a redundant Combat Lab wrapper. The broader product and host API review remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업",
+            "status": "partially_met",
+            "rationale": "The root entry point drops the coverage tables and legacy capability accessor. Combat Lab calls the existing facade directly.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "-export { CANONICAL_EFFECT_COVERAGE, CANONICAL_DELIVERY_COVERAGE, CANONICAL_SKILL_PROPERTY_COVERAGE, getCanonicalSkillCapability, type CanonicalCapability } from './skill-engine/contract.js';",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/combat-lab/scenario-validation.ts",
+                "diffSnippet": "+    const loaded = loadCanonicalSkill(owned.definition);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Audit and narrow the remaining product-facing and host-facing APIs under #410."
+        ]
+      },
+      {
+        "backlogId": "issue:521",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.88,
+        "summary": "The burst probe now filters out non-executable definitions at intake. Refusals for supported skills still need to be reproduced and attributed.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 supported 스킬이 거절되는지, probe/validator 문제인지 분리",
+            "status": "partially_met",
+            "rationale": "Canonical admission now occurs before probe target selection, so a failed load exits before measurement. The excerpt supplies no rerun of the issue's rejection cases or findings about target layout, contact modeling, or compute limits.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  const loaded = loadCanonicalSkill(compositeSkillInput);\n+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Rerun the supported-skill rejection cases and attribute each remaining refusal to admission, probe setup, contact modeling, or a compute limit."
+        ]
+      },
+      {
+        "backlogId": "issue:790",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.91,
+        "summary": "The issue's coverage-table reference is stale after the PR removes that export. Its pricing and crafting-policy decision remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "`CANONICAL_EFFECT_COVERAGE`는 현재 둘을 `DEFERRED_CAPABILITY`로 표시합니다.",
+            "status": "not_met",
+            "rationale": "The named table was removed from the root API, so it can no longer serve as the issue's public contract reference.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "-export { CANONICAL_EFFECT_COVERAGE, CANONICAL_DELIVERY_COVERAGE, CANONICAL_SKILL_PROPERTY_COVERAGE, getCanonicalSkillCapability, type CanonicalCapability } from './skill-engine/contract.js';",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Update the issue to cite current execution and pricing results for silence and disarm, then verify the crafting outcome for each effect."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 60932,
+    "uncachedInputTokens": 60932,
+    "cachedInputTokens": 0,
+    "outputTokens": 2945,
+    "totalTokens": 63877,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.145424,
+    "latencyMs": 37091,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

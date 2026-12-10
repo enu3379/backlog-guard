@@ -1,0 +1,503 @@
+{
+  "count": 25,
+  "items": [
+    {
+      "number": 871,
+      "category": "A_implicit_resolution",
+      "title": "fix(sim): route basic attacks and delayed shields through the shared combat rules (Phase 1B.0)",
+      "mergedAt": "2026-12-07T08:35:02Z",
+      "baseRefName": "dev",
+      "changedFiles": 9,
+      "diffChars": 22173,
+      "openIssuesAtTime": 78,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        749,
+        748,
+        837,
+        819
+      ],
+      "file": "snapshots/pr-871.json"
+    },
+    {
+      "number": 878,
+      "category": "A_implicit_resolution",
+      "title": "refactor(skill): unify canonical skill execution admission (#748)",
+      "mergedAt": "2026-12-07T11:10:06Z",
+      "baseRefName": "dev",
+      "changedFiles": 59,
+      "diffChars": 154598,
+      "openIssuesAtTime": 78,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        748,
+        750,
+        749,
+        409,
+        410,
+        820
+      ],
+      "file": "snapshots/pr-878.json"
+    },
+    {
+      "number": 879,
+      "category": "A_implicit_resolution",
+      "title": "fix(cast): one single-enemy follow-up semantics for admission, pricing and runtime (#796)",
+      "mergedAt": "2026-12-07T16:49:44Z",
+      "baseRefName": "dev",
+      "changedFiles": 65,
+      "diffChars": 211480,
+      "openIssuesAtTime": 79,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        796,
+        881,
+        408
+      ],
+      "file": "snapshots/pr-879.json"
+    },
+    {
+      "number": 867,
+      "category": "A_implicit_resolution",
+      "title": "feat(combat): 전투 조작을 키보드로 통일하고 기본공격 명령을 AUTO·WITHHOLD로 줄임",
+      "mergedAt": "2026-12-07T06:31:23Z",
+      "baseRefName": "dev",
+      "changedFiles": 62,
+      "diffChars": 165366,
+      "openIssuesAtTime": 76,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        842
+      ],
+      "file": "snapshots/pr-867.json"
+    },
+    {
+      "number": 863,
+      "category": "A_implicit_resolution",
+      "title": "fix(terrain): a body wider than the arena fits nowhere, including the centre",
+      "mergedAt": "2026-12-07T04:33:28Z",
+      "baseRefName": "dev",
+      "changedFiles": 3,
+      "diffChars": 2419,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [],
+      "file": "snapshots/pr-863.json"
+    },
+    {
+      "number": 855,
+      "category": "B_mixed_close_keep",
+      "title": "fix(sandbox): match pointer, VFX attribution and workshop chat to engine facts; smoother first round",
+      "mergedAt": "2026-12-07T03:08:16Z",
+      "baseRefName": "dev",
+      "changedFiles": 27,
+      "diffChars": 74268,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        421,
+        488,
+        784,
+        785,
+        801,
+        786,
+        787,
+        788,
+        776,
+        772,
+        774,
+        842,
+        828,
+        555
+      ],
+      "file": "snapshots/pr-855.json"
+    },
+    {
+      "number": 848,
+      "category": "B_mixed_close_keep",
+      "title": "Runtime lifecycle and state integrity: one release contract, owned snapshots",
+      "mergedAt": "2026-12-06T20:36:35Z",
+      "baseRefName": "dev",
+      "changedFiles": 53,
+      "diffChars": 124808,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        813,
+        807,
+        817,
+        799,
+        806,
+        810,
+        800,
+        778,
+        775,
+        834,
+        805,
+        777
+      ],
+      "file": "snapshots/pr-848.json"
+    },
+    {
+      "number": 865,
+      "category": "B_mixed_close_keep",
+      "title": "fix(cast): 투사체 접촉 권위 단일화, 접촉 단위 이벤트 한도, 같은 틱 단계 합산 (#808 #795 #830 #821)",
+      "mergedAt": "2026-12-07T05:44:23Z",
+      "baseRefName": "dev",
+      "changedFiles": 18,
+      "diffChars": 43636,
+      "openIssuesAtTime": 76,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        808,
+        795,
+        830,
+        821,
+        796,
+        823
+      ],
+      "file": "snapshots/pr-865.json"
+    },
+    {
+      "number": 851,
+      "category": "B_mixed_close_keep",
+      "title": "fix(telemetry): measure displacement and damage from recorded runtime facts (#835, #773)",
+      "mergedAt": "2026-12-07T05:01:34Z",
+      "baseRefName": "dev",
+      "changedFiles": 14,
+      "diffChars": 33354,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        835,
+        773,
+        772
+      ],
+      "file": "snapshots/pr-851.json"
+    },
+    {
+      "number": 858,
+      "category": "B_mixed_close_keep",
+      "title": "fix(sim): keep body movement and spawn placement inside legal terrain",
+      "mergedAt": "2026-12-07T03:30:31Z",
+      "baseRefName": "dev",
+      "changedFiles": 15,
+      "diffChars": 40095,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        811,
+        816,
+        812,
+        684
+      ],
+      "file": "snapshots/pr-858.json"
+    },
+    {
+      "number": 854,
+      "category": "B_mixed_close_keep",
+      "title": "fix(ci): classify Dev policy transitions by the promotion policy paths (#755)",
+      "mergedAt": "2026-12-07T04:52:27Z",
+      "baseRefName": "dev",
+      "changedFiles": 3,
+      "diffChars": 4282,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        755,
+        789
+      ],
+      "file": "snapshots/pr-854.json"
+    },
+    {
+      "number": 873,
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(persistence): drop legacy save migrations, decouple pricing model from saved skills (#750)",
+      "mergedAt": "2026-12-07T10:04:34Z",
+      "baseRefName": "dev",
+      "changedFiles": 57,
+      "diffChars": 260063,
+      "openIssuesAtTime": 78,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        750,
+        748,
+        820,
+        410
+      ],
+      "file": "snapshots/pr-873.json"
+    },
+    {
+      "number": 874,
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(persistence): make AccountStore v4 the only persistent store (#750)",
+      "mergedAt": "2026-12-07T10:32:55Z",
+      "baseRefName": "dev",
+      "changedFiles": 87,
+      "diffChars": 260063,
+      "openIssuesAtTime": 79,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        750,
+        748
+      ],
+      "file": "snapshots/pr-874.json"
+    },
+    {
+      "number": 876,
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(sandbox): accept only the canonical site cookie names",
+      "mergedAt": "2026-12-07T10:45:57Z",
+      "baseRefName": "dev",
+      "changedFiles": 5,
+      "diffChars": 10697,
+      "openIssuesAtTime": 79,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        750
+      ],
+      "file": "snapshots/pr-876.json"
+    },
+    {
+      "number": 758,
+      "category": "C_multi_pr_sequence",
+      "title": "refactor(test): split eleven long test files by verified behaviour (#716)",
+      "mergedAt": "2026-12-04T19:55:39Z",
+      "baseRefName": "dev",
+      "changedFiles": 45,
+      "diffChars": 260063,
+      "openIssuesAtTime": 40,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        716
+      ],
+      "file": "snapshots/pr-758.json"
+    },
+    {
+      "number": 771,
+      "category": "D_false_positive_trap",
+      "title": "chore: review production comments and lower comment limits",
+      "mergedAt": "2026-12-06T18:02:25Z",
+      "baseRefName": "dev",
+      "changedFiles": 728,
+      "diffChars": 260063,
+      "openIssuesAtTime": 109,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        776,
+        775,
+        834,
+        773,
+        777,
+        785,
+        778,
+        779,
+        780,
+        781,
+        782,
+        783,
+        784,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        810,
+        811,
+        812,
+        813,
+        814,
+        815,
+        816,
+        817,
+        818,
+        819,
+        821,
+        822,
+        823,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        835
+      ],
+      "file": "snapshots/pr-771.json"
+    },
+    {
+      "number": 846,
+      "category": "D_false_positive_trap",
+      "title": "Continue the TypeScript comment audit after #771",
+      "mergedAt": "2026-12-06T19:49:47Z",
+      "baseRefName": "dev",
+      "changedFiles": 274,
+      "diffChars": 260063,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        838,
+        839,
+        840,
+        749,
+        825,
+        488,
+        146,
+        845,
+        844,
+        421,
+        789
+      ],
+      "file": "snapshots/pr-846.json"
+    },
+    {
+      "number": 856,
+      "category": "D_false_positive_trap",
+      "title": "chore: remove the open-world hunt AI and Jev hunt directive experiment (#146)",
+      "mergedAt": "2026-12-07T05:13:16Z",
+      "baseRefName": "dev",
+      "changedFiles": 28,
+      "diffChars": 96594,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        146,
+        145,
+        685
+      ],
+      "file": "snapshots/pr-856.json"
+    },
+    {
+      "number": 880,
+      "category": "D_false_positive_trap",
+      "title": "Remove SOL.2 structural search from the craft path (#409)",
+      "mergedAt": "2026-12-07T16:22:06Z",
+      "baseRefName": "dev",
+      "changedFiles": 99,
+      "diffChars": 260063,
+      "openIssuesAtTime": 79,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        409,
+        377,
+        749
+      ],
+      "file": "snapshots/pr-880.json"
+    },
+    {
+      "number": 742,
+      "category": "E_doc_drift",
+      "title": "docs: activate the dev/candidate workflow (#725, #726)",
+      "mergedAt": "2026-12-04T13:26:37Z",
+      "baseRefName": "dev",
+      "changedFiles": 4,
+      "diffChars": 15641,
+      "openIssuesAtTime": 56,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        725,
+        726
+      ],
+      "file": "snapshots/pr-742.json"
+    },
+    {
+      "number": 677,
+      "category": "E_doc_drift",
+      "title": "refactor(m1): excise dead legacy generation paths and simplify PR CI",
+      "mergedAt": "2026-12-01T07:26:40Z",
+      "baseRefName": "master",
+      "changedFiles": 224,
+      "diffChars": 260063,
+      "openIssuesAtTime": 48,
+      "repoDocsAtTime": 7,
+      "explicitIssueRefs": [
+        662,
+        674
+      ],
+      "file": "snapshots/pr-677.json"
+    },
+    {
+      "number": 877,
+      "category": "E_doc_drift",
+      "title": "feat(input): 기본 키 바인딩 단일 출처 (Space 대시, Shift 대상, G 상호작용)",
+      "mergedAt": "2026-12-07T11:01:53Z",
+      "baseRefName": "dev",
+      "changedFiles": 16,
+      "diffChars": 47453,
+      "openIssuesAtTime": 78,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        875,
+        555
+      ],
+      "file": "snapshots/pr-877.json"
+    },
+    {
+      "number": 853,
+      "category": "F_clean_positive",
+      "title": "test(pricing): bound micro-probe pricing by its own CPU time, not wall time (#789)",
+      "mergedAt": "2026-12-07T03:35:35Z",
+      "baseRefName": "dev",
+      "changedFiles": 1,
+      "diffChars": 2673,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        789
+      ],
+      "file": "snapshots/pr-853.json"
+    },
+    {
+      "number": 866,
+      "category": "F_clean_positive",
+      "title": "fix(nl-eval): 홀드아웃 제한 행을 기록된 거절 코드로만 인정 (#802)",
+      "mergedAt": "2026-12-07T05:54:17Z",
+      "baseRefName": "dev",
+      "changedFiles": 3,
+      "diffChars": 7374,
+      "openIssuesAtTime": 76,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        802
+      ],
+      "file": "snapshots/pr-866.json"
+    },
+    {
+      "number": 861,
+      "category": "F_clean_positive",
+      "title": "fix(generation): refuse worthless non-damage shares and unplaced stages instead of inventing numbers",
+      "mergedAt": "2026-12-07T05:09:06Z",
+      "baseRefName": "dev",
+      "changedFiles": 12,
+      "diffChars": 35361,
+      "openIssuesAtTime": 107,
+      "repoDocsAtTime": 9,
+      "explicitIssueRefs": [
+        840,
+        783
+      ],
+      "file": "snapshots/pr-861.json"
+    }
+  ]
+}

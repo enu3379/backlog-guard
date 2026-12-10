@@ -1,0 +1,334 @@
+{
+  "prNumber": 846,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:06:16.241Z",
+  "promptChars": 90298,
+  "proposal": {
+    "prIntentSummary": "PR #846 continues the TypeScript comment audit, lowers the comment cap from 7,739 to 6,377, and changes behavior in pricing, Combat Lab, calibration, and experiment tooling. Dev CI Gate is listed as successful. The #789 issue comment separately records a 35.892 ms core-shard sample against the 25 ms limit. The packet truncates several relevant diffs and omits the #838 issue text, which limits requirement-level verification.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:845",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.97,
+        "summary": "The Slow changes validate paired inputs and handle exact binomial endpoints. The supplied evidence establishes no change to how conflicting outcome and shared-win TTK signals determine dominance.",
+        "requirements": [
+          {
+            "requirementQuote": "유의한 결과 차이와 공동 승리 TTK가 서로 다른 진영을 지지할 때 적용할 분류를 명시하고 코드와 테스트에 반영합니다.",
+            "status": "uncertain",
+            "rationale": "The visible classifier diff shows probability endpoint handling. The trade-classification hunk is truncated.",
+            "citations": [
+              {
+                "filePath": "scripts/calibration/off-cal1-slow-outcome-stability.ts",
+                "diffSnippet": "+  if (p === 1) return k === n ? 1 : 0;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "위 두 입력은 진영 교환에 대응하는 결과를 반환합니다.",
+            "status": "uncertain",
+            "rationale": "The reported verification covers probability endpoints and Slow application. It does not identify a regression for the two mirrored inputs.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "두 지표가 같은 진영을 지지하는 경우와 공동 승리 시드가 없는 경우의 기존 판정을 검증합니다. 보정 보고서에 영향이 있으면 기존 trial 자료로 재집계해 차이를 기록합니다.",
+            "status": "uncertain",
+            "rationale": "The PR reports byte-identical v2 artifacts on normal samples. That check alone cannot establish the requested classification regressions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "PR #809 improves event-driven Sandbox readability. PR #846 reports regression coverage for the blink display and weapon-contact coloring. The all-skill visual expansion still has a concrete poison-only profile gap tracked by this PR.",
+        "requirements": [
+          {
+            "requirementQuote": "정식 제작 가능한 스킬의 구조·원소·효과가 실제 게임 및 공개 Sandbox(#421)에서도 구별되고, 새 스킬 요소를 추가할 때 표현이 누락되지 않는 것이다.",
+            "status": "partially_met",
+            "rationale": "The reported visual regressions protect specific existing cues. The PR tracks the poison-only visual profile separately, and its verification reports unchanged generated asset bytes.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Provide a distinguishable poison-only visual profile and verify its presentation in the game and Sandbox."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "PR #765 moved Lab and experiment cast pricing to runtime observation, PR #824 removed named legacy pricing paths, and PR #846 reports fixes for delayed projectile end effects and immune-target valuation. The PR separately tracks orbit contact parity.",
+        "requirements": [
+          {
+            "requirementQuote": "현행 craft/held beam/open magnitude/reprice/appraisal/legality/summary의 실제 호출 그래프와 산출물 단위를 비교한다.",
+            "status": "partially_met",
+            "rationale": "The prior PR summaries establish migration of specific pricing paths. The packet does not establish the complete consumer comparison.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "가격·저장·실행·요약의 동일 단위/기준 parity, held/open/normal 케이스 및 fail-closed 회귀, 비용 계측, typecheck/lint/deadcode/Dev Gate.",
+            "status": "partially_met",
+            "rationale": "The PR reports green checks and targeted pricing fixes. Its tracking section identifies an outstanding orbit-contact discrepancy between analysis and execution.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Resolve the tracked orbit-contact analysis versus execution mismatch and add a parity regression.",
+          "Complete the parity and cost evidence across the remaining craft, held, open, reprice, appraisal, legality, and summary consumers."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "PR #846 reports hardening for isolated skill slot checks, preview invalidation, and local scenario inputs. The public Sandbox still requires visitor-isolation work and end-to-end product verification.",
+        "requirements": [
+          {
+            "requirementQuote": "별도로 개발자·AI 에이전트가 브라우저/HTTP/DOM 없이 로컬에서 정식 스킬을 만들고 전투를 실행·측정·재현할 수 있는 경로를 유지·정리한다.",
+            "status": "partially_met",
+            "rationale": "The PR reports input validation and replay isolation improvements. The supplied authoring CLI hunk only removes comments and cannot establish canonical parity.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "공개/초대 다중 사용자에 대해 session·identity·draft/confirm/equip·quota·collection 격리와 동시성 검증이 선행되어야 한다.",
+            "status": "not_met",
+            "rationale": "Matching an isolated skill ID to its slot covers a narrower boundary than isolating concurrent visitors' identities, drafts, quotas, and collections.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "첫 화면→빠른 스킬 제작(직접 입력/폼 및 자연어)→읽어볼 수 있는 스킬 설명·위력/쿨/마나→장착→직접 전투의 짧은 흐름.",
+            "status": "uncertain",
+            "rationale": "The PR reports fixes in individual crafting and preview steps. The packet supplies no end-to-end public flow evidence.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Isolate public visitor identities, drafts, confirmation, equipment, quotas, and collections, and verify concurrent sessions.",
+          "Verify the complete public crafting-to-combat flow and local authoring parity with the production workshop."
+        ]
+      },
+      {
+        "backlogId": "issue:146",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "PR #846 tightens paired experiment inputs by keeping the same-cell allocation in the comparison hash. The visible scripts retain the legacy 300-second hunting protocol.",
+        "requirements": [
+          {
+            "requirementQuote": "같은 질문 내 동일 revision, 실제 정식 제작 스킬/가격 기준, 같은 비처리 입력(던전/seed/초기 성장·장비·숙련·자원·플레이 정책)으로 A/B 비교.",
+            "status": "partially_met",
+            "rationale": "The paired comparison now clears skills while retaining allocation in the hash, closing one confound. The study still forces PRICE_REFERENCE damage growth on REFERENCE_V0 runs, and the supplied evidence does not establish a representative dungeon comparison.",
+            "citations": [
+              {
+                "filePath": "scripts/class-dominance-evidence.ts",
+                "diffSnippet": "+  if(studyControlHash(cell,'skills')!==studyControlHash(treatment,'skills'))throw new Error(`non-treatment input mismatch: ${key}`);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "scripts/class-dominance-study.ts",
+                "diffSnippet": "+ const scenarioWithPriceReferenceDamage=scenario.player.setupMode==='REFERENCE_V0'?{...scenario,player:{...scenario.player,damageGrowth:'PRICE_REFERENCE' as const}}:scenario;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "오픈월드 continuous hunt/class-dominance 300초 KPM matrix, 과거 2,304 trial 및 전체 TRACE/replay 의무를 현행 제품 완료조건으로 유지하지 않는다.",
+            "status": "not_met",
+            "rationale": "The visible evidence verifier still enforces the 300-second EVENTS protocol. The PR reports exercising the legacy verifier and replay path.",
+            "citations": [
+              {
+                "filePath": "scripts/class-dominance-evidence.ts",
+                "diffSnippet": "   if(cell.scenario.maxDurationS!==300||cell.scenario.logging.level!=='EVENTS')throw new Error(`Invalid 300s EVENTS protocol: ${key}`);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Establish the minimal representative dungeon A/B path with reproducible saved inputs, deaths and failures included, and retained evidence.",
+          "Align saved experiment inputs with the damage growth configuration actually executed.",
+          "Retire the legacy hunting CI workflow and promotion-gate wiring once the replacement checks cover the required invariants."
+        ]
+      },
+      {
+        "backlogId": "issue:844",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR reports preserving scheduled spawns on batch failure. It tracks the separate narrow-arena coordinate search defect, which can still miss the legal 3.35–3.40 m interval.",
+        "requirements": [
+          {
+            "requirementQuote": "위 입력에서 적이 합법 좌표에 배치되고 기존에 합법인 좌표는 그대로 유지됩니다.",
+            "status": "not_met",
+            "rationale": "The PR tracks the narrow-arena search as outstanding and reports no placement change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "다수 적은 같은 이동 벡터를 공유해 대형을 유지합니다. 각 피격 반경으로 실제 플레이어 거리와 경기장 경계를 검증합니다.",
+            "status": "uncertain",
+            "rationale": "The supplied diff does not show cohort placement or per-enemy clearance checks.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "합법 좌표가 없는 사례는 기존 오류를 유지하며 예약 큐나 월드 상태를 변경하지 않습니다.",
+            "status": "partially_met",
+            "rationale": "The PR body explicitly reports preserving scheduled spawns on failure. It does not establish both the placement error and world-state behavior for this reproducer.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 입력은 동일한 위치를 반환합니다. 좌표 원점, 경기장 가장자리와 비대칭 그룹을 회귀에 포함합니다.",
+            "status": "uncertain",
+            "rationale": "The packet supplies no placement-specific regression for these inputs.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Make the deterministic cohort search find the narrow legal interval while preserving valid initial positions and checking each enemy's actual clearance.",
+          "Cover the origin, arena edge, asymmetric cohorts, and failure with no queue or world mutation."
+        ]
+      },
+      {
+        "backlogId": "issue:840",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The reported immunity change concerns target valuation. The issue concerns inverse CC share allocation in priceEffectsInPower.",
+        "requirements": [
+          {
+            "requirementQuote": "0 적중과 0 감수성의 속박·기절·둔화 공유 요청이 유효한 수치 또는 명시적 불가 결과를 반환한다. 성공 결과의 모든 authored 수치와 가치, 피해 배율은 유한해야 한다.",
+            "status": "uncertain",
+            "rationale": "Excluding immune targets from valuation does not establish finite authored values on the separate inverse allocation path.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "불가능한 배분에 대해 피해 몫이 있는 요청과 CC만 있는 요청을 구분하고, 기존의 미사용 위력 반환 또는 `NON_DAMAGE_SHARE_UNPAYABLE_WITHIN_LIMITS` 정책으로 일관되게 처리한다.",
+            "status": "uncertain",
+            "rationale": "The packet contains no allocation-policy change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "1틱을 살 수 있는 정상 요청, stated 수치, 서로 중첩되는 CC, 0에서 조금 벗어난 적중/감수성의 회귀를 검증한다.",
+            "status": "uncertain",
+            "rationale": "The available verification does not identify these allocation regressions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:825",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "PR #846 tracks orbit timing and reports burst input validation and target-position pricing. The packet does not establish preservation of repeated effect overlaps or gaps.",
+        "requirements": [
+          {
+            "requirementQuote": "시간 프로필에 발동 시점이 다른 모든 연속 효과를 기록한다. 겹치는 구간의 합과 떨어진 구간 사이의 공백을 각각 보존한다.",
+            "status": "uncertain",
+            "rationale": "Target-position pricing at delayed triggers does not demonstrate that continuous segments retain their individual offsets.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 시나리오의 버스트가 10, 15, 10이고 두 반복 프로필 모두 전체 적분이 20임을 테스트한다.",
+            "status": "uncertain",
+            "rationale": "The packet provides no assertions for the repeated PER_ENTRY reproducer.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "같은 취약 채널을 한 번 적용할 때, 지속형 피해를 반복 적용할 때, 가장 강한 상태만 적용하는 효과의 기존 결과를 검증한다.",
+            "status": "uncertain",
+            "rationale": "The supplied verification does not identify these compatibility cases.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "회귀 테스트에서 두 유지 구간 4–6초와 8–10초, 6–8초 공백, 순간 적용과 같은 2초 최대값을 각각 확인한다.",
+            "status": "uncertain",
+            "rationale": "The packet does not show a held-effects regression.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "일반 적용의 기존 사례와 함께 궤도 경로를 회귀 기준에 포함한다.",
+            "status": "uncertain",
+            "rationale": "The orbit timing issue is tracked, and the packet supplies no changed orbit timing assertion.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:789",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The issue records another PR #846 core-shard failure at 35.892 ms. The successful aggregate Dev CI Gate does not establish repeatable performance against the 25 ms limit.",
+        "requirements": [
+          {
+            "requirementQuote": "고정 시드 500개와 기능 검증을 유지합니다.",
+            "status": "met",
+            "rationale": "The issue comment confirms the same 500-seed run reached the timing assertion.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실제 25ms 요구의 측정 환경, 동시 실행 조건, 예열 및 판정 기준을 정하고 동일 리비전에서 반복 가능한 증거를 확보합니다.",
+            "status": "not_met",
+            "rationale": "The PR run adds a failing sample. It supplies no controlled, repeatable timing procedure.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "의도된 성능 회귀와 러너 경합의 영향을 구분합니다. 상한이나 표본 수를 단순 변경해 실패를 가리지 않습니다.",
+            "status": "not_met",
+            "rationale": "The threshold and sample count remain visible in the reproduction, but the packet supplies no controlled comparison that isolates contention from a performance regression.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:839",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.98,
+        "summary": "The tracked defect concerns target identity on action-lock windows consumed by shock delay pricing. The supplied changes do not establish a target-key fix.",
+        "requirements": [
+          {
+            "requirementQuote": "An action lock on the same explicit target removes only the pulses it covers.",
+            "status": "uncertain",
+            "rationale": "The packet contains no same-target pulse-window evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "An action lock on a different target never changes that target's shock delay valuation.",
+            "status": "uncertain",
+            "rationale": "The delayed projectile position fix does not establish target identity on exported action-lock windows.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A multi-target fixture with locks on a strict subset of targets charges delay for the others.",
+            "status": "uncertain",
+            "rationale": "The packet supplies no subset-lock fixture.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "Preserve expiry-tick ordering, explicit shared-roll correlation and the established single-target valuation.",
+            "status": "uncertain",
+            "rationale": "No targeted regression evidence for those behaviors is supplied.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 50502,
+    "uncachedInputTokens": 32710,
+    "cachedInputTokens": 17792,
+    "outputTokens": 4390,
+    "totalTokens": 54892,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.109436,
+    "latencyMs": 52847,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

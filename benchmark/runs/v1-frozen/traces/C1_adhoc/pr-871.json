@@ -1,0 +1,245 @@
+{
+  "prNumber": 871,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:23:35.605Z",
+  "promptChars": 99829,
+  "proposal": {
+    "prIntentSummary": "PR #871 fixes Phase 1B.0 combat runtime defects by using the live world tick for delayed shield and invulnerability checks, sharing terrain-aware targeting rules with melee and Blast Catalyst basic attacks, and applying production weapon binding in Combat Lab. The reported pillar-room SPEAR rate dropped from 1 to 0 H/s, changing prices for 70 tested crafting combinations. The pricing model ID stayed at pricing-v2.1, so existing saved skills retained their prices. This assessment uses the supplied diff and PR report. The Dev CI Gate passed, and the PR reports that the expensive suite was skipped.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:870",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.99,
+        "summary": "The PR addresses both basic-attack targeting defects described in the issue.",
+        "requirements": [
+          {
+            "requirementQuote": "비스윕 근접 기본공격의 `lineOfEffect` 누락",
+            "status": "met",
+            "rationale": "Nearest-target acquisition, keyboard eligibility and strike resolution now use the same terrain-filtered candidates as weapon skills. The SPEAR regression verifies damage in open terrain and zero damage through a pillar.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "return state.enemies.filter((enemy) => enemy.alive && lineOfEffect(state.terrain, origin, enemy.pos, 'areaEffect'));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "enemies: weaponContactCandidates(this, player.pos).map((enemy) =>",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "`Blast Catalyst` 기본공격 스플래시의 히트박스 반경 가산 및 `lineOfEffect` 누락",
+            "status": "met",
+            "rationale": "Impact and expiry now use the shared hitbox- and terrain-aware radius query. The new impact regression verifies that a body touching the splash radius takes damage and a target behind a wall is spared.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "enemiesInRadius(this.state(actor), primary.pos, radius).filter((candidate) => candidate.id !== primary.id)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "enemiesInRadius(this.state(actor), point, radius).sort((a, b) => a.id - b.id)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/catalyst-basic-runtime.test.ts",
+                "diffSnippet": "expect(struck.has(edge.id)).toBe(true);\nexpect(struck.has(walled.id)).toBe(false);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:869",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "A live getter fixes the shared stale clock. The added regression directly verifies delayed shield duration.",
+        "requirements": [
+          {
+            "requirementQuote": "지연 방어막·무적 판정이 시전 틱에 동결된 shieldCreationContext.currentTick을 사용하는 결함",
+            "status": "met",
+            "rationale": "Delayed consumers now read the current world tick through the same context property. The test proves that an AFTER_RELEASE shield lasts exactly 40 ticks from grant. The supplied diff shows the shared clock fix for invulnerability checks and contains direct regression assertions for shield duration.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-runtime-context.ts",
+                "diffSnippet": "shieldCreationContext: { get currentTick() { return world.tick; }, tickRate: this.config.tickRate, allocateShieldInstanceId: () => this.nextShieldInstanceId++ },",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "expect(player.shields[0]!.expireTick).toBe(grantedTick + SHIELD_S * TICK_RATE);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/status-lifecycle.test.ts",
+                "diffSnippet": "expect(shieldedTicks).toBe(SHIELD_S * TICK_RATE);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Phase 1B.0 makes a pricing probe reflect corrected SPEAR contact behavior. The broader pricing, legality and UI expectation work remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "M3 이후 가격·합법성·UI 기대값의 이중 권위 제거",
+            "status": "partially_met",
+            "rationale": "The PR aligns basic-attack targeting with the shared runtime rules. It reports a corrected SPEAR probe and measured crafting-price changes. The diff leaves pricing, legality and UI expectation entry points untouched.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-basic-attack.ts",
+                "diffSnippet": "const reachable = weaponContactCandidates(this, player.pos);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "it('keeps a melee basic attack from striking through a wall, as a weapon skill contact does',()=>{",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete and verify the common pricing, legality and UI expectation paths.",
+          "Resolve the owner decision on applying the corrected prices to existing SPEAR saves."
+        ]
+      },
+      {
+        "backlogId": "issue:837",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "The corrected wall check removes an invalid SPEAR probe hit. The question of representative probe distances remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "무기별 교전 거리와 프로브 환경의 대표성을 근거와 함께 정하고, 바꾼다면 기본 공격 가치와 템포 비교를 다시 측정합니다.",
+            "status": "partially_met",
+            "rationale": "The PR reports that SPEAR dropped from 1 to 0 H/s in PILLAR_ROOM after the wall fix. This corrects one input to the comparison. Probe placements and the HEAVY_AXE and SPEAR shaft-only contact cases were deferred.",
+            "citations": [
+              {
+                "filePath": "test/obstacle-contact.test.ts",
+                "diffSnippet": "expect(damageBehind(terrain())).toBeGreaterThan(0);\nexpect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Establish representative engagement distances and target placements for each weapon.",
+          "If the probe design changes, remeasure basic-attack opportunity cost and tempo comparisons."
+        ]
+      },
+      {
+        "backlogId": "issue:819",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The PR explicitly defers the linked axe work. The issue's pricing geometry remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "가격 계산의 접촉 범위에 휘두르기 끝의 몸체 겹침을 반영하고 머리와 자루의 겹치는 부분을 두 번 세지 않습니다.",
+            "status": "out_of_scope",
+            "rationale": "The weapon-targeting change exposes the existing terrain-filtered candidate helper. The diff contains no axe contact-area or region-weighting changes in the pricing evaluator.",
+            "citations": [
+              {
+                "filePath": "src/sim/weapon-contact-targets.ts",
+                "diffSnippet": "export function weaponContactCandidates(state: Pick<SimState, 'enemies' | 'terrain'>, origin: Vec2): Enemy[] {",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Match evaluated axe swing endpoints and head/shaft overlap to runtime geometry, then verify the area and weighted multipliers across the specified scales and body radii."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Combat Lab now uses the game's saved-skill weapon binding when projecting a fresh character.",
+        "requirements": [
+          {
+            "requirementQuote": "세 환경은 같은 canonical 제작/가격/검증/전투 의미를 공유하며 UI·실험 편의를 위해 두 번째 엔진을 만들지 않는다.",
+            "status": "partially_met",
+            "rationale": "The production loadout and Combat Lab share savedSkillOnWeapon. The regression crafts a swing on SWORD and checks that the Lab's SPEAR projection uses the carried weapon's contact profile.",
+            "citations": [
+              {
+                "filePath": "src/game/character-runtime.ts",
+                "diffSnippet": "const owned = ownedSkillFromSaved(savedSkillOnWeapon(saved, source));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/combat-lab/live-character.ts",
+                "diffSnippet": "withSkillVisualProfileId(savedSkillOnWeapon(skill, runtime.source)).definition",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/combat-lab/fresh-character-parity.test.ts",
+                "diffSnippet": "expect(projected!.definition.stages[0]!.application.geometry).toMatchObject({ owner: 'WEAPON_CONTACT', profileId: 'SPEAR' });",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Continue tracking the public demo, local headless workflow and broader parity across the demo, experiments and Dungeon RPG."
+        ]
+      }
+    ],
+    "newFollowUps": [
+      {
+        "title": "Decide whether to reprice existing SPEAR skills after the pillar-room probe fix",
+        "reason": "The PR reports price changes for 70 of 898 tested crafting combinations, all SPEAR. Existing skills retain their previous prices under pricing-v2.1. The owner needs to decide whether to retain those prices or trigger automatic repricing through a model ID change.",
+        "relatedBacklogIds": [
+          "issue:749",
+          "issue:870"
+        ],
+        "citations": [
+          {
+            "filePath": "src/sim/world-basic-attack.ts",
+            "diffSnippet": "const reachable = weaponContactCandidates(this, player.pos);",
+            "kind": "code_change"
+          },
+          {
+            "filePath": "test/obstacle-contact.test.ts",
+            "diffSnippet": "expect(damageBehind(terrain(wall('pillar',1.5)))).toBe(0);",
+            "kind": "test_change"
+          }
+        ]
+      }
+    ]
+  },
+  "tokenUsage": {
+    "inputTokens": 58897,
+    "uncachedInputTokens": 58897,
+    "cachedInputTokens": 0,
+    "outputTokens": 2888,
+    "totalTokens": 61785,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.140898,
+    "latencyMs": 37227,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "prNumber": 855,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:28:03.125Z",
+  "promptChars": 130446,
+  "proposal": {
+    "prIntentSummary": "PR #855 fixes sandbox pointer targeting, workshop cancellation and cast explanations, and several pixel VFX correctness issues. It also makes the first practice round easier to start and aligns the lab telemetry panel with saved-skill identity. The review uses the supplied diff and reported verification. The diff is truncated, so several test details could not be inspected directly.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:784",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.97,
+        "summary": "Pixel pointer conversion and enemy picking use the displayed frame. The PR reports that dash-time enemy selection improved from 7/16 to 16/16 in Chromium.",
+        "requirements": [
+          {
+            "requirementQuote": "픽셀 모드의 지점 선택과 적 선택이 화면에 사용된 카메라와 표시 관측을 이용합니다.",
+            "status": "met",
+            "rationale": "Pointer conversion uses the drawn camera, and enemy picking uses drawn positions for enemies present in the frame's living-enemy observation. The join preserves world IDs.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "const player = screenCamera();",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/manual-targeting.ts",
+                "diffSnippet": "return living.flatMap(enemy => {",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:785",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.97,
+        "summary": "The sandbox workshop sends a session-specific cancellation request, and the advanced handler delegates it to ChatService.",
+        "requirements": [
+          {
+            "requirementQuote": "샌드박스 UI에서 새 대화를 열면 확인 전 대화를 닫고, 같은 계정의 이전 세션은 이후 요청에서 `CHAT_SESSION_GONE`이 됩니다.",
+            "status": "met",
+            "rationale": "The host wires the existing start-over callback to the new endpoint. The handler passes the authenticated account and requested session to the cancellation service.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/workshop-host.ts",
+                "diffSnippet": "cancel: ({ sessionId }) => call('/api/sandbox/advanced/cancel', { sessionId }),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/advanced-host.ts",
+                "diffSnippet": "await chat.cancel(accountId, string(input, 'sessionId'));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "취소를 반복해도 안전하고 이미 확정해 저장된 스킬을 유지합니다.",
+            "status": "met",
+            "rationale": "The PR reports real-handler tests for repeat cancellation, confirmed-skill preservation, and the ordering where the new session starts before cancellation of the old session. The handler tests used fake transport.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:801",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.92,
+        "summary": "The PR reports that cast explanations derive dummy placement from the trial and omit placement when the observation lacks it.",
+        "requirements": [
+          {
+            "requirementQuote": "배치를 아는 시험 경로는 실제로 생성한 배치 또는 그 배치의 단일 정의에서 설명을 가져옵니다.",
+            "status": "met",
+            "rationale": "The PR describes using the layout recorded by the simulation. The changed-file list includes the simulation, explanation, and their tests.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "배치가 전달되지 않은 관찰은 관측된 대상 수와 시간만 보고합니다.",
+            "status": "met",
+            "rationale": "The PR explicitly reports this fallback. The supplied diff ends before the explanation tests, leaving their individual assertions unverified here.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:786",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.9,
+        "summary": "The renderer matches pulse bursts to damage by attack ID and deduplicates them per target and tick.",
+        "requirements": [
+          {
+            "requirementQuote": "두 시전자와 한 시전자의 복수 펄스가 겹쳐도 실제 피해 이벤트의 공격 단위에만 대상 버스트를 표시합니다.",
+            "status": "met",
+            "rationale": "The PR reports that the world emits the pulse's attack handle. The preview forwards it, and the renderer requires matching attack identity and tick. The burst key collapses multiple damage components for the same target.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/vfx2-preview-driver.ts",
+                "diffSnippet": "event.attackId === undefined ? undefined : { attackId: event.attackId });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "damage.startTick !== item.startTick || damage.attackId !== item.attackId",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "정확히 연결할 수 없는 이벤트에는 임의 대상 버스트를 그리지 않습니다.",
+            "status": "met",
+            "rationale": "An unidentified pulse retains its area ring and exits before drawing hit bursts.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "if (item.attackId === undefined) { this.note('PULSE_ATTACK_UNKNOWN:' + (item.profileId ?? '?')); return; }",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "동일 틱 겹침, 하나의 적중에 여러 피해 요소가 있는 경우, 그리고 정확한 대상 스냅샷이 없는 경우를 표시 회귀로 검증합니다.",
+            "status": "uncertain",
+            "rationale": "The pixel VFX test file changed and the PR reports a passing VFX suite. The truncated diff leaves the three specific regression assertions unverified.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Confirm that the merged renderer tests cover all three specified cases, including a missing exact target snapshot."
+        ]
+      },
+      {
+        "backlogId": "issue:787",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.94,
+        "summary": "Full particle history is opt-in for capture trails. The PR reports bounded particle retention over ten minutes and preservation of seeded frame output.",
+        "requirements": [
+          {
+            "requirementQuote": "실시간 픽셀 궤적에서 만료된 입자 기록을 누적하지 않는다",
+            "status": "met",
+            "rationale": "Capture constructors explicitly request history. The PR reports that live trails omit it and preserve seed order using a separate counter.",
+            "citations": [
+              {
+                "filePath": "demo/pixel-vfx-lab/topdown/catalog-effects.ts",
+                "diffSnippet": "const trail = new Trail({ strands: [style], weaveAmpPx: 0, weaveLenPx: 18, lifeMul: 2.2, seed, record: true });",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:788",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.91,
+        "summary": "The PR reports that status films use current crafted values when a recording is unavailable and retain recorded timelines when present.",
+        "requirements": [
+          {
+            "requirementQuote": "기록이 없을 때도 값과 틱 환산을 현재 엔진에서 얻거나 해당 영상이 가상 값임을 명시합니다.",
+            "status": "met",
+            "rationale": "The reported fallback reads current craftSkill values for slow, stun, root, push, and pull. This replaces the stale 2.95-second slow with the current 3-second result.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기록이 있는 영상은 기존 엔진 타임라인을 우선합니다.",
+            "status": "met",
+            "rationale": "The PR states that recorded timelines retain precedence. The film implementation and test hunks are beyond the supplied diff cutoff.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:776",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.84,
+        "summary": "The PR identifies d7d19f4 as the earlier dashboard-independent fix for automatic dash preview radius. PR #855 contributes closure evidence from its review of dev.",
+        "requirements": [
+          {
+            "requirementQuote": "자동 미리보기가 최신 스냅샷의 실제 반지름을 사용합니다. 필드가 없는 이전 스냅샷은 기본 반지름을 사용합니다.",
+            "status": "uncertain",
+            "rationale": "The PR reports a prior fix with tests. The earlier commit and its assertions are absent from the supplied context.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify radius propagation, the legacy fallback, and pointer-mode test coverage in d7d19f4 before closing."
+        ]
+      },
+      {
+        "backlogId": "issue:772",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.86,
+        "summary": "The PR identifies merged PR #809 as the earlier implementation of event-driven forced-movement rendering.",
+        "requirements": [
+          {
+            "requirementQuote": "엔진이 실제로 계산한 결과를 사실로 전달합니다.",
+            "status": "met",
+            "rationale": "The PR body credits #809 with the engine event and pixel renderer integration, consistent with the supplied prior-merge record. The earlier diff is unavailable for checking every event field.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Confirm the event payload and rendering coverage against #809 before closing."
+        ]
+      },
+      {
+        "backlogId": "issue:774",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The lab debug panel groups damage by saved visual profile and displays skill names. The original player-facing record-board symptom remains unconfirmed.",
+        "requirements": [
+          {
+            "requirementQuote": "포탑 스킬로 낸 피해가 연습장 기록판(스킬별 피해 행)에 **이전에 장착했던 다른 스킬의 이름**으로 집계됐습니다.",
+            "status": "uncertain",
+            "rationale": "A headless turret swap sequence with a fresh world on each equip attributed damage correctly. The visible code change affects the debug panel, while the original report concerns the player-facing record board.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-frame-view.ts",
+                "diffSnippet": "const damageBySkill = Object.entries(telemetry.damageByVisualProfileId)",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "If the player-facing symptom recurs, capture the cast, equipped skill IDs, damage profile ID, and rendered record row in the same session."
+        ]
+      },
+      {
+        "backlogId": "issue:421",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "First gameplay input can start a waiting practice round. The PR also adds a start hint, wraps example-skill descriptions, and improves workshop error messages.",
+        "requirements": [
+          {
+            "requirementQuote": "스킬 제작과 전투만 제공하는 사용자 테스트/홍보용 체험판",
+            "status": "partially_met",
+            "rationale": "The PR improves onboarding and reports a Chromium walkthrough from equipping an example skill through the round result. The broader public trial and local headless tooling scope remains open.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "gameplayKey: startRoundOnFirstInput,",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/yard.css",
+                "diffSnippet": "min-width: 0; white-space: normal;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Continue the public trial and headless workflow work tracked by #421.",
+          "Verify advanced workshop chat with Gemini and the Google-authenticated shared sandbox in a browser.",
+          "Decide how sandbox workshop copy should describe main-game mastery assumptions."
+        ]
+      },
+      {
+        "backlogId": "issue:488",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Pulse hit attribution and status-film accuracy improve the VFX baseline. Broader style and coverage work awaits art direction approval.",
+        "requirements": [
+          {
+            "requirementQuote": "정식 제작 가능한 스킬의 구조·원소·효과가 실제 게임 및 공개 Sandbox(#421)에서도 구별되고, 새 스킬 요소를 추가할 때 표현이 누락되지 않는 것",
+            "status": "partially_met",
+            "rationale": "The renderer draws pulse hits from matching attack IDs, and the PR reports current craft values for status-film fallback. The planned type, element, and compound-effect expansion remains open.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/pixel-vfx.ts",
+                "diffSnippet": "const key = 'pulse-hit|' + item.attackId + '|' + (damage.targetId ?? '') + '|' + damage.startTick;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Approve the art direction and extend distinct visual coverage across skill types, elements, and compound effects."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 71938,
+    "uncachedInputTokens": 71938,
+    "cachedInputTokens": 0,
+    "outputTokens": 3603,
+    "totalTokens": 75541,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.1727,
+    "latencyMs": 43950,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

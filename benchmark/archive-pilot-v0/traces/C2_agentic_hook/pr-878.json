@@ -1,0 +1,403 @@
+{
+  "prNumber": 878,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T03:34:07.181Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #878 separates V3 schema validation, compilation, and execution admission. It applies the shared admission rules to ownership, loadout, casting, tactical crafting, Combat Lab intake, and burst measurement. It also removes the orbit measurement grant, obsolete capability exports, and the legacy terrain-collision trigger branch. The supplied diff ends mid-file, so later file changes and test results were assessed from PR_CONTEXT.md. The repository doc snapshot contains no verified references made stale by these changes.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:798",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.94,
+        "summary": "The implicit orbit cleanup removes the measurement-only grant and its cache bypass. Public orbit execution and measurement now use the shared capability registry.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 기능 판정 경계를 공용 레지스트리로 유지하면서 중복 인자와 전달 코드를 제거하는 것입니다.",
+            "status": "met",
+            "rationale": "The capability predicate reads the common registry, and burst measurement uses the canonical loader.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-capability.ts",
+                "diffSnippet": "+export function capabilityIsOpen(id: CompositeCapabilityId): boolean {\n+  return COMPOSITE_CAPABILITIES[id].open || scopedOpen.has(id);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "-  return withOrbitMeasurementCapabilitiesOpen((grant) => {\n-    const result = compileCompositeSkill(input, 0, grant);\n-    return result.status === 'COMPILED' ? result.plan : undefined;\n-  });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "오브 공개 경로, 계측, 관계없는 닫힌 기능의 판정, 그리고 캐시 동작을 함께 확인합니다.",
+            "status": "met",
+            "rationale": "The registry still gates closed capabilities. The verdict cache retains its test-override bypass and drops the grant-specific bypass. The PR reports public admission, execution, burst, and re-entry tests and lists changes to the load-cache tests. Those test hunks fall beyond the supplied diff cutoff.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-capability.ts",
+                "diffSnippet": "-    if (capabilityIsOpen(capability, grant)) continue;\n+    if (capabilityIsOpen(capability)) continue;\n     const stage = stageRequiring(plan, capability);\n     return {\n       status: 'DEFERRED',",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-capability.ts",
+                "diffSnippet": "-  if (grant !== undefined || capabilityOverridesActive()) return assessUncached(plan, context, grant);\n+  if (capabilityOverridesActive()) return assessUncached(plan, context);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  const loaded = loadCanonicalSkill(compositeSkillInput);\n+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "Phase 1A establishes a shared admission boundary and retires several legacy paths. Explicit audit, cleanup, and parity requirements remain.",
+        "requirements": [
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "Loadout checks the owned plan through common legality and Combat Lab uses the canonical loader. Explicit fixture and authoring fallback cleanup remains.",
+            "citations": [
+              {
+                "filePath": "src/sim/world-player-state.ts",
+                "diffSnippet": "+  return loadout.every(({ owned }) => isOwnedSkill(owned) && assessPlanLegality(owned.castPlan, context).status === 'SUPPORTED');",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/combat-lab/scenario-validation.ts",
+                "diffSnippet": "+    const loaded = loadCanonicalSkill(owned.definition);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격/평가 경로가 무검증 플랜을 실행하지 않도록 명시적 경계를 둔다.",
+            "status": "partially_met",
+            "rationale": "Standardized burst now requires READY, and measurement plans carry a separate identity. The visible changes cover these entry points.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-compiler.ts",
+                "diffSnippet": "+const measurementPlans = new WeakSet<ExecutablePlanV3>();",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고, 테스트 fixture의 의미 오류와 제품 validator 오류를 분리하여 고친다.",
+            "status": "partially_met",
+            "rationale": "The PR records current reproductions of two measurement exceptions and separates measurement plans. It supplies no classification of all historical cases.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-compiler.ts",
+                "diffSnippet": "+export function isMeasurementPlan(plan: ExecutablePlanV3): plan is MeasurementPlanV3 {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 dev에서 재현 및 분류, 타입/런타임 경계 테스트, 올바른 플랜과 거절 플랜 양방향 회귀, 저장/로드/craft/가격/실행 parity, 동일 시드 deterministic 결과.",
+            "status": "partially_met",
+            "rationale": "The new executable-plan type and reported legality parity suite cover admission boundaries. Complete parity across persistence, crafting, pricing, and execution and same-seed determinism remain unverified in the snapshot.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/executable-legality.ts",
+                "diffSnippet": "+  | { readonly status: 'READY'; readonly plan: ExecutableSkillPlanV3 }",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "현행 상태형/전달형 종료의 의미 보존을 검증한다",
+            "status": "uncertain",
+            "rationale": "The visible runtime cleanup covers the terrain trigger branch. It supplies no direct evidence for the separate on_expire/on_apply audit or its lifecycle cases.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "실행/가격/저장/거절 parity; 미지원 의미는 명시 거절.",
+            "status": "partially_met",
+            "rationale": "The old terrain trigger leaves the runtime. General terrain-event semantics and cross-surface parity still need a decision or evidence.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "-      if (node.event === 'on_terrain_collision') {",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "누락·0·음수·비정수 N의 허용 여부 및 budget/pricing/runtime 동일 의미를 좁은 테스트로 검증한다.",
+            "status": "partially_met",
+            "rationale": "The type requires n and the cast budget uses it directly. The complete invalid-input and cross-surface test matrix is unverified.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-types.ts",
+                "diffSnippet": "+      | { readonly event: 'EVERY_N'; readonly n: number }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+          : timing.event === 'EVERY_N' ? Math.floor(refContacts / timing.n)",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "완료 조건: 전술 경로도 공통 `loadCanonicalSkill`·수치 제약·기술 안전성 검증을 통과.",
+            "status": "partially_met",
+            "rationale": "The tactical path now rejects illegal plans through shared legality. The remaining numeric constraint checks are not established by the visible hunk.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    const legality = assessPlanLegality(result.plan, unlimitedHostContext(context.balanceProfile ?? SVP_0_1, undefined, undefined));\n+    if (legality.status === 'INVALID') return { status: 'INFEASIBLE', violations: legality.violations };",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "완료 조건: 두 곳 모두 `stage.motion?.kind === 'ORBIT'`로 수정 + `DASH` 후속 이벤트 스테이지 회귀 테스트.",
+            "status": "not_met",
+            "rationale": "The changed-files list omits composite-event-bound.ts, and the cast-budget changes shown concern n handling.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+          : timing.event === 'EVERY_N' ? Math.floor(refContacts / timing.n)",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "완료 조건: `EVERY_N` 분기를 `per` 분기보다 우선 처리해 `floor(contacts / n)` 반영 + 양/음성 회귀 테스트.",
+            "status": "not_met",
+            "rationale": "The visible calculation drops the fallback while retaining the outer timing.per branch.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+          timing.per === 'CAST' ? (timing.event === 'EVERY_N' ? Math.floor(refContacts / timing.n) : 1)",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "fixture를 정식 canonical 표현으로 바꾼 뒤 파일을 삭제합니다.",
+            "status": "not_met",
+            "rationale": "PR_CONTEXT.md lists test/support/legacy-effect-tree.ts as modified. Its hunk falls beyond the diff cutoff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "`authoringProvenance.damageSlope`를 필수로 하고 기본값 대체를 없앱니다.",
+            "status": "not_met",
+            "rationale": "Neither affected source file appears in the changed-files list.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "migration 경로가 없어졌으므로 거절 문구·코드를 현행 계약(지원하지 않는 형식)으로 정리합니다.",
+            "status": "not_met",
+            "rationale": "The validator still emits the migration-specific code and message.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/contract.ts",
+                "diffSnippet": "+        issues.push(issue(`${path}[${index}]`, 'LEGACY_EFFECT_TREE_REQUIRES_MIGRATION', 'stored effect trees must be migrated before authoring'));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Finish the consumer and lifecycle audits, classify the historical cases or document how current reproductions account for them, and verify cross-surface parity and same-seed determinism.",
+          "Verify tactical numeric constraints, fix DASH contact bounds and EVERY_N branch precedence, and cover invalid n values and budget, pricing, and runtime parity.",
+          "Convert remaining legacy fixtures, delete the effect-tree helper and damage-slope fallback, and update the legacy rejection code, message, and quarantine assertion.",
+          "Resolve whether canonical terrain events are needed and verify supported behavior and explicit refusal across surfaces."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "The shared legality work hardens tactical crafting and burst intake. The valuation consolidation remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "#748과 협업하여 검증 authority 중복을 만들지 않는다.",
+            "status": "partially_met",
+            "rationale": "The tactical solver calls shared legality after valuation. The remaining pricing and summary routes require reconciliation.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    const legality = assessPlanLegality(result.plan, unlimitedHostContext(context.balanceProfile ?? SVP_0_1, undefined, undefined));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Reconcile analytical and probe pricing, held and open-magnitude fitting, repricing, appraisal, and UI expectations. Verify fixed-power constraints, save and execution parity, and probe cost."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The PR removes root capability exports and simplifies Combat Lab intake. Broader product API work remains.",
+        "requirements": [
+          {
+            "requirementQuote": "사용하지 않는 중복 export/별칭/legacy root 진입점 정리.",
+            "status": "partially_met",
+            "rationale": "The root barrel loses the single-attack capability and coverage exports. The remaining public surface needs a consumer census.",
+            "citations": [
+              {
+                "filePath": "src/index.ts",
+                "diffSnippet": "-export { CANONICAL_EFFECT_COVERAGE, CANONICAL_DELIVERY_COVERAGE, CANONICAL_SKILL_PROPERTY_COVERAGE, getCanonicalSkillCapability, type CanonicalCapability } from './skill-engine/contract.js';",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Complete the API consumer census and resolve executeSkill, appraisal, and evaluation contracts.",
+          "Cover Combat Lab weapon rebinding, remaining player-creation differences, and end-to-end product boundary parity."
+        ]
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.93,
+        "summary": "Candidate assembly now compiles before final admission. The solver search redesign and performance evidence remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "공통 CastPlan, source/constraint legality, 기술적 emission/peak/proc/recursion limits, 명시 수치 제약과 가격 결정의 권위를 분리.",
+            "status": "partially_met",
+            "rationale": "Candidate assembly uses compilation while the final tactical branch checks legality separately.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/composite-v3-assembly.ts",
+                "diffSnippet": "-  const loaded = loadCanonicalSkill(skillInput, compositeCastSeed);\n+  const loaded = compileCompositeSkill(skillInput, compositeCastSeed);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Inventory consumers, remove obsolete structural search where justified, and measure candidate and probe counts, latency, memory, and CI cost while verifying solver parity."
+        ]
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.95,
+        "summary": "The PR supplies a shared execution-legality dependency for crafting. The natural-language intent and constraint architecture remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "#749 공통 pricing, #748 공통 runtime legality/안전성, #751 제작 정책/희귀도와 연결.",
+            "status": "partially_met",
+            "rationale": "Shared direct solving applies common legality to tactical results. The NL intent representation and the full pricing and craft-policy connections remain separate work.",
+            "citations": [
+              {
+                "filePath": "src/generation/solve/direct-solve.ts",
+                "diffSnippet": "+    const legality = assessPlanLegality(result.plan, unlimitedHostContext(context.balanceProfile ?? SVP_0_1, undefined, undefined));",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Preserve explicit values, preferences, and omissions across turns. Implement deterministic constraint solving and connect it to preview, confirmation, and failure alternatives.",
+          "Verify representative held and composite requests, holdout and replay parity, intent preservation, and solver cost."
+        ]
+      },
+      {
+        "backlogId": "issue:521",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.88,
+        "summary": "Burst probes now reject unapproved definitions before measurement. Probe representativeness and false-refusal investigation remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 supported 스킬이 거절되는지, probe/validator 문제인지 분리하고 #748에 검증 권위 문제를 연결.",
+            "status": "partially_met",
+            "rationale": "Canonical admission precedes probe-target selection, but the probe still returns undefined for several causes and the PR supplies no new classification of supported cases.",
+            "citations": [
+              {
+                "filePath": "src/burst/measure.ts",
+                "diffSnippet": "+  if (loaded.status !== 'READY' || isDegenerateCompositeSkill(loaded.plan.canonicalSkill)) return undefined;\n+  const { plan } = loaded;\n   const targetX = compositeProbeTargetX(plan);\n   if (targetX === undefined) return undefined;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Reproduce current supported and refused cases and distinguish target conditions, contact model gaps, admission failures, and computation caps."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.87,
+        "summary": "Composite release now shares plan admission. The issue's required end-to-end acceptance evidence remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "Release adopts shared legality for the owned plan. The snapshot does not show the requested workshop-to-host scenario.",
+            "citations": [
+              {
+                "filePath": "src/sim/composite-cast-admission.ts",
+                "diffSnippet": "+  const legality = assessPlanLegality(plan, context, options.ownedVerdict);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Map and verify the mixed-contact workshop round trip, delayed origin and target behavior, stage attribution, sibling proc handling, and shared budgets across hosts."
+        ]
+      },
+      {
+        "backlogId": "issue:387",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.9,
+        "summary": "The PR retires the legacy terrain-event route referenced by the drive issue. Shared drive integration and its terrain semantics remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "지형 충돌은 효과별 실제 원인/시점/위치와 root/stage/attack attribution을 보존해 최초 막힌 tick의 wall stun/terrain trigger와 공통 scheduler에 연결(#748/#399).",
+            "status": "partially_met",
+            "rationale": "The legacy branch is removed and the PR reports preserving canonical wall stun. General drive collision attribution and scheduler integration are still required.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "-      if (node.event === 'on_terrain_collision') {\n-        const collided = ctx.events?.terrainCollisionTargets ?? [];",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Connect sustained drives to actor and effect lifecycle, define canonical terrain-event requirements, and verify first-blocked-tick attribution, deduplication, host parity, and observed pricing."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 328367,
+    "cachedInputTokens": 268288,
+    "outputTokens": 6049,
+    "totalTokens": 334416,
+    "toolCalls": 19,
+    "turns": 1,
+    "estimatedCostUsd": 0.302694,
+    "latencyMs": 137560,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

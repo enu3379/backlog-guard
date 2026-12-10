@@ -1,0 +1,203 @@
+{
+  "prNumber": 873,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T04:25:23.495Z",
+  "promptChars": 110150,
+  "proposal": {
+    "prIntentSummary": "PR #873 implements the first phase of #750. It removes dungeon journal replay, production effect-tree migration, and automatic saved-skill repricing. Newly crafted skills record their pricing model, and existing skills retain their stored prices. The review uses the supplied PR body, changed-file list, and truncated diff. Dev CI Gate succeeded.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:750",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The main legacy execution paths were removed. The production save inventory and decisions on remaining AccountStore v4 compatibility branches are still pending.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 서비스/sandbox에 구형 active run/저장 스킬/백업이 존재하는지 소유자 승인하에 민감정보 없이 schema별 건수만 조사.",
+            "status": "not_met",
+            "rationale": "The PR identifies the production and sandbox storage paths. It reports that the production v4 format counts still require owner approval.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "삭제가 승인된 데이터 또는 구형 경로를 필요로 하는 레코드가 없으면 실행 경로, schema union, adapter, migration branch, 전용 테스트 제거.",
+            "status": "partially_met",
+            "rationale": "Dungeon resume now accepts only boundary-v2, and the replay adapter and decoder were removed. The PR also removes automatic skill migrations and repricing. The v4 loader still accepts older layouts, including unstamped skills and canonical-skill-v2 definitions.",
+            "citations": [
+              {
+                "filePath": "src/dungeon/host.ts",
+                "diffSnippet": "+      if (saved && (!['active', 'completed'].includes(saved.status) || saved.mapVersion !== this.mapVersion() || saved.rulesVersion !== BOUNDARY_RULES))",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/dungeon/persistence-port.ts",
+                "diffSnippet": "-  | 'migrateRunBoundary' | 'selectRunReward' | 'finishHellFloor' | 'saveRunLoadout'\n+  | 'selectRunReward' | 'finishHellFloor' | 'saveRunLoadout'",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+  const s = record(raw, ['id', 'name', 'definition', 'craftWeaponId', ...(stamped ? ['pricingModel'] : [])]);\n+  if (stamped && !isPricingModelId(s.pricingModel)) invalid('invalid pricing model');\n   const id = textField(s.id, 128); const name = textField(s.name, 128);\n   const definition = s.definition;\n   if (!definition || typeof definition !== 'object' || !('schemaVersion' in definition)\n     || !['canonical-skill-v2', 'canonical-skill-v3'].includes(String(definition.schemaVersion))) return invalid('invalid canonical definition');",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "#748과 형식 단일화 조율.",
+            "status": "partially_met",
+            "rationale": "The effect-tree fold moved out of production into test support. The authoring slope fallback and tree-authored fixtures still need coordination with #748.",
+            "citations": [
+              {
+                "filePath": "test/support/legacy-effect-tree.ts",
+                "diffSnippet": "[renamed] test/support/legacy-effect-tree.ts (from src/game/saved-skill-migrations.ts) (+0/-0)",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Obtain owner approval for aggregate production v4 format counts and use the results to decide which compatibility branches can be removed safely.",
+          "Review optional run fields, offer state, legacy character names, username-to-account-ID rewriting, canonical-skill-v2 acceptance, and pricingModel optionality.",
+          "Coordinate authoring damage-slope provenance and fixture conversion with #748."
+        ]
+      },
+      {
+        "backlogId": "issue:748",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "Stored skill loading moves closer to the shared executable-legality boundary. The broader V2/V3 and CastPlan validation audit remains open.",
+        "requirements": [
+          {
+            "requirementQuote": "정당한 독립 요구가 없다면 단일 표현·검증 authority로 수렴하고 호환 wrapper/레거시 타입/이중 변환을 제거한다.",
+            "status": "partially_met",
+            "rationale": "Combat Lab now passes stored definitions directly to executable-legality assessment, and the production tree fold moved to test support. The v4 schema still accepts both canonical versions.",
+            "citations": [
+              {
+                "filePath": "src/combat-lab/scenario-validation.ts",
+                "diffSnippet": "-  const inspected = inspectStoredSkill(definition);\n-  return inspected.status === 'READY' ? assessExecutableLegality(inspected.definition, persistedSkillContext()) : inspected;\n+  return assessExecutableLegality(definition, persistedSkillContext());",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/support/legacy-effect-tree.ts",
+                "diffSnippet": "[renamed] test/support/legacy-effect-tree.ts (from src/game/saved-skill-migrations.ts) (+0/-0)",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "242건을 원인별로 분류하고",
+            "status": "not_met",
+            "rationale": "The supplied PR evidence does not classify the reported validation cases or establish the validation boundary across measurement and casting.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Audit the remaining V2/V3 entry points and shared CastPlan validation across loading, measurement, and casting.",
+          "Classify the reported validation cases, convert remaining tree-authored fixtures, and decide when authoringProvenance.damageSlope can become mandatory."
+        ]
+      },
+      {
+        "backlogId": "issue:749",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.93,
+        "summary": "The PR removes a legacy pricing consumer at the persistence boundary and records pricing provenance. Shared crafting valuation and UI expectation authority remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "M3 이후 가격·합법성·UI 기대값의 이중 권위 제거",
+            "status": "partially_met",
+            "rationale": "The automatic saved-skill repricer was deleted. The PR reports that craftSkill stamps the model used at creation, and v4 accepts that provenance. The supplied changes leave pricing formulas and pricing-v2.2 promotion outside this PR.",
+            "citations": [
+              {
+                "filePath": "src/game/saved-skill-reprice.ts",
+                "diffSnippet": "[deleted] src/game/saved-skill-reprice.ts (+0/-203)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/account-model.ts",
+                "diffSnippet": "+  pricingModel?: string;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/saved-skill-pricing-stamp.test.ts",
+                "diffSnippet": "[added] test/saved-skill-pricing-stamp.test.ts (+123/-0)",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "가격과 기대값의 차이가 의도적 지표 차이인지 조사한다.",
+            "status": "not_met",
+            "rationale": "The PR reports moving authoredPricingBasis into skill-summary and retaining measureCast tests in a dedicated file. The evidence does not establish the intended relationship between pricing and UI expectations.",
+            "citations": [
+              {
+                "filePath": "test/cast-expectation-walk.test.ts",
+                "diffSnippet": "[added] test/cast-expectation-walk.test.ts (+116/-0)",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Resolve the remaining crafting valuation paths and define the relationship between pricing, legality, and UI expectations.",
+          "Track any approved offline repricing operation with the pricing-v2.2 work."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The dungeon persistence port has a narrower contract. The separate v3 service layer remains a candidate for removal.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업으로 한정한다.",
+            "status": "partially_met",
+            "rationale": "The host and persistence port dropped the replay migration contract. The PR still identifies GameStore v3, CharacterService, and the GameAuth password branch as follow-up work.",
+            "citations": [
+              {
+                "filePath": "src/dungeon/persistence-port.ts",
+                "diffSnippet": "-  readonly migrateRunBoundary: RunPersistencePort['migrateRunBoundary'] = (...args) => this.store.migrateRunBoundary(this.accountId, ...args);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/game/store.ts",
+                "diffSnippet": "[modified] src/game/store.ts (+8/-33)",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify consumers and ownership of the remaining v3 service APIs, coordinate the ChatService dependency with #820, and move affected tests to v4 before removing the unused paths."
+        ]
+      },
+      {
+        "backlogId": "issue:820",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.96,
+        "summary": "ChatService is relevant to eventual GameStore removal. PR #873 leaves the NL crafting architecture and ChatService untouched.",
+        "requirements": [
+          {
+            "requirementQuote": "NL 자연어 제작 아키텍처를 감사하고 재설계한다.",
+            "status": "out_of_scope",
+            "rationale": "The PR body mentions #820 as a dependency for future service removal. The supplied changed-file list contains no ChatService or NL pipeline changes.",
+            "citations": []
+          }
+        ],
+        "remainingWork": []
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 61385,
+    "uncachedInputTokens": 61385,
+    "cachedInputTokens": 0,
+    "outputTokens": 2489,
+    "totalTokens": 63874,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.142682,
+    "latencyMs": 32309,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

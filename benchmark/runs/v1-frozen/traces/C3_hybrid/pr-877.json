@@ -1,0 +1,300 @@
+{
+  "prNumber": 877,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:08:53.737Z",
+  "promptChars": 71603,
+  "proposal": {
+    "prIntentSummary": "PR #877 centralizes the default browser key bindings and derives training-yard, dungeon, and HUD control hints from that table. It assigns Space to dash, both Shift keys to targeting, and G to the interaction binding. The supplied Dev CI Gate passed.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:555",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The shared table, input wiring, control hints, and regression tests cover the core combat defaults changed by this PR. G interaction and the I shortcut for the combined stats and inventory screen remain unfinished.",
+        "requirements": [
+          {
+            "requirementQuote": "키는 논리 행동과 분리해 `src/browser/key-bindings.ts`의 기본 바인딩 표 하나에서 관리한다(#877).",
+            "status": "met",
+            "rationale": "The typed default table separates physical codes from logical actions. The training-yard title and dungeon banner generate their hints from those same defaults.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+export const DEFAULT_KEY_BINDINGS: KeyBindings = {",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "+el('titleKeys').prepend(...combatControlHints(DEFAULT_KEY_BINDINGS, { skills: 4, workshop: true }).map(controlHintRow));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/dungeon-hud-dom.ts",
+                "diffSnippet": "+      controls.textContent = combatControlsLine(keys, { skills: state?.report?.slots.some(Boolean) ? 4 : 0, swap: true });",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "방향키 입력으로 4방향/대각 이동이 동작하고, WASD는 이동을 유발하지 않는다.",
+            "status": "met",
+            "rationale": "Movement reads the shared arrow-key bindings. The regression test covers diagonal input and verifies that W and D produce zero motion.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+    const { x, y } = moveAxes(keys, held);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(moveAxes(keys, new Set(['ArrowUp', 'ArrowRight']))).toEqual({ x: 1, y: -1 });",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(moveAxes(keys, new Set(['KeyW', 'KeyD']))).toEqual({ x: 0, y: 0 });",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Q/W/E/R/A/S/D/F가 서로 다른 스킬 슬롯/단축키에 일관되게 대응하며, 미장착 슬롯은 안전하게 무시한다.",
+            "status": "partially_met",
+            "rationale": "The regression test confirms the eight-key order and a representative slot lookup. It does not exercise pressing a key for an unequipped slot.",
+            "citations": [
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(SKILL_ACTIONS.map((_, slot) => skillCaption(keys, slot)).join('')).toBe('QWERASDF');",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(skillSlotOf(keys, 'KeyE')).toBe(2);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "8개 단축키와 초기/최대 장착 슬롯 수의 관계를 명세 및 테스트로 확정한다(해금형/전면 개방형 선택 이후).",
+            "status": "out_of_scope",
+            "rationale": "The issue defers this requirement until the owner chooses a slot-opening policy. The PR defines eight shortcut positions and keeps the sandbox at four slots.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+export const SKILL_ACTIONS = ['SKILL_1', 'SKILL_2', 'SKILL_3', 'SKILL_4', 'SKILL_5', 'SKILL_6', 'SKILL_7', 'SKILL_8'] as const;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+const SANDBOX_SLOTS = 4;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Space로 대시를 1회 요청하며 길게 누르기·키 반복으로 중복 요청이 발생하지 않는다.",
+            "status": "met",
+            "rationale": "Space is the default dash code. BrowserInput resolves DASH through the injected table after its existing held-key guard. The PR reports a browser check in which Space triggered dash cooldown.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+  DASH: ['Space'],",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/browser/input.ts",
+                "diffSnippet": "+    if (bound(this.bindings, 'DASH', code)) this.actions.push({ type: 'dash' });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(input.consumeActions()).toEqual([{ type: 'dash' }]);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "보이는 적 가운데 대상을 고정하고, 다시 누르면 다음 대상, 끝에서 해제",
+            "status": "partially_met",
+            "rationale": "Both Shift keys map to TARGET and the shared hint describes lock, cycle, and release. The displayed test verifies the mapping, while the truncated input diff leaves the full targeting sequence unverified.",
+            "citations": [
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(bound(keys, 'TARGET', 'ShiftLeft') && bound(keys, 'TARGET', 'ShiftRight')).toBe(true);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud/control-hints.ts",
+                "diffSnippet": "+    { label: '대상 고정·순환·해제', keys: actionCaptions(keys, 'TARGET') },",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "주변 대상/NPC/오브젝트와 상호작용(가능할 때만)",
+            "status": "partially_met",
+            "rationale": "The table reserves G and the test confirms its mapping. The PR body explicitly says the action has no consumer yet.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+  INTERACT: ['KeyG'],",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    expect(bound(keys, 'INTERACT', 'KeyG')).toBe(true);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스킬 확인·관리 화면 열기/닫기",
+            "status": "met",
+            "rationale": "K maps to OPEN_SKILLS and the menu handler resolves that binding to the skill tab while preserving its toggle behavior.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+  OPEN_SKILLS: ['KeyK'],",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "+  const tab = bound(keys, 'OPEN_CHARACTER', code) && battleFocus ? 'character' : bound(keys, 'OPEN_SKILLS', code) ? 'skill'",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "스탯 및 인벤토리 통합 화면 열기/닫기",
+            "status": "not_met",
+            "rationale": "The character action remains bound to Tab. The PR explicitly leaves the requested I menu assignment outside its scope.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+  OPEN_CHARACTER: ['Tab'],",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Esc로 열린 메뉴를 닫는 동작도 적용한다.",
+            "status": "met",
+            "rationale": "Escape maps to MENU, and the menu handler uses that binding to close an open tab.",
+            "citations": [
+              {
+                "filePath": "src/browser/key-bindings.ts",
+                "diffSnippet": "+  MENU: ['Escape'],",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "+  if (bound(keys, 'MENU', code) && state.tab !== null) return { ...menuTransition(state, null), blocked: true };",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Wire G to eligible nearby targets, NPCs, or objects once those interaction targets are available.",
+          "Connect I to the combined stats and inventory screen."
+        ]
+      },
+      {
+        "backlogId": "issue:875",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "PR #877 supplies the shared bindings prerequisite already recorded in the issue. User-facing rebinding and persistence remain the work of #875.",
+        "requirements": [
+          {
+            "requirementQuote": "사용자 바인딩 저장 형식과 위치(계정 또는 로컬), 버전 관리, 기본값과의 병합 규칙",
+            "status": "out_of_scope",
+            "rationale": "The PR explicitly defers user binding persistence to #875.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "재지정 UI: 행동별 현재 키 표시, 키 입력으로 변경, 기본값 복원",
+            "status": "out_of_scope",
+            "rationale": "The UI change renders control hints from the defaults. The PR explicitly defers a rebinding interface to #875.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/main.ts",
+                "diffSnippet": "+el('titleKeys').prepend(...combatControlHints(DEFAULT_KEY_BINDINGS, { skills: 4, workshop: true }).map(controlHintRow));",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "충돌 규칙: 전투 중 동시에 쓰이는 행동끼리는 같은 물리 키를 쓸 수 없음(현재 테스트 `never binds one physical key to two in-combat actions`를 사용자 바인딩 검증으로 확장)",
+            "status": "not_met",
+            "rationale": "The regression test checks uniqueness in the default table only. Validation of user bindings remains outstanding.",
+            "citations": [
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+    const codes = combat.flatMap(action => keys[action]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "test/browser/key-bindings.test.ts",
+                "diffSnippet": "+const keys = DEFAULT_KEY_BINDINGS;",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "예약 키(Esc, 개발 실험실 키 등)의 재지정 허용 여부",
+            "status": "out_of_scope",
+            "rationale": "The menu retains fixed F1 and F2 handling. A policy for which keys users may reassign remains part of #875.",
+            "citations": [
+              {
+                "filePath": "demo/combat-sandbox/hud/menu.ts",
+                "diffSnippet": "+    : bound(keys, 'OPEN_WORKSHOP', code) ? 'workshop' : code === 'F1' ? 'battle' : code === 'F2' ? 'experiment' : undefined;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "활성 바인딩을 화면 전체에 주입하는 경로(현재는 `DEFAULT_KEY_BINDINGS`를 직접 넘김)",
+            "status": "not_met",
+            "rationale": "BrowserInput accepts an injected table, but the sandbox input and presentation still source their bindings directly from the defaults.",
+            "citations": [
+              {
+                "filePath": "src/browser/input.ts",
+                "diffSnippet": "+  constructor(private readonly bindings: KeyBindings = DEFAULT_KEY_BINDINGS) {}",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/sandbox-input-dom.ts",
+                "diffSnippet": "+const keys = DEFAULT_KEY_BINDINGS;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "demo/combat-sandbox/hud-dom.ts",
+                "diffSnippet": "+    node('kbd', cell).textContent = skillCaption(DEFAULT_KEY_BINDINGS, index);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Define versioned persistence and merge rules for user bindings.",
+          "Build the rebinding and reset interface, validate user conflicts, and decide which keys are reserved.",
+          "Provide the active user binding table to input handlers, menus, HUDs, and control hints."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 42375,
+    "uncachedInputTokens": 24583,
+    "cachedInputTokens": 17792,
+    "outputTokens": 3308,
+    "totalTokens": 45683,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.084526,
+    "latencyMs": 42205,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

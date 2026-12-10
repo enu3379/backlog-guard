@@ -1,0 +1,389 @@
+{
+  "prNumber": 677,
+  "condition": "C3_hybrid",
+  "recordedAt": "2026-12-09T05:08:11.500Z",
+  "promptChars": 75757,
+  "proposal": {
+    "prIntentSummary": "PR #677 removes unwired legacy generation and experiment code, replaces the NL B0 prompt snapshot with contract checks, and simplifies Core CI while moving exhaustive validation to a nightly workflow. Core CI passed. The supplied validation summary reports 166 passing targeted tests and lists the nightly sweeps among the checks skipped locally.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:674",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.94,
+        "summary": "The PR references the audit tracking index. The supplied issue excerpt contains its title only, so there are no acceptance criteria to verify for closure.",
+        "requirements": [],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:662",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.94,
+        "summary": "The PR references the first-principles design review. The supplied issue excerpt contains its title only, so there are no acceptance criteria to verify for closure.",
+        "requirements": [],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:405",
+        "proposedAction": "DUPLICATE_OR_SUPERSEDED",
+        "confidence": 0.99,
+        "summary": "PR #677 simplifies the older Core CI workflow. The December 5 issue update records its replacement by dev/Candidate Gate and transfers the remaining work across three issues.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 TEST.REF.4의 CI 구조는 dev/Candidate Gate로 대체됐다.",
+            "status": "out_of_scope",
+            "rationale": "The issue records a later replacement. PR #677 removes budget-driven Core CI outputs and adds a scheduled workflow for exhaustive checks.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "-      budget_enabled: ${{ steps.classify.outputs.budget_enabled }}",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+    - cron: '0 18 * * *'",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 운영/승격 및 전체 비용 측정은 #725/#726, 영향 분석과 Dev Gate 비용 최적화는 #755에 이관했다.",
+            "status": "out_of_scope",
+            "rationale": "The issue assigns promotion, cost measurement, impact analysis, and optimization to the successor issues.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "고정 shadow/mutation/full 횟수 및 과거 플래그 정책을 현행 필수 사양으로 복원하지 않는다.",
+            "status": "met",
+            "rationale": "The visible Core CI changes retire budget and predecessor-reuse outputs, consistent with the tracker’s stated policy.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "-      reused_predecessor: ${{ steps.range.outputs.reused }}",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:407",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "PR #677 removes several obsolete Ollama-dependent experiment entry points. The shared Ollama adapter and live callers survive the cleanup, and the issue identifies a remaining provider trace mismatch.",
+        "requirements": [
+          {
+            "requirementQuote": "Ollama adapter, 계정 풀, 인증키 로더, endpoint, 옵션/환경변수/설정 예시, live CLI 분기, 미사용 프롬프트 및 활성 문서 제거.",
+            "status": "partially_met",
+            "rationale": "The PR deletes the Ollama-backed legacy demo and model-test commands. The changed-file list shows the Ollama adapter and environment loader moving to scripts/llm-adapter, and the issue identifies active Ollama callers.",
+            "citations": [
+              {
+                "filePath": "demo/skill-creation/legacy-experiment/server.ts",
+                "diffSnippet": "-import { OllamaCloudAdapter } from '../../../scripts/skill-agent/adapter/ollama-cloud.js';",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"model:test:probe\": \"tsx scripts/model-test/probe.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "제품 provider/trace 계약을 실제 JEV/Gemini로 맞추고, Gemini 추적 레코드의 provider가 정확함을 테스트한다.",
+            "status": "not_met",
+            "rationale": "The issue identifies a provider union that omits Gemini and a trace producer that hardcodes Ollama.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "구형 평가 CLI에서 사용되는 provider-neutral rows/judge/score/replay/CallCap 및 JEV 경로의 실제 소비자를 확인하고 유지하거나 현행 모듈로 이동한다.",
+            "status": "partially_met",
+            "rationale": "The changed-file list records adapter relocation and updated NL and JEV callers. The issue still calls for a consumer audit before retiring the surviving provider-specific entry points.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "Ollama-specific 계약 테스트만 제거 또는 현행 Gemini 테스트로 이관.",
+            "status": "not_met",
+            "rationale": "The issue still lists the Ollama adapter contract test and provider-specific NL tests.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Audit active Ollama references and remove the surviving adapter, key-loading, configuration, live CLI, and documentation paths.",
+          "Align provider and trace records with JEV and Gemini, and test Gemini trace attribution.",
+          "Preserve provider-neutral evaluation and replay consumers and coverage while retiring Ollama-specific entry points and tests."
+        ]
+      },
+      {
+        "backlogId": "issue:89",
+        "proposedAction": "DUPLICATE_OR_SUPERSEDED",
+        "confidence": 0.98,
+        "summary": "The issue’s December 5 update records retirement of the legacy interpretation and orchestration canonicalizers after #677 and #696. It transfers the remaining validation-authority audit to #748 and links SkillBook validation to #751.",
+        "requirements": [
+          {
+            "requirementQuote": "기존 interpretation/orchestration의 중복 canonicalization 경로가 제거되었으며",
+            "status": "met",
+            "rationale": "The issue records removal after M1 and M2. PR #677 removes the legacy orchestration demo caller and reports excision of the unwired interpretation and orchestration paths.",
+            "citations": [
+              {
+                "filePath": "demo/skill-creation/legacy-experiment/server.ts",
+                "diffSnippet": "-import { orchestrateSkillCreation, selectOrchestrationChoice } from '../../../src/generation/orchestration/index.js';",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "nonEmptyString/isPlainObject/rejectUnknownKeys는 현재 validation-primitives.ts를 공유한다.",
+            "status": "met",
+            "rationale": "The issue records a static check of the shared primitives after M1 and M2.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현재 canonical schema/semantic/plan/measurement validation의 권위 중복 및 실제 잔재 확인은 #748에 이관했다.",
+            "status": "out_of_scope",
+            "rationale": "The issue assigns the current validation-authority audit to #748.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [],
+        "duplicateOfId": "issue:748"
+      },
+      {
+        "backlogId": "issue:409",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "PR #677 removes the legacy experiment’s solver caller and reports excising unwired SOL.1 code. The issue traces active crafting through a structural solver with a candidate grid, burst ranking, and repeated numeric allocation.",
+        "requirements": [
+          {
+            "requirementQuote": "구 후보 생성/검색/재평가가 독립적으로 필요한지 먼저 감사한다.",
+            "status": "partially_met",
+            "rationale": "The PR removes the legacy demo path that invoked the solver. The issue identifies a separate active call chain through direct-solve and solveComponentNative that still needs a consumer and cost audit.",
+            "citations": [
+              {
+                "filePath": "demo/skill-creation/legacy-experiment/pipeline.ts",
+                "diffSnippet": "-import { solveSkill, type SolverInputs } from '../../../src/generation/solver.js';",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "본 이슈는 실제 제작 경로의 구조 탐색 축소 및 성능을 소유한다.",
+            "status": "not_met",
+            "rationale": "The issue identifies the surviving candidate grid, burst shortlist, allocation loops, and pricing probes. It reports the actual grid size and invocation count as unmeasured.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Measure active crafting candidate-grid size, solver and probe call counts, and repeated allocation cost.",
+          "Verify which guided-solver behaviors have active consumers, then reduce redundant search and computation while preserving crafting contracts."
+        ]
+      },
+      {
+        "backlogId": "issue:410",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.92,
+        "summary": "PR #677 removes obsolete demo and experiment entry points. The issue still identifies internal generation exports and unresolved execution and appraisal contracts in the live public and host APIs.",
+        "requirements": [
+          {
+            "requirementQuote": "public/host boundary의 실제 호출 계약과 내부 API 노출을 좁히는 작업",
+            "status": "partially_met",
+            "rationale": "The PR removes legacy entry points. The issue still identifies internal solver, composite-plan, and legality exports in src/index.ts.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"demo:skill-creation\": \"tsx demo/skill-creation/server.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "완전한 gameplay cast(입력/자원/쿨다운/수명)의 공개 권위인지 확인 필요.",
+            "status": "not_met",
+            "rationale": "The issue identifies separate scheduler contexts for the public executeSkill helper and actual world casting, and leaves the public contract open.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "#749에서 평가 의도 구분 후 실제 제품 소비자의 권위를 통일.",
+            "status": "out_of_scope",
+            "rationale": "The issue assigns appraisal authority to #749 and identifies separate analytic and V2 crafting price paths.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Identify active public and host API consumers, then narrow internal exports accordingly.",
+          "Resolve the public execution contract against the actual gameplay cast path and align the appraisal boundary with #749."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 0.94,
+        "summary": "The repository instructions still name retired generation-golden, model-test, and skill-agent behavior in the testing-policy pre-read rule.",
+        "requirements": [
+          {
+            "requirementQuote": "Read `docs/testing-policy.md` before changing engine code, tests, CI, demo orchestration, generation-golden behavior, model-test behavior, or skill-agent behavior.",
+            "status": "partially_met",
+            "rationale": "The testing-policy link and its active code categories still apply. The PR deletes the CLI entry points for three named subsystems.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"gen:golden\": \"tsx scripts/generation-golden/cli.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"model:test:probe\": \"tsx scripts/model-test/probe.ts\",",
+                "kind": "config_change"
+              },
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"agent:run\": \"tsx scripts/skill-agent/run-cli.ts\",",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Update the pre-read rule to name the current subsystems alongside the revised testing policy."
+        ]
+      },
+      {
+        "backlogId": "doc:docs/testing-policy.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 1,
+        "summary": "The testing policy retains deleted commands and eight deleted paths flagged by the deterministic pre-check. It also describes Expensive validation in terms of the former CI routing.",
+        "requirements": [
+          {
+            "requirementQuote": "| Golden Regression | `npm run test:golden-regression` |",
+            "status": "not_met",
+            "rationale": "The documented npm script was deleted with the generation-golden suite.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:golden-regression\": \"node scripts/ci/run-tier.mjs golden\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "| External | `npm run test:external` |",
+            "status": "not_met",
+            "rationale": "The documented command and its preflight command were removed.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:external\": \"npm run test:external:preflight && node scripts/ci/run-tier.mjs external\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Every in-repo Vitest file (Fast + Core Regression + Integration + Golden Regression + Expensive)",
+            "status": "partially_met",
+            "rationale": "The package diff retains test:mandatory. The documented composition includes the retired Golden Regression tier.",
+            "citations": [
+              {
+                "filePath": "package.json",
+                "diffSnippet": "-    \"test:golden-regression\": \"node scripts/ci/run-tier.mjs golden\",",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Relevant changes, milestones, routed PR validation, and broad master validation",
+            "status": "partially_met",
+            "rationale": "The local Expensive command remains available. Scheduled and manually dispatched nightly jobs now run the expensive base and sampled-field shards, and Core CI removes the expensive routing output.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "-      expensive: ${{ steps.classify.outputs.expensive }}",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+        run: npm run test:expensive:${{ matrix.shard }}",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Remove references to the eight deleted paths reported by the pre-check.",
+          "Update the Golden, External, Mandatory, and Expensive tier descriptions and document the nightly schedule and manual trigger."
+        ],
+        "suggestedFollowUpTitle": "Update the testing policy for Core CI and nightly validation",
+        "suggestedFollowUpReason": "The current tier table points to deleted commands and describes superseded routing. The deterministic pre-check also identifies eight broken file references."
+      },
+      {
+        "backlogId": "doc:docs/operations/macos-lima-self-hosted-runner.md",
+        "proposedAction": "FOLLOW_UP_NEEDED",
+        "confidence": 0.98,
+        "summary": "Core CI keeps the documented hosted fallback. Nightly validation uses the same repository-wide runner setting, and the Core CI scope condition drops the same-repository check for PRs.",
+        "requirements": [
+          {
+            "requirementQuote": "With the variable unset, every job runs on GitHub-hosted `ubuntu-latest`",
+            "status": "met",
+            "rationale": "The visible Core CI and nightly runner expressions use ubuntu-latest when the repository variable is unset.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "     runs-on: ${{ fromJSON(vars.RPG_CI_RUNNER_LABELS || '[\"ubuntu-latest\"]') }}",
+                "kind": "config_change"
+              },
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+    runs-on: ${{ fromJSON(vars.RPG_CI_RUNNER_LABELS || '[\"ubuntu-latest\"]') }}",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "start the VMs and set the repository variable",
+            "status": "partially_met",
+            "rationale": "The opt-in mechanism remains in use. The supplied runner guide describes Core CI and does not cover the effect of that setting on scheduled nightly jobs when the VMs are stopped.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/nightly-exhaustive.yml",
+                "diffSnippet": "+    runs-on: ${{ fromJSON(vars.RPG_CI_RUNNER_LABELS || '[\"ubuntu-latest\"]') }}",
+                "kind": "config_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "keeping workflow code away from the Mac user's home directory, keychain, SSH keys, cloud credentials, and local project checkout.",
+            "status": "uncertain",
+            "rationale": "The workflow diff drops the same-repository condition on the scope job while retaining self-hosted runner selection. The supplied evidence does not establish repository approval settings or the runner trust policy for fork PRs.",
+            "citations": [
+              {
+                "filePath": ".github/workflows/core-ci.yml",
+                "diffSnippet": "-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.event.action != 'labeled' || github.event.label.name == 'ci:run') && (!github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'ci:run')))",
+                "kind": "config_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Verify repository approval settings and runner routing for fork PRs when the self-hosted fleet is enabled.",
+          "Update the operator guide to describe nightly runner selection and scheduling with manually started VMs."
+        ],
+        "suggestedFollowUpTitle": "Verify Core CI fork PR routing with self-hosted runners enabled",
+        "suggestedFollowUpReason": "The scope job no longer checks whether the PR head comes from the base repository and still accepts the self-hosted runner setting."
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 42513,
+    "uncachedInputTokens": 24721,
+    "cachedInputTokens": 17792,
+    "outputTokens": 4659,
+    "totalTokens": 47172,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.09561,
+    "latencyMs": 56043,
+    "provider": "codex2-cli",
+    "model": "gpt-6.2-sol"
+  }
+}

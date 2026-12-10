@@ -1,0 +1,271 @@
+{
+  "prNumber": 771,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T03:40:29.110Z",
+  "promptChars": 1681,
+  "proposal": {
+    "prIntentSummary": "PR #771 primarily audits production comments, tightens the source-comment policy, and lowers the reported comment baseline from 16,031 to 8,005. The PR also reports targeted fixes and stronger regression tests. The supplied pr.diff truncates during the sandbox HUD changes, so later code and test hunks cannot be verified or cited verbatim. PR-context claims are identified as such. Dev CI Gate is reported as successful.",
+    "isAuditOrCommentOnlyPr": true,
+    "proposals": [
+      {
+        "backlogId": "issue:775",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR reports detached observations for replay policies. The replay implementation and test hunks are beyond the diff cutoff.",
+        "requirements": [
+          {
+            "requirementQuote": "정책 인자로 월드 명령 메서드와 라이브 가변 상태에 접근할 수 없는 읽기 전용 데이터를 전달합니다.",
+            "status": "uncertain",
+            "rationale": "The PR body reports detached observations. The available diff cannot establish that the policy receives neither world methods nor nested references to live mutable state.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "현재 정책이 관측하는 정보와 정상적인 시전 입력을 계속 지원합니다.",
+            "status": "uncertain",
+            "rationale": "The replay policy interface and its callers are outside the available hunks.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "정책에 전달된 값으로 월드를 변경할 수 없음을 타입 또는 격리 테스트로 검증하고, 라이브·JSON 재생 결과가 같은 회귀 테스트를 유지합니다.",
+            "status": "uncertain",
+            "rationale": "The context lists replay tests among the changed files. The visible diff does not show their isolation or JSON round-trip assertions.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the policy observation boundary, supported cast inputs, and isolation and JSON replay parity assertions against the complete diff."
+        ]
+      },
+      {
+        "backlogId": "issue:776",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR reports using the authoritative monster hitbox in both dash preview aim modes. The browser and test changes fall beyond the diff cutoff.",
+        "requirements": [
+          {
+            "requirementQuote": "자동 미리보기가 최신 스냅샷의 실제 반지름을 사용합니다. 필드가 없는 이전 스냅샷은 기본 반지름을 사용합니다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports using the actual hitbox. The fallback for snapshots without a radius cannot be checked in the supplied diff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "자동 모드의 비기본 반지름과 포인터 모드의 기존 동작을 테스트합니다.",
+            "status": "uncertain",
+            "rationale": "The supplied diff omits the relevant assertions for both modes.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "복제에 반지름이 없다고 설명하던 주석을 제거합니다.",
+            "status": "uncertain",
+            "rationale": "The browser source hunk that would show the comment removal is outside the available diff.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify the default-radius fallback, both aim-mode regressions, and removal of the obsolete replication comment."
+        ]
+      },
+      {
+        "backlogId": "issue:777",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.94,
+        "summary": "The PR reports reusing stored workshop receipts at capacity and explicitly retains lost-response retry as a follow-up.",
+        "requirements": [
+          {
+            "requirementQuote": "결과를 받지 못한 동일 요청은 논리적 요청 ID를 재사용하고 어댑터가 그 ID를 전송합니다.",
+            "status": "uncertain",
+            "rationale": "Receipt reuse at capacity does not establish that the client preserves and sends a logical ID after losing a response.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "서버가 owner와 요청 ID를 기준으로 기존 결과를 돌려주고, 같은 ID가 다른 내용에 재사용되면 거절합니다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports a stored-receipt reuse path. Owner and request-ID matching and rejection of changed content cannot be verified in the visible diff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "첫 응답 유실 뒤 재시도해도 스킬 한 건만 기록되는 회귀 테스트를 추가합니다. 같은 선택을 의도적으로 새로 제출하는 행위는 유지합니다.",
+            "status": "uncertain",
+            "rationale": "The available diff does not contain an end-to-end lost-response retry test or a deliberate resubmission test.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify stable client request IDs, owner-scoped replay and rejection of changed payloads, and one-record behavior after response loss while preserving intentional resubmission."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "The PR reports counting unconditional resource gains in the self-fueling loop guard. Split costs and source-relative reuse remain in the follow-up scope.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 승인·지불 경로와 같은 단위로 자원별 비용을 합산한다. 발동 비용과 유지 비용은 각각의 발생 시점에 맞춰 판단한다.",
+            "status": "uncertain",
+            "rationale": "The reported income change does not establish cost aggregation or treatment of upkeep timing.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원천 상대 재사용을 0초로 대체하는 경로를 제거한다. 스냅샷 없이 검증할 수 있는 조건과 실행 단계에서 확인할 조건을 명시한다.",
+            "status": "uncertain",
+            "rationale": "The PR lists source-relative cooldown handling as a follow-up. The validation hunk is unavailable.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "항상 들어오는 수입과 조건부 수입을 구분한다. 조건부로 반복 가능한 사례까지 막는 정책이 필요하면 해당 규칙을 별도 진단으로 검증한다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports counting only unconditional resource gains. The implementation and its boundary tests are beyond the cutoff.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 세 변형 및 재사용 제한 없이 마나를 순증시키는 기준 fixture를 회귀 테스트에 포함한다. 장착 스킬 간 반복 검증과 공통으로 쓸 수 있는 규칙은 공유한다.",
+            "status": "uncertain",
+            "rationale": "The changed-file list includes test/safety.test.ts. Its fixtures and assertions are absent from the available diff.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify or complete cost aggregation and upkeep timing, source-relative cooldown handling, and the regression matrix with the unconditional net-gain control."
+        ]
+      },
+      {
+        "backlogId": "issue:834",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "The PR reports capturing KILL attribution before synchronous HIT follow-ups and checking the stage-event matrix against observed fatal damage. The implementation and matrix hunks are beyond the cutoff.",
+        "requirements": [
+          {
+            "requirementQuote": "A nonlethal source that triggers a lethal HIT follow-up produces no source KILL. A listener attached to the lethal follow-up still reacts to its deaths.",
+            "status": "partially_met",
+            "rationale": "The reported ordering change addresses the attribution mechanism. Both listener behaviors still need direct verification.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A directly lethal source retains its HIT-then-KILL dispatch order and its KILL reports the original death point.",
+            "status": "uncertain",
+            "rationale": "The PR summary does not establish observable dispatch order or the position carried by KILL.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "A stale contact for an already-dead target cannot generate another KILL.",
+            "status": "uncertain",
+            "rationale": "The visible diff does not establish a live-at-contact-start guard or equivalent regression coverage.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "The stage-event matrix compares KILL release counts to independently observed fatal damage.",
+            "status": "partially_met",
+            "rationale": "The PR body reports the comparison. The matrix assertion is unavailable for direct verification.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Verify both listener outcomes, directly lethal HIT-then-KILL dispatch with the original death point, stale-contact suppression, and the independent fatal-damage assertions."
+        ]
+      },
+      {
+        "backlogId": "issue:143",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The PR body reports new assertions for persisted generated skills, authored delays, intended targets, cost accounting, and stage events. These changes overlap the unreferenced composite execution tracker.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 공방에서 만든 검 휘두르기+검기(또는 동등한 mixed native contact/projectile)의 craft→저장→로드→권위 서버/로컬 던전→단계별 hit/비용/가격/실행 parity를 확인한다.",
+            "status": "partially_met",
+            "rationale": "The PR body reports persistence and cast assertions. The available evidence does not establish the full mixed-contact and projectile sequence through both hosts with pricing parity.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "지연 단계/연사의 원점·방향은 각 단계의 명시된 placement/anchor/clock 계약을 따른다.",
+            "status": "partially_met",
+            "rationale": "The PR reports exact timing and target assertions plus contact-time follow-up anchors for orbits. Coverage across the tracker’s movement, aim, death and miss cases is unverified.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "형제 단계의 치명타/proc 및 root snapshot, 개별 attack identity와 once-per-cast 정책, shared union vs independent contacts, fan+per-projectile pierce를 기존 공통 검증/회귀로 확인.",
+            "status": "uncertain",
+            "rationale": "The PR reports stronger cost and proc assertions. The omitted test hunks prevent checking the full set of sibling-stage requirements.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "기존 replay/telemetry가 mixed-stage 사례의 stage/execution/attack attribution을 필요 범위에서 유지하는지 확인.",
+            "status": "uncertain",
+            "rationale": "The reported stage KILL work overlaps attribution. Mixed-stage identity through replay and telemetry requires separate evidence.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "시각 확인이 실질적으로 필요한 경우 기존 sandbox/replay에서 대표 사례를 확인하고 시각 문제는 VFX 관련 이슈에 좁혀 기록.",
+            "status": "uncertain",
+            "rationale": "The PR reports crafting visual checks. The snapshot does not identify a representative mixed-stage scenario for this tracker.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "관련 회귀, typecheck/lint/deadcode/Dev Gate 및 필요한 현행 호스트 parity.",
+            "status": "partially_met",
+            "rationale": "The snapshot records a successful Dev CI Gate and reports typecheck, lint, and Fast tests. Tracker-specific host parity and dead-code verification are unconfirmed.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Map existing fixtures to the tracker’s acceptance criteria and verify the complete mixed-stage craft, persistence, and execution path across current hosts.",
+          "Verify delayed placement under movement, aim changes, target death, misses and cancellation, plus sibling-stage identity, proc behavior, and accounting.",
+          "Verify mixed-stage attribution through replay and telemetry and any representative visual checks the tracker calls for."
+        ]
+      },
+      {
+        "backlogId": "doc:AGENTS.md",
+        "proposedAction": "DOC_DRIFT",
+        "confidence": 1,
+        "summary": "The supplied repo-docs copy of AGENTS.md reflects the pre-PR comment policy. PR #771 updates the actual repository file in place.",
+        "requirements": [
+          {
+            "requirementQuote": "Review added and edited comments before opening a PR. Remove narration, work history and explanations of stopgaps. Express internal invariants in code, types or tests. Use lint with an actionable message for recurring violations.",
+            "status": "not_met",
+            "rationale": "The snapshot omits the new reach of comment review and the requirement to fix or track defects documented by stopgap comments.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Make code readable without comments. Express internal constraints through names, types, schemas, tests, or lint rules. Review existing comments when touching their code and remove explanations once the constraint is encoded.",
+                "kind": "doc_change"
+              },
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Treat comments that justify stopgaps, hardcoded assumptions, or incorrect behavior as defect reports. Fix the underlying implementation when it fits the change. Otherwise open or update a GitHub issue with the failure, the affected code, and the acceptance test. Link the issue from the PR and remove the explanation when the fix lands.",
+                "kind": "doc_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "Keep license notices, public API contracts, verified constraints imposed by external systems and directives that tools need.",
+            "status": "not_met",
+            "rationale": "The supplied copy lacks the new condition on retaining API or protocol details.",
+            "citations": [
+              {
+                "filePath": "AGENTS.md",
+                "diffSnippet": "+Keep required licenses and tool directives. Keep public API or external protocol details only when code and tests cannot communicate the constraint to the people who need it. Preserve `@ts-expect-error` when it asserts an expected compiler error in a type test.",
+                "kind": "doc_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Refresh the supplied documentation snapshot from the merged revision. The repository change is already present in the PR."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 258556,
+    "cachedInputTokens": 201856,
+    "outputTokens": 4238,
+    "totalTokens": 262794,
+    "toolCalls": 5,
+    "turns": 1,
+    "estimatedCostUsd": 0.248232,
+    "latencyMs": 98753,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "prNumber": 865,
+  "condition": "C1_adhoc",
+  "recordedAt": "2026-12-09T03:27:21.686Z",
+  "promptChars": 104212,
+  "proposal": {
+    "prIntentSummary": "PR #865는 투사체 접촉 규칙을 런타임·시전 예산·공방 미리보기에서 공유하고, 실행 이벤트 한도를 접촉 해석마다 적용하며, 복합 단계의 같은 틱 방출량을 합산합니다. Dev CI Gate는 통과했습니다. 제공된 diff 후반부가 잘려 있어 일부 회귀 테스트의 세부 단언은 PR 본문에서 확인되는 범위까지만 평가했습니다.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:808",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.96,
+        "summary": "Blast Catalyst 분할 판정이 런타임과 같은 접촉 상한을 사용하고 공방 미리보기도 같은 판정을 호출합니다.",
+        "requirements": [
+          {
+            "requirementQuote": "기본 단일 접촉과 명시적 1은 같은 판정을 받고 관통·회귀 탄에는 분할이 붙지 않습니다.",
+            "status": "met",
+            "rationale": "기본값과 명시적 1은 모두 접촉 상한 1로 해석됩니다. 일반 관통은 상한이 1보다 크고, 감쇠 관통과 회귀 탄의 상한은 무한이므로 분할 조건을 통과하지 않습니다.",
+            "citations": [
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "carrierReturning(carrier) !== undefined || carrierPierceFalloff(carrier) !== undefined ? Number.POSITIVE_INFINITY : carrierMaxPierce(carrier) ?? 1",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/attack-instance.ts",
+                "diffSnippet": "maxPierce: carrierProjectileDistinctTargets(delivery)",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/magic-source.ts",
+                "diffSnippet": "carrierProjectileDistinctTargets(skill.delivery) === 1",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "직접 피해 leaf 조건",
+            "status": "met",
+            "rationale": "최상위 damage 노드 검사 조건을 유지했고 공방 미리보기에도 같은 함수를 연결했습니다.",
+            "citations": [
+              {
+                "filePath": "src/sim/magic-source.ts",
+                "diffSnippet": "skill.effects?.some((node) => node.kind === 'damage') === true",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/browser/craft-footprint.ts",
+                "diffSnippet": "const direct = catalystSplashApplies({ delivery: canonical.application, effects: canonical.effects });",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:795",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.83,
+        "summary": "회귀 탄의 설정 수명과 왕복 두 구간을 공통 규칙으로 정의했습니다. PR 본문은 시전 예산과 이벤트 상한에 이 규칙을 연결하고 회귀 테스트를 추가했다고 보고합니다.",
+        "requirements": [
+          {
+            "requirementQuote": "왕복 투사체가 사용할 수 있는 접촉 수와 수명의 보수적인 상한을 실행·이벤트 스케줄에 근거해 계산",
+            "status": "met",
+            "rationale": "공통 함수가 회귀 탄에 두 구간과 설정된 최대 수명을 반환합니다. 런타임이 공통 수명을 사용하며, PR 본문은 applicationFacts, maxContactsPerUnit, attackDurationTicks에도 공통 규칙을 연결했다고 설명합니다.",
+            "citations": [
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "export const carrierProjectileLegs = (carrier: Delivery): number => carrierReturning(carrier) === undefined ? 1 : 2;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "carrierReturning(carrier)?.maxLifetimeS ?? Math.min(carrierHoming(carrier)?.maxLifetimeS ?? Number.POSITIVE_INFINITY, carrierReachM(carrier) / Math.max(1e-6, carrierSpeedMps(carrier)))",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/attack-instance.ts",
+                "diffSnippet": "lifetimeS: carrierProjectileLifetimeS(delivery), hitPolicy: 'ONCE_PER_TARGET'",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "왕복 경로와 적중 후속 단계가 시전 한도를 초과할 수 있는 사례를 회귀로 확인하는 것입니다. 단방향·추적 투사체의 기존 상한은 그대로 검증합니다.",
+            "status": "uncertain",
+            "rationale": "PR 본문은 새 투사체 회귀 7건 중 5건이 수정 전 실패했다고 보고합니다. 제공된 diff에는 후속 단계의 한도 초과와 단방향·추적 경계를 각각 검증하는 단언이 보이지 않습니다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "종료 전에 왕복 적중 후속 단계의 시전 한도 초과 및 단방향·추적 투사체 상한을 테스트가 직접 검증하는지 확인합니다."
+        ]
+      },
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.96,
+        "summary": "호스트가 실행 이벤트 한도를 소유하도록 정리하고 지속 공격에서 한도를 수명 전체에 공유하던 결함을 수정했습니다. 예산별 집행 검증과 기존 프로필의 호환 처리는 확인이 필요합니다.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다.",
+            "status": "met",
+            "rationale": "프로필의 미사용 설정을 타입, 기본값, 구조 검증에서 제거했습니다. 집행 설정은 호스트의 ExecutionLimits.maxEvents에 남습니다.",
+            "citations": [
+              {
+                "filePath": "src/balance-profile/profile.ts",
+                "diffSnippet": "-  maxExecutionEvents: number;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/generation/solve/structural-solve-context-validate.ts",
+                "diffSnippet": "+  maxProcGeneration: NON_NEGATIVE, minTickS: POSITIVE, maxDotDurationS: POSITIVE, maxTickS: POSITIVE,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 이벤트 수에 영향을 주는 발동 조건과 패시브를 포함해, 정적 검사와 호스트 집행의 책임을 구분합니다.",
+            "status": "partially_met",
+            "rationale": "최상위 적용과 지속 공격 콜백에 접촉별 집행 범위를 두고 시전 패시브도 같은 진입점으로 연결했습니다. 발동 조건과 패시브가 포함된 정적 검사와 실제 집행의 경계까지 검증했다는 근거는 제공된 내용에서 확인되지 않습니다.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "execution.events = 0;\n  try { applyNodes(context); } finally { execution.events = outerEvents; }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/runtime-release.ts",
+                "diffSnippet": "applyContactResolution({\n      state, nodes: passive.reactive.effects, targets: [], origin: state.player.pos, ctx, selfCast: true, attack,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다. 사용되지 않는 공개 설정은 기존 데이터 호환 방법과 함께 정리합니다.",
+            "status": "partially_met",
+            "rationale": "PR 본문은 장판과 구슬의 효과 누락이 각각 16회와 47회에서 0회로 줄었다고 보고합니다. 집행 설정별 비교와 삭제된 키를 포함한 기존 프로필의 로드 동작은 확인되지 않습니다.",
+            "citations": [
+              {
+                "filePath": "src/balance-profile/profile.ts",
+                "diffSnippet": "-    maxExecutionEvents: DEFAULT_CAST_EVENT_LIMIT,",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "기본 호스트 한도와 명시적 호스트 한도를 실제 집행 경로에서 비교하고, 조건부 발동과 패시브가 포함된 접촉에서 한도 동작을 확인합니다.",
+          "maxExecutionEvents가 남아 있는 기존 사용자 정의 프로필의 로드 동작과 호환 방법을 확인합니다."
+        ]
+      },
+      {
+        "backlogId": "issue:821",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.88,
+        "summary": "고정 시점 단계의 공격·영역 방출량을 절대 틱별로 합산하고, 시점을 정할 수 없는 단계가 겹칠 때의 보수적 상한을 별도 필드에 제공합니다.",
+        "requirements": [
+          {
+            "requirementQuote": "정적으로 시점이 정해지는 단계는 절대 틱별로 합산합니다. 같은 틱에 두 개, 서로 다른 틱에 한 개씩 방출하는 사례를 각각 테스트합니다.",
+            "status": "partially_met",
+            "rationale": "구현은 단계 시작 틱과 각 방출 오프셋을 합쳐 집계합니다. PR 본문은 같은 틱 회귀에서 기존값 20과 기대값 40의 차이를 확인했다고 보고합니다. 서로 다른 틱의 테스트 단언은 잘린 diff에서 확인할 수 없습니다.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "for (const [offset, released] of tally.releasesByOffset) byTick.set(startTick + offset, (byTick.get(startTick + offset) ?? 0) + released);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "이벤트나 상태 훅 때문에 시점이 정해지지 않는 단계는 계산 가능한 피크와 보수적인 한도 추정을 구분해 내보냅니다.",
+            "status": "met",
+            "rationale": "고정 방출 피크와 별도로, 시점을 정하지 못한 방출 및 공유 예산이 허용하는 이벤트 방출이 겹치는 경우를 상한으로 반환합니다.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "const peakConcurrentAttackUnitsBound = peakConcurrentAttackUnits + unplacedUnits + Math.min(eventReleasedUnits, eventBound.eventUnitLimit);\n  const peakConcurrentAreaInstancesBound = peakConcurrentAreaInstances + unplacedAreas + Math.min(eventReleasedAreas, eventBound.eventUnitLimit);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "피크는 동시 방출 수를 가리킵니다.",
+            "status": "met",
+            "rationale": "틱별 방출량의 최댓값을 사용하므로 해당 틱까지 살아 있는 개체 수는 피크에 포함되지 않습니다.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "return Math.max(0, ...byTick.values());",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "종료 전에 서로 다른 틱에 방출되는 단계의 공격·영역 피크를 각각 테스트하는지 확인합니다."
+        ]
+      },
+      {
+        "backlogId": "issue:796",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "PR 본문은 정적 대상 수 8명 가정을 범위에서 제외했습니다. 상태 훅 후속 단계의 공유 시전 예산 문제는 열린 상태로 유지합니다.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 대상 수를 검증 상한과 일치시키거나, 공유 예산에 따른 누락을 가격이 모델링하고 계약에 명시하는 것입니다.",
+            "status": "out_of_scope",
+            "rationale": "접촉별 효과 이벤트 카운터를 재설정하는 변경은 상태 훅 후속 단계의 공유 시전 예산이나 가격 가정을 바꾸지 않습니다.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "execution.events = 0;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "8명과 12명 재현에서 정적 승인, 실제 후속 단계 수, 가격 가정을 일치시킵니다."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "PR 본문에서 별도 PR 범위로 명시했습니다. 이번 변경에 자원 반복 판정 수정은 포함되지 않습니다.",
+        "requirements": [
+          {
+            "requirementQuote": "조건부 수입·분할 비용·원천 상대 재사용",
+            "status": "out_of_scope",
+            "rationale": "변경 파일 목록에 checkResourceLoop를 소유한 src/skill-validation/safety.ts가 없습니다.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "별도 PR에서 조건부 자원 수입, 자원별 총비용, 원천 상대 재사용을 검증합니다."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 63484,
+    "cachedInputTokens": 0,
+    "outputTokens": 3457,
+    "totalTokens": 66941,
+    "toolCalls": 0,
+    "turns": 1,
+    "estimatedCostUsd": 0.154624,
+    "latencyMs": 75957,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}

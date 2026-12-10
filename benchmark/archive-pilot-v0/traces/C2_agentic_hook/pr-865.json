@@ -1,0 +1,351 @@
+{
+  "prNumber": 865,
+  "condition": "C2_agentic_hook",
+  "recordedAt": "2026-12-09T03:36:34.620Z",
+  "promptChars": 1680,
+  "proposal": {
+    "prIntentSummary": "PR #865 centralizes projectile contact and lifetime rules across runtime, cast budgeting, and the workshop preview. It resets the host event counter for each contact resolution, removes the unused profile event limit, and reports fixed-tick composite release peaks separately from event-release bounds. Dev CI Gate passed in the supplied snapshot. No PR-induced drift was found in the nine supplied repository docs.",
+    "isAuditOrCommentOnlyPr": false,
+    "proposals": [
+      {
+        "backlogId": "issue:808",
+        "proposedAction": "CLOSE_CANDIDATE",
+        "confidence": 0.98,
+        "summary": "Runtime and workshop preview now use the same single-contact eligibility rule for Blast Catalyst.",
+        "requirements": [
+          {
+            "requirementQuote": "효과 분할 여부가 투사체 런타임과 같은 접촉 상한을 사용합니다. 기본 단일 접촉과 명시적 1은 같은 판정을 받고 관통·회귀 탄에는 분할이 붙지 않습니다.",
+            "status": "met",
+            "rationale": "Runtime and splash eligibility use the same distinct-target helper. The regression matrix covers default single contact, explicit single contact, two-target pierce, falloff, and returning shots.",
+            "citations": [
+              {
+                "filePath": "src/sim/attack-instance.ts",
+                "diffSnippet": "+    maxPierce: carrierProjectileDistinctTargets(delivery),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/magic-source.ts",
+                "diffSnippet": "+  return skill.delivery !== undefined && carrierKind(skill.delivery) === 'projectile' && carrierProjectileDistinctTargets(skill.delivery) === 1 && skill.effects?.some((node) => node.kind === 'damage') === true;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "직접 피해 leaf 조건과 복합 시전의 단계별 판정은 유지합니다. 위 네 가지 형태를 회귀 테스트합니다.",
+            "status": "met",
+            "rationale": "The predicate still checks the direct effect list for damage. Existing stage-level callers retain their predicate, and the preview delegates using the canonical attack's own application and effects. The parameterized test checks damage and slow-only effects for each shape.",
+            "citations": [
+              {
+                "filePath": "src/browser/craft-footprint.ts",
+                "diffSnippet": "+  const direct = catalystSplashApplies({ delivery: canonical.application, effects: canonical.effects });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(catalystSplashApplies({ delivery, effects: [{ kind: 'damage' }] })).toBe(splash);\n+    expect(catalystSplashApplies({ delivery, effects: [{ kind: 'slow' }] })).toBe(false);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": []
+      },
+      {
+        "backlogId": "issue:795",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.98,
+        "summary": "Returning projectile lifetime and both legs now feed the budget. The added tests leave the over-limit case and homing coverage open.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 왕복 투사체가 사용할 수 있는 접촉 수와 수명의 보수적인 상한을 실행·이벤트 스케줄에 근거해 계산하고, 왕복 경로와 적중 후속 단계가 시전 한도를 초과할 수 있는 사례를 회귀로 확인하는 것입니다.",
+            "status": "partially_met",
+            "rationale": "Budgeting uses the shared projectile lifetime and counts two applications for a returning carrier. The per-hit test checks relative demand at a cap of 32. Its returning case requests 16 follow-ups against 31 remaining slots, so it does not exercise the required over-limit outcome.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-cast-budget.ts",
+                "diffSnippet": "+    } else if (carrierKind(delivery) === 'projectile') {\n+      applications = carrierProjectileLegs(delivery);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-stage-scheduler.ts",
+                "diffSnippet": "+  if (carrierKind(delivery) === 'projectile' && carrierSpeedMps(delivery) > 0) return toTicks(carrierProjectileLifetimeS(delivery));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    expect(followUp(bolt({ returning: defaultReturningProjectile() }))).toBe(2 * followUp(bolt({}, { maxPierce: 8 })));",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "단방향·추적 투사체의 기존 상한은 그대로 검증합니다.",
+            "status": "partially_met",
+            "rationale": "The new test checks the ordinary one-way lifetime and one application. The shared lifetime helper also applies the homing lifetime cap, but the new regression does not cover that branch. The previous cast-budget calculation used range divided by speed even for homing projectiles.",
+            "citations": [
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "+export const carrierProjectileLifetimeS = (carrier: Delivery): number =>\n+  carrierReturning(carrier)?.maxLifetimeS ?? Math.min(carrierHoming(carrier)?.maxLifetimeS ?? Number.POSITIVE_INFINITY, carrierReachM(carrier) / Math.max(1e-6, carrierSpeedMps(carrier)));",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+    const oneWay = applicationFacts(bolt() as never, false);\n+    expect(oneWay.runS).toBeCloseTo(6 / 12, 12);\n+    expect(oneWay.runS * TPS).toBeCloseTo(attackDurationTicks(bolt(), TPS), 12);\n+    expect(oneWay.applications).toBe(1);",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Add a returning per-hit follow-up case whose demand crosses the cast limit and assert the resulting budget verdict.",
+          "Verify homing lifetime and contact bounds across the runtime spec, scheduler, and cast budget."
+        ]
+      },
+      {
+        "backlogId": "issue:830",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.99,
+        "summary": "The host owns the event limit and persistent attacks receive a fresh event counter per resolution. The full enforcement and compatibility contract is still open.",
+        "requirements": [
+          {
+            "requirementQuote": "이벤트 예산의 권위를 호스트 또는 밸런스 프로필 중 하나로 명확히 정의합니다. 두 입력이 필요하면 우선순위를 일관되게 적용합니다.",
+            "status": "met",
+            "rationale": "The public profile field is removed, and the defaults test ties the event limit directly to the host default.",
+            "citations": [
+              {
+                "filePath": "src/balance-profile/profile.ts",
+                "diffSnippet": "-  maxExecutionEvents: number;",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/execution-limits-profile.test.ts",
+                "diffSnippet": "+      maxEvents: DEFAULT_CAST_EVENT_LIMIT,",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "실제 이벤트 수에 영향을 주는 발동 조건과 패시브를 포함해, 정적 검사와 호스트 집행의 책임을 구분합니다.",
+            "status": "partially_met",
+            "rationale": "The runtime boundary resets the counter around each effect resolution and cast passives use that boundary. The diff does not establish the complete contract between static checks and runtime enforcement for conditional triggers and passives.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "+  const outerEvents = execution.events;\n+  execution.events = 0;\n+  try { applyNodes(context); } finally { execution.events = outerEvents; }",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/sim/runtime-release.ts",
+                "diffSnippet": "+    applyContactResolution({\n       state, nodes: passive.reactive.effects, targets: [], origin: state.player.pos, ctx, selfCast: true, attack,",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "사용자 정의 예산, 기본 예산, 명시적 호스트 예산이 있는 경우를 실제 집행 경로에서 검증합니다. 사용되지 않는 공개 설정은 기존 데이터 호환 방법과 함께 정리합니다.",
+            "status": "partially_met",
+            "rationale": "World tests exercise persistent contacts with the default host configuration. The added tests do not exercise enforcement at an explicit custom host limit. Removing the field from the strict structural validator also makes old payloads carrying it fail validation unless migrated.",
+            "citations": [
+              {
+                "filePath": "test/contact-resolution-event-budget.test.ts",
+                "diffSnippet": "+    expect(run.drops).toBe(0);\n+    expect([...run.damageByTarget.values()]).toEqual([pulses, pulses, pulses]);",
+                "kind": "test_change"
+              },
+              {
+                "filePath": "src/generation/solve/structural-solve-context-validate.ts",
+                "diffSnippet": "-  maxProcGeneration: NON_NEGATIVE, maxExecutionEvents: NON_NEGATIVE, minTickS: POSITIVE, maxDotDurationS: POSITIVE, maxTickS: POSITIVE,\n+  maxProcGeneration: NON_NEGATIVE, minTickS: POSITIVE, maxDotDurationS: POSITIVE, maxTickS: POSITIVE,",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Specify and verify static validation and host enforcement responsibilities for conditional triggers and passives.",
+          "Exercise default and explicit host limits on an effect resolution that reaches the cap.",
+          "Define and test compatibility for existing profile payloads containing maxExecutionEvents."
+        ]
+      },
+      {
+        "backlogId": "issue:821",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.97,
+        "summary": "The diagnostics aggregate releases by absolute tick and expose separate bounds. Fractional stages anchored to orbit stages can still land in a different diagnostic tick than at runtime.",
+        "requirements": [
+          {
+            "requirementQuote": "정적으로 시점이 정해지는 단계는 절대 틱별로 합산합니다. 같은 틱에 두 개, 서로 다른 틱에 한 개씩 방출하는 사례를 각각 테스트합니다.",
+            "status": "partially_met",
+            "rationale": "The same-tick and separate-tick cases are tested for release-relative stages. The diagnostic clock passes only the canonical application and motion. The runtime scheduler also uses the compiled orbit lifetime, so a fractional stage anchored to an orbit can be grouped under the wrong tick.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+    clocks.set(stage.stageId, { startTick, durationTicks: attackDurationTicks(stage.application, ORBIT_PRECISION_REFERENCE_TICK_RATE_HZ, stage.application.motion) });",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "src/skill-engine/composite-stage-scheduler.ts",
+                "diffSnippet": "   if (orbit !== undefined) return toTicks(orbit.lifetimeS);",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/composite-technical.test.ts",
+                "diffSnippet": "+    expect(together.peakConcurrentAttackUnits).toBe(40);\n+    expect(together.peakConcurrentAttackUnitsBound).toBe(40);\n+    expect(apart.peakConcurrentAttackUnits).toBe(20);\n+    expect(apart.peakConcurrentAttackUnitsBound).toBe(20);",
+                "kind": "test_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "이벤트나 상태 훅 때문에 시점이 정해지지 않는 단계는 계산 가능한 피크와 보수적인 한도 추정을 구분해 내보냅니다.",
+            "status": "met",
+            "rationale": "Event and unplaced releases contribute to separate upper-bound fields for attack units and areas.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+  const peakConcurrentAttackUnitsBound = peakConcurrentAttackUnits + unplacedUnits + Math.min(eventReleasedUnits, eventBound.eventUnitLimit);\n+  const peakConcurrentAreaInstancesBound = peakConcurrentAreaInstances + unplacedAreas + Math.min(eventReleasedAreas, eventBound.eventUnitLimit);",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "피크는 동시 방출 수를 가리킵니다. 지속 중인 개체 수를 추적한다면 별도의 값을 사용합니다.",
+            "status": "met",
+            "rationale": "The reducer counts release offsets on a single tick.",
+            "citations": [
+              {
+                "filePath": "src/constraints/composite-technical.ts",
+                "diffSnippet": "+      for (const [offset, released] of tally.releasesByOffset) byTick.set(startTick + offset, (byTick.get(startTick + offset) ?? 0) + released);",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Derive diagnostic clocks from the same duration inputs as the runtime scheduler and add a fractional orbit-anchor regression that compares their release ticks."
+        ]
+      },
+      {
+        "backlogId": "issue:796",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The per-resolution effect counter is separate from the shared follow-up release budget behind the eight-target assumption.",
+        "requirements": [
+          {
+            "requirementQuote": "완료 조건은 실제 대상 수를 검증 상한과 일치시키거나, 공유 예산에 따른 누락을 가격이 모델링하고 계약에 명시하는 것입니다. 원형 안 8명·12명 회귀에서 승인된 동작, 후속 단계 수, 가격의 가정을 서로 맞춥니다.",
+            "status": "out_of_scope",
+            "rationale": "The diff changes projectile budgeting and resets the effect-event counter. It provides no change to the static area target assumption, the corresponding status follow-up pricing policy, or the paired eight- and twelve-target regression.",
+            "citations": [
+              {
+                "filePath": "src/sim/runtime-effects.ts",
+                "diffSnippet": "+  execution.events = 0;",
+                "kind": "code_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Align the validation target bound with execution or define and price shared-budget truncation. Verify the eight- and twelve-target area cases."
+        ]
+      },
+      {
+        "backlogId": "issue:823",
+        "proposedAction": "NO_ACTION",
+        "confidence": 0.99,
+        "summary": "The PR defers resource-loop validation to separate work.",
+        "requirements": [
+          {
+            "requirementQuote": "실제 승인·지불 경로와 같은 단위로 자원별 비용을 합산한다. 발동 비용과 유지 비용은 각각의 발생 시점에 맞춰 판단한다.",
+            "status": "out_of_scope",
+            "rationale": "The diff contains no resource-cost aggregation change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "원천 상대 재사용을 0초로 대체하는 경로를 제거한다. 스냅샷 없이 검증할 수 있는 조건과 실행 단계에서 확인할 조건을 명시한다.",
+            "status": "out_of_scope",
+            "rationale": "The diff contains no resource-loop cooldown validation change.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "항상 들어오는 수입과 조건부 수입을 구분한다. 조건부로 반복 가능한 사례까지 막는 정책이 필요하면 해당 규칙을 별도 진단으로 검증한다.",
+            "status": "out_of_scope",
+            "rationale": "The diff changes effect event accounting and provides no resource-income classification.",
+            "citations": []
+          },
+          {
+            "requirementQuote": "위 세 변형 및 재사용 제한 없이 마나를 순증시키는 기준 fixture를 회귀 테스트에 포함한다. 장착 스킬 간 반복 검증과 공통으로 쓸 수 있는 규칙은 공유한다.",
+            "status": "out_of_scope",
+            "rationale": "The diff includes no resource-loop regressions or shared validator changes.",
+            "citations": []
+          }
+        ],
+        "remainingWork": [
+          "Implement resource-cost aggregation, source-relative cooldown handling, conditional-income treatment, and the requested regressions."
+        ]
+      },
+      {
+        "backlogId": "issue:780",
+        "proposedAction": "KEEP_OPEN_PARTIAL",
+        "confidence": 0.91,
+        "summary": "The shared contact helper advances runtime and safety parity for existing pierce settings. The generation default and falloff policy remain open.",
+        "requirements": [
+          {
+            "requirementQuote": "생성 투사체에서 관통을 기본 적용할지 확정하고, 감쇠 사용 시 수치의 소유자를 한 곳으로 정합니다.",
+            "status": "not_met",
+            "rationale": "The helper reads an existing falloff policy. It does not decide whether generation should supply one or where the falloff rate should be defined.",
+            "citations": [
+              {
+                "filePath": "src/cast-mechanics/carrier-facts.ts",
+                "diffSnippet": "+  carrierReturning(carrier) !== undefined || carrierPierceFalloff(carrier) !== undefined ? Number.POSITIVE_INFINITY : carrierMaxPierce(carrier) ?? 1;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "구조 생성·저장 결과·런타임이 같은 관통 정책을 사용하고, 다중 접촉 가격과 버스트 계산이 이를 반영하는지 회귀 검증합니다.",
+            "status": "partially_met",
+            "rationale": "Runtime and the static event bound now share a projectile contact-cap calculation. The added tests use constructed delivery fixtures and do not verify generated or saved skills, pricing, or burst calculations.",
+            "citations": [
+              {
+                "filePath": "src/skill-engine/composite-event-bound.ts",
+                "diffSnippet": "+  return application.motion.kind === 'PROJECTILE' ? carrierProjectileDistinctTargets(application) : Number.POSITIVE_INFINITY;",
+                "kind": "code_change"
+              }
+            ]
+          },
+          {
+            "requirementQuote": "기본 공격과 명시적 관통 정책을 가진 기존 스킬의 접촉 동작을 보존합니다.",
+            "status": "partially_met",
+            "rationale": "Runtime keeps its prior contact-cap formula and the added test checks ordinary bolts and explicit piercing variants at the attack-spec boundary. The added test does not exercise basic attacks or existing saved skills end to end.",
+            "citations": [
+              {
+                "filePath": "src/sim/attack-instance.ts",
+                "diffSnippet": "-    maxPierce: carrierReturningValue1 || carrierPierceFalloffValue2 ? Infinity : (carrierMaxPierceValue3 ?? 1),\n+    lifetimeS: carrierProjectileLifetimeS(delivery), hitPolicy: 'ONCE_PER_TARGET',\n+    maxPierce: carrierProjectileDistinctTargets(delivery),",
+                "kind": "code_change"
+              },
+              {
+                "filePath": "test/projectile-contact-authority.test.ts",
+                "diffSnippet": "+  { name: 'two-target pierce', delivery: bolt({}, { maxPierce: 2 }), distinct: 2, splash: false },",
+                "kind": "test_change"
+              }
+            ]
+          }
+        ],
+        "remainingWork": [
+          "Decide the generation default and the falloff rate's owner.",
+          "Verify generation, saved results, runtime contacts, pricing, and burst calculations together, including basic attacks and existing explicit piercing skills."
+        ]
+      }
+    ],
+    "newFollowUps": []
+  },
+  "tokenUsage": {
+    "inputTokens": 459705,
+    "cachedInputTokens": 394240,
+    "outputTokens": 6392,
+    "totalTokens": 466097,
+    "toolCalls": 21,
+    "turns": 1,
+    "estimatedCostUsd": 0.379186,
+    "latencyMs": 147404,
+    "provider": "codex-cli",
+    "model": "codex-default"
+  }
+}
